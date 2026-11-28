@@ -36,6 +36,13 @@ import Nemo.Configuration
     \l duration() are 0 and list edges stop scaling. Otherwise Developer
     options > Animator duration scale
     (\c{/org/asteroidos/developer/animator-duration-scale}) is the scale.
+
+    Stock has two more scales, read here for the parts that are windows in
+    stock: Window animation scale (\l windowScale: a window's own enter and
+    exit, such as the input method's, \l windowDuration()) and Transition
+    animation scale (\l transitionScale: the system's task transitions, the
+    launcher's app open and close, \l transitionDuration()). Reduce
+    animations sets both to 0 as well.
 */
 QtObject {
     id: motion
@@ -159,6 +166,27 @@ QtObject {
     readonly property real animationScale: scaleFor(reduceMotion, _animatorScale.value)
     /*! A tween duration in ms with the animation scale applied. */
     function duration(ms) { return ms * animationScale }
+
+    /* R7 C-19: Developer options > Window animation scale and Transition animation scale (stock
+       window_animation_scale and transition_animation_scale: the same entries, 1x by default, back to 1 when
+       developer options go off). Stock scales a window's own animation (WindowStateAnimator: the input method,
+       dialogs and toasts drawn as windows) with the first, and the task transitions of the shell with the second */
+    property ConfigurationValue _windowScale: ConfigurationValue {
+        key: "/org/asteroidos/developer/window-animation-scale"
+        defaultValue: 1
+    }
+    property ConfigurationValue _transitionScale: ConfigurationValue {
+        key: "/org/asteroidos/developer/transition-animation-scale"
+        defaultValue: 1
+    }
+    /*! Developer options > Window animation scale: 0 (off) to 10, 1 unless set; 0 with Reduce animations. */
+    readonly property real windowScale: scaleFor(reduceMotion, _windowScale.value)
+    /*! Developer options > Transition animation scale: 0 (off) to 10, 1 unless set; 0 with Reduce animations. */
+    readonly property real transitionScale: scaleFor(reduceMotion, _transitionScale.value)
+    /*! A window animation's duration in ms (a window's own enter or exit) with \l windowScale applied. */
+    function windowDuration(ms) { return ms * windowScale }
+    /*! A task transition's duration in ms with \l transitionScale applied. */
+    function transitionDuration(ms) { return ms * transitionScale }
 
     /* ---- Named transitions ---- */
 

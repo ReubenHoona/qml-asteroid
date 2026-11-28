@@ -211,7 +211,8 @@ FocusScope {
             return
         _closing = true
         _voiceOpen = false
-        if (Motion.animationScale === 0) {
+        // R7 C-19: the input method window's animation: Window animation scale (Motion.windowScale)
+        if (Motion.windowScale === 0) {
             opacity = 0
             closed()
             return
@@ -341,7 +342,7 @@ FocusScope {
             _openEmoji()
         else if (startPage === "voice")
             showVoice()
-        if (Motion.animationScale > 0)
+        if (Motion.windowScale > 0)
             _openAnim.start()
     }
 
@@ -757,23 +758,23 @@ FocusScope {
         id: _openAnim
         NumberAnimation {
             target: kb; property: "_slide"; from: 0.10; to: 0
-            duration: Motion.duration(200); easing.type: Easing.OutQuint
+            duration: Motion.windowDuration(200); easing.type: Easing.OutQuint
         }
         NumberAnimation {
             target: kb; property: "opacity"; from: 0.5; to: 1
-            duration: Motion.duration(200); easing.type: Easing.OutCubic
+            duration: Motion.windowDuration(200); easing.type: Easing.OutCubic
         }
     }
     ParallelAnimation {
         id: _closeAnim
         NumberAnimation {
             target: kb; property: "_slide"; to: 0.08
-            duration: Motion.duration(150)
+            duration: Motion.windowDuration(150)
             easing.type: Easing.BezierSpline; easing.bezierCurve: [0.4, 0, 1, 1, 1, 1]
         }
         NumberAnimation {
             target: kb; property: "opacity"; to: 0
-            duration: Motion.duration(150)
+            duration: Motion.windowDuration(150)
             easing.type: Easing.BezierSpline; easing.bezierCurve: [0.4, 0, 1, 1, 1, 1]
         }
         onFinished: kb.closed()

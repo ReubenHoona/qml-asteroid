@@ -230,4 +230,79 @@ Application_p {
         visible: false
         z: 10
     }
+
+    /* R7 C-19: Developer options > Debug layouts (/org/asteroidos/developer/debug-layout; stock debug.layout,
+       ViewGroup.onDebugDraw: the corners of every child's bounds, DEBUG_CORNERS_COLOR rgb(63, 127, 255), 8 dp
+       long and 1 dp wide, over everything). Here the corners of every visible item of the application. Nothing
+       is made while the switch is off; on, the corners are found again only after a frame (afterAnimating) and
+       drawn again only when they moved, so a still screen costs nothing. */
+    ConfigurationValue {
+        id: _debugLayoutSetting
+        key: "/org/asteroidos/developer/debug-layout"
+        defaultValue: false
+    }
+    /*! \internal Debug layouts is drawn (the developer option; a test sets it) */
+    property bool _debugLayout: _debugLayoutSetting.value === true || _debugLayoutSetting.value === "true"
+    /*! \internal the overlay of Debug layouts, null while it is off */
+    readonly property Item _debugLayoutItem: _debugLayoutLoader.item
+    Loader {
+        id: _debugLayoutLoader
+        anchors.fill: parent
+        z: 100000
+        active: _application._debugLayout
+        sourceComponent: Canvas {
+            id: _debugCanvas
+            enabled: false
+            // the rectangles drawn last ([x, y, w, h] in this canvas)
+            property var rects: []
+            readonly property real lineLength: Theme.dp(8)
+            readonly property real lineWidth: Math.max(1, Theme.dp(1))
+            function collect() {
+                var out = []
+                function walk(it, depth) {
+                    if (!it || it === _debugCanvas || it.visible !== true || it.opacity <= 0 || depth > 64)
+                        return
+                    if (it !== _application && it.width >= 1 && it.height >= 1) {
+                        var p = it.mapToItem(_debugCanvas, 0, 0)
+                        var q = it.mapToItem(_debugCanvas, it.width, it.height)
+                        out.push([Math.round(Math.min(p.x, q.x)), Math.round(Math.min(p.y, q.y)),
+                                  Math.round(Math.abs(q.x - p.x)), Math.round(Math.abs(q.y - p.y))])
+                    }
+                    var kids = it.children
+                    for (var i = 0; i < kids.length; i++)
+                        walk(kids[i], depth + 1)
+                }
+                walk(_application, 0)
+                return out
+            }
+            function refresh() {
+                var r = collect()
+                if (JSON.stringify(r) === JSON.stringify(rects))
+                    return false
+                rects = r
+                requestPaint()
+                return true
+            }
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.fillStyle = "rgb(63, 127, 255)"
+                var L = lineLength, w = lineWidth
+                for (var i = 0; i < rects.length; i++) {
+                    var x1 = rects[i][0], y1 = rects[i][1], x2 = x1 + rects[i][2], y2 = y1 + rects[i][3]
+                    var l = Math.min(L, rects[i][2] / 2, rects[i][3] / 2)
+                    // ViewGroup.drawRectCorners: two strokes at each corner, inside the bounds
+                    ctx.fillRect(x1, y1, l, w); ctx.fillRect(x1, y1, w, l)
+                    ctx.fillRect(x2 - l, y1, l, w); ctx.fillRect(x2 - w, y1, w, l)
+                    ctx.fillRect(x1, y2 - w, l, w); ctx.fillRect(x1, y2 - l, w, l)
+                    ctx.fillRect(x2 - l, y2 - w, l, w); ctx.fillRect(x2 - w, y2 - l, w, l)
+                }
+            }
+            Connections {
+                target: _debugCanvas.Window.window
+                function onAfterAnimating() { _debugCanvas.refresh() }
+            }
+            Component.onCompleted: refresh()
+        }
+    }
 }
