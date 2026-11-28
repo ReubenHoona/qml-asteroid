@@ -120,6 +120,9 @@ Item {
 
     Accessible.role: Accessible.Slider
     Accessible.description: slider.valueDescription
+    // the screen reader's adjust (TalkBack: a swipe down or up on a slider steps it, as the + and - segments)
+    Accessible.onIncreaseAction: if (slider.active) slider.stepBy(1)
+    Accessible.onDecreaseAction: if (slider.active) slider.stepBy(-1)
 
     // the row is measured and packed at its own height
     EdgeEffect { id: edge; item: slider; packed: true }

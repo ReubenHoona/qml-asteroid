@@ -33,7 +33,7 @@ class ScreenReaderAgentBus;
  *   iface    org.asteroidos.a11y.Agent
  *   Next() -> s, Previous() -> s, First() -> s, Last() -> s, At(d x, d y) -> s,
  *   Current() -> s, Activate() -> b, LongPress() -> b, Scroll(i direction) -> b,
- *   Clear()
+ *   Clear(), Adjust(i direction) -> s, NextRole(s role, i direction) -> s
  *   (s: the node as JSON, the keys of a node below; {} when there is none)
  *
  * What a node is (TalkBack's AccessibilityNodeInfoUtils rules, in Qt terms):
@@ -54,7 +54,10 @@ class ScreenReaderAgentBus;
  * not transparent, inside the screen and its clipping parents.
  *
  * Reading order: top to bottom in rows, a row left to right (stock's linear
- * order on Wear's one-column screens). The focus: next() and previous() move
+ * order on Wear's one-column screens); two nodes share a row when each one's
+ * middle is inside the other's height, so a node as tall as the screen (the
+ * watch face) is a row of its own and the complications on it keep their
+ * rows. The focus: next() and previous() move
  * it one node; a node partly outside its scrolling view is scrolled fully in
  * (TalkBack ensureOnScreen); next() at the last node scrolls the view on and
  * goes to the first node it brings (TalkBack's focusDirection with scroll);
@@ -83,6 +86,19 @@ class ScreenReaderAgentBus;
  * scrollable (it is inside a view that scrolls: the crown scrolls it rather
  * than moving the focus, TalkBack MotionEventController), x, y, width, height
  * (window pixels), index, count, edge.
+ * For TalkBack's usage hints and container info (R9): clickable (a double
+ * tap does something: an actionable node), longClickable (a MouseArea with
+ * onPressAndHold, a TapHandler with onLongPressed, or an item with
+ * `property bool eosA11yLongPress: true`), adjustable (it handles the
+ * Accessible increase or decrease action: Adjust() steps it); list (the
+ * ListView it is an item of, as an id, "" for none), listIndex (its
+ * delegate's index, from 0) and listCount (the view's count), -1 outside a
+ * list (Android's CollectionInfo / CollectionItemInfo, which a RecyclerView
+ * has and a ScrollView has not); scrolled (this call scrolled a view to show
+ * it) and scrollPercent (where its view is, 0 at the start to 100 at the end,
+ * -1 outside a view: TalkBack's scroll earcon pitch);
+ * key (it is a key of a keyboard: an item of it or around it has `property bool
+ * eosA11yKey: true`; TalkBack types a key when the finger lifts from it).
  *
  * Battery: no timer and no polling. While a node has the focus, its outline
  * is placed again after the frames the scene draws anyway (afterAnimating);
@@ -136,6 +152,11 @@ public:
     // the view around the focus (or the first one that scrolls) by a page: 1 on, -1 back
     Q_INVOKABLE bool scroll(int direction);
     Q_INVOKABLE void clear();
+    // the focused node's Accessible increase (1) or decrease (-1) action; the node as it is then, {} when it has none
+    Q_INVOKABLE QVariantMap adjust(int direction);
+    // the next (1) or previous (-1) node with this role (TalkBack's headings and controls reading controls),
+    // scrolling on as next() does; {} with edge: true when there is none (the focus stays where it was)
+    Q_INVOKABLE QVariantMap nextRole(const QString &role, int direction);
 
     // the bus form of a node
     Q_INVOKABLE static QString toJson(const QVariantMap &node);
@@ -173,12 +194,19 @@ private:
         QPointer<QQuickItem> view;
         bool scrollable = false;
         bool implicit = false;  // a clickable item with no Accessible role of its own
+        bool longClickable = false;
+        bool adjustable = false;
+        QPointer<QQuickItem> list;
+        int listIndex = -1;
+        int listCount = -1;
+        bool key = false;
     };
     struct Ctx {
         QRectF clip;
         int cover = -1;
         int epoch = 0;
         QQuickItem *view = nullptr;
+        QQuickItem *list = nullptr;
     };
 
     QList<Node> collect();
@@ -208,6 +236,8 @@ private:
     bool m_registered = false;
     bool m_windowShown = false;
     bool m_windowMet = false;
+    // a view scrolled during the call being answered
+    bool m_scrolled = false;
     int m_epoch = 0;
     QSet<QQuickItem *> m_clickParts;
     int m_longPressMs = 900;
@@ -234,6 +264,8 @@ public slots:
     bool LongPress() { return m_agent->longPress(); }
     bool Scroll(int direction) { return m_agent->scroll(direction); }
     void Clear() { m_agent->clear(); }
+    QString Adjust(int direction) { return ScreenReaderAgent::toJson(m_agent->adjust(direction)); }
+    QString NextRole(const QString &role, int direction) { return ScreenReaderAgent::toJson(m_agent->nextRole(role, direction)); }
 
 private:
     ScreenReaderAgent *m_agent;

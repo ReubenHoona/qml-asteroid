@@ -152,6 +152,80 @@ Item {
         }
     }
 
+    // R9: a watch face with complications on it (the face one node as tall as the screen, each slot its own)
+    Component {
+        id: faceComp
+        Item {
+            id: faceRoot
+            width: 384; height: 384
+            property alias agent: agent
+            Item {
+                anchors.fill: parent
+                Accessible.role: Accessible.Pane
+                Accessible.name: "10:09, Sunday 29 November"
+                Text { anchors.centerIn: parent; text: "10:09"; color: "white" }
+                Repeater {
+                    model: [{ n: "Date", x: 152, y: 40 }, { n: "Steps", x: 40, y: 152 }, { n: "Battery", x: 264, y: 152 },
+                            { n: "Heart rate", x: 152, y: 264 }]
+                    delegate: Item {
+                        x: modelData.x; y: modelData.y; width: 80; height: 80
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.n
+                        Accessible.onPressAction: {}
+                        MouseArea { anchors.fill: parent }
+                    }
+                }
+            }
+            ScreenReaderAgent { id: agent; root: faceRoot }
+        }
+    }
+
+    // R9: an InlineSlider (adjustable) and a long-pressable button
+    Component {
+        id: sliderComp
+        Item {
+            id: sliderRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias slider: slider
+            property int level: 5
+            InlineSlider {
+                id: slider
+                x: 20; y: 160; width: 344
+                from: 0; to: 10; stepSize: 1
+                value: sliderRoot.level
+                valueDescription: sliderRoot.level + " of 10"
+                onMoved: (v) => sliderRoot.level = v
+            }
+            ScreenReaderAgent { id: agent; root: sliderRoot }
+        }
+    }
+
+    // R9: a keyboard as WearKeyboard draws it: key items with labels, one MouseArea over all of them
+    Component {
+        id: keyComp
+        Item {
+            id: keyRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property string typed: ""
+            Repeater {
+                model: ["q", "w"]
+                delegate: Item {
+                    property bool eosA11yKey: true
+                    x: 10 + index * 50; y: 10; width: 40; height: 40
+                    Text { anchors.centerIn: parent; text: modelData; color: "white" }
+                }
+            }
+            Text { x: 10; y: 300; text: "Not a key"; color: "white" }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: (mouse) => { if (mouse.y < 60) keyRoot.typed += mouse.x < 55 ? "q" : "w" }
+            }
+            ScreenReaderAgent { id: agent; root: keyRoot }
+        }
+    }
+
     function names(list) {
         var out = []
         for (var i = 0; i < list.length; i++)
@@ -381,6 +455,131 @@ Item {
             s.agent.next()
             verify(s.agent.activate())
             compare(s.taps, 1)
+        }
+
+        // R9: what the usage hints need (TalkBack ClickableHint, LongClickableHint)
+        function test_12_hint_fields() {
+            var app = createTemporaryObject(appComp, top)
+            tryVerify(function () { return app._screenReaderAgent !== null })
+            waitForRendering(app)
+            var ns = app._screenReaderAgent.nodes()
+            compare(ns[0].name, "Display")
+            compare(ns[0].clickable, false, "a heading: no double tap")
+            compare(ns[1].clickable, true, "the row a tap reaches")
+            compare(ns[1].longClickable, true, "its MouseArea has onPressAndHold")
+            compare(ns[2].clickable, true)
+            compare(ns[2].longClickable, false, "OK: no long press")
+            compare(ns[3].clickable, true, "the switch")
+            compare(ns[4].clickable, false, "a text")
+            compare(ns[2].adjustable, false)
+            compare(ns[1].listIndex, -1, "not in a list")
+            compare(ns[1].listCount, -1)
+            compare(ns[1].list, "")
+            compare(ns[1].scrollPercent, -1, "not in a view")
+        }
+
+        // R9: the position in a list (CollectionItemInfo) and the scroll that brought a node in
+        function test_13_list_position() {
+            var s = createTemporaryObject(listComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.next()
+            compare(n.name, "Item 0")
+            compare(n.listIndex, 0)
+            compare(n.listCount, 30)
+            verify(n.list !== "", "the list's id")
+            compare(n.scrolled, false)
+            compare(n.scrollPercent, 0, "at the start")
+            var list = n.list
+            n = a.next()
+            compare(n.listIndex, 1)
+            compare(n.list, list, "the same list")
+            // on to the one the screen cuts: scrolled in
+            for (var i = 0; i < 3; i++)
+                n = a.next()
+            compare(n.name, "Item 4")
+            compare(n.listIndex, 4)
+            compare(n.scrolled, true, "the list scrolled to show it")
+            verify(n.scrollPercent > 0 && n.scrollPercent < 100, "between the ends: " + n.scrollPercent)
+            n = a.current()
+            compare(n.scrolled, false, "nothing scrolled now")
+            for (i = 0; i < 40; i++)
+                n = a.next()
+            compare(n.listIndex, 29)
+            compare(n.scrollPercent, 100)
+        }
+
+        // R9: a slider steps with its own increase / decrease actions; a button has none
+        function test_14_adjust() {
+            var s = createTemporaryObject(sliderComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.focusOn(s.slider)
+            compare(n.role, "slider")
+            compare(n.adjustable, true)
+            compare(n.description, "5 of 10")
+            n = a.adjust(1)
+            compare(s.level, 6)
+            compare(n.description, "6 of 10", "the node as it reads now")
+            a.adjust(-1)
+            a.adjust(-1)
+            compare(s.level, 4)
+            s.slider.active = false
+            a.adjust(1)
+            compare(s.level, 4, "inactive: nothing")
+            var app = createTemporaryObject(appComp, top)
+            tryVerify(function () { return app._screenReaderAgent !== null })
+            waitForRendering(app)
+            app._screenReaderAgent.focusOn(app.okButton)
+            compare(JSON.stringify(app._screenReaderAgent.adjust(1)), "{}", "no increase action: nothing")
+            compare(app.okPresses, 0)
+        }
+
+        // R9: the headings and controls reading controls
+        function test_15_next_role() {
+            var app = createTemporaryObject(appComp, top)
+            tryVerify(function () { return app._screenReaderAgent !== null })
+            waitForRendering(app)
+            var a = app._screenReaderAgent
+            var n = a.nextRole("heading", 1)
+            compare(n.name, "Display")
+            n = a.nextRole("heading", 1)
+            compare(n.edge, true, "no next heading")
+            compare(a.current().name, "Display", "the focus stays where it was")
+            n = a.nextRole("control", 1)
+            compare(n.name, "Connectivity, Wi-Fi, Bluetooth", "the next node a double tap uses")
+            n = a.nextRole("control", 1)
+            compare(n.name, "OK")
+            n = a.nextRole("heading", -1)
+            compare(n.name, "Display")
+        }
+
+        // R9: a node as tall as the screen (the face) is a row of its own; its slots keep their rows
+        function test_16_face_and_complications() {
+            var s = createTemporaryObject(faceComp, top)
+            waitForRendering(s)
+            compare(JSON.stringify(names(s.agent.nodes())),
+                    JSON.stringify(["10:09, Sunday 29 November", "Date", "Steps", "Battery", "Heart rate"]))
+            var a = s.agent
+            compare(a.next().name, "10:09, Sunday 29 November")
+            var n = a.next()
+            compare(n.name, "Date")
+            compare(n.role, "button")
+            compare(n.clickable, true)
+        }
+
+        // R9: a keyboard's key (WearKeyboard's delegate: eosA11yKey) says so, for lift to type
+        function test_17_key() {
+            var s = createTemporaryObject(keyComp, top)
+            waitForRendering(s)
+            var ns = s.agent.nodes()
+            compare(JSON.stringify(names(ns)), JSON.stringify(["q", "w", "Not a key"]))
+            compare(ns[0].key, true)
+            compare(ns[1].key, true)
+            compare(ns[2].key, false)
+            s.agent.at(30, 30)
+            verify(s.agent.activate())
+            compare(s.typed, "q", "a tap at the key's middle types it")
         }
 
         function test_10_json() {

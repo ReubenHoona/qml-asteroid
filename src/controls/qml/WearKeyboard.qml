@@ -1151,6 +1151,8 @@ FocusScope {
             model: kb._allKeys
             delegate: Item {
                 id: keyItem
+                // R9 C-08: a key for the screen reader (lifting the finger from it types it, TalkBack's lift to type)
+                property bool eosA11yKey: true
                 required property var modelData
                 required property int index
                 readonly property var k: modelData
