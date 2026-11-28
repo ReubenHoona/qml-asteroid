@@ -16,6 +16,7 @@
 #include <QDBusVariant>
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QHash>
 #include <QList>
@@ -147,6 +148,45 @@ void LocaleFollower::fetch()
             apply(langOf(stringList(reply.value().variant())));
         call->deleteLater();
     });
+}
+
+QString LocaleFollower::systemLanguage(const QDBusConnection &bus, const QString &localeConf, int timeoutMs)
+{
+    if (bus.isConnected()) {
+        QDBusMessage get = QDBusMessage::createMethodCall(QLatin1String(LOCALE1_SERVICE), QLatin1String(LOCALE1_PATH),
+                                                          QLatin1String(PROPERTIES_INTERFACE), QStringLiteral("Get"));
+        get << QLatin1String(LOCALE1_INTERFACE) << QStringLiteral("Locale");
+        // not started for an app's start: localed is bus-activated and exits when idle; when it does not run, the file
+        // it keeps says the same
+        get.setAutoStartService(false);
+        const QDBusMessage reply = bus.call(get, QDBus::Block, timeoutMs);
+        if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty())
+            return langOf(stringList(reply.arguments().constFirst()));
+    }
+    QFile file(localeConf);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return QString();
+    QString lang;
+    while (!file.atEnd()) {
+        const QString line = QString::fromUtf8(file.readLine()).trimmed();
+        if (line.startsWith(QLatin1String("LANG=")))
+            lang = line.mid(5).remove(QLatin1Char('"')).remove(QLatin1Char('\'')).trimmed();
+    }
+    return lang;
+}
+
+bool LocaleFollower::adoptSystemLanguage(const QDBusConnection &bus, const QString &localeConf)
+{
+    const QString lang = systemLanguage(bus, localeConf);
+    if (lang.isEmpty())
+        return false;
+    const bool same = qEnvironmentVariable("LANG") == lang && QLocale().name() == QLocale(lang).name();
+    m_lang = lang;
+    if (same)
+        return false;
+    qputenv("LANG", lang.toUtf8());
+    QLocale::setDefault(QLocale(lang));
+    return true;
 }
 
 bool LocaleFollower::apply(const QString &lang)

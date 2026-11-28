@@ -84,12 +84,17 @@ namespace AsteroidApp {
             app->setOrganizationDomain(appName());
             app->setApplicationName(appName());
 
+            // the system's language now, not the LANG the booster (forked before a change) or the user
+            // manager had: localed's, else /etc/locale.conf (R6 K-05, C-03; nothing changes when they agree,
+            // and LANG stands when neither names one or the bus is not there)
+            LocaleFollower *follower = new LocaleFollower(app, appName(),
+                                                          QStringLiteral("/usr/share/translations"), app);
+            follower->adoptSystemLanguage(QDBusConnection::systemBus(), QStringLiteral("/etc/locale.conf"));
+
             installTranslators(app, appName(), QStringLiteral("/usr/share/translations"));
 
             // a language chosen while the app runs (Settings, setup, the phone's language) is
             // followed at once, as the launcher does: localed announces it on the system bus
-            LocaleFollower *follower = new LocaleFollower(app, appName(),
-                                                          QStringLiteral("/usr/share/translations"), app);
             follower->watch(QDBusConnection::systemBus());
         } else {
             qWarning("AsteroidApp::application() called multiple times");

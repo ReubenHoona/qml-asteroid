@@ -43,6 +43,16 @@ public:
     /* Makes lang the app's language; false when it is empty or already the one in use */
     bool apply(const QString &lang);
 
+    /* The system's language now (R6 K-05, C-03): the LANG of localed's Locale when localed runs (asked without
+       starting it, timeoutMs at most), else the LANG= line of localeConf (the file localed keeps, /etc/locale.conf);
+       "" when neither names one (no language chosen since the image's default: the session's LANG stands) */
+    static QString systemLanguage(const QDBusConnection &bus, const QString &localeConf, int timeoutMs = 300);
+    /* At an app's start: makes the system's language (systemLanguage()) the app's when it differs from LANG or from
+       the default locale, before the catalogues are installed. An app the booster starts is a fork of a booster
+       that began with the session's LANG (its QLocale too), and one the user manager starts has the manager's
+       LANG; a language chosen since is only in localed. True when it changed the language. */
+    bool adoptSystemLanguage(const QDBusConnection &bus, const QString &localeConf);
+
 signals:
     void languageChanged(const QString &lang);
 

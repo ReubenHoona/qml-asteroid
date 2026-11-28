@@ -9,7 +9,12 @@
  */
 
 #include <QtTest>
+#include <QDBusConnection>
+#include <QDBusVariant>
+#include <QFile>
 #include <QGuiApplication>
+#include <QTemporaryDir>
+#include <QThread>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickView>
@@ -21,6 +26,19 @@
 #ifndef TST_I18N_DIR
 #define TST_I18N_DIR "i18n"
 #endif
+
+// a stand-in for systemd-localed on the test's system bus: its Locale property, which QtDBus serves through
+// org.freedesktop.DBus.Properties.Get (in a thread of its own, so the test's blocking call is answered)
+class FakeLocaled : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.locale1")
+    Q_PROPERTY(QStringList Locale READ locale)
+
+public:
+    QStringList value;
+    QStringList locale() const { return value; }
+};
 
 class TstAsteroidApp : public QObject
 {
@@ -171,6 +189,101 @@ private slots:
         QCOMPARE(colour(), QStringLiteral("Color"));
         QVERIFY(follower.apply(QStringLiteral("en_GB.utf8")));
         QCOMPARE(colour(), QStringLiteral("Colour"));
+    }
+
+    // R6 K-05, C-03: an app starts in the system's language now, not the LANG its booster (forked before a change)
+    // or the user manager had; the file localed keeps when localed does not run
+    void startLanguage()
+    {
+        QTemporaryDir tmp;
+        const QString conf = tmp.filePath(QStringLiteral("locale.conf"));
+        const QString missing = tmp.filePath(QStringLiteral("none"));
+        const QDBusConnection noBus{ QString() };
+        qputenv("LANG", "en_GB.utf8");
+        QLocale::setDefault(QLocale(QStringLiteral("en_GB")));
+        AsteroidApp::installTranslators(qApp, QStringLiteral("tst-app"), dir());
+        LocaleFollower follower(qApp, QStringLiteral("tst-app"), dir());
+
+        // nothing names a language (no bus, no file): LANG stands, start-up goes on
+        QCOMPARE(LocaleFollower::systemLanguage(noBus, missing), QString());
+        QVERIFY(!follower.adoptSystemLanguage(noBus, missing));
+        QCOMPARE(QLocale().name(), QStringLiteral("en_GB"));
+        QCOMPARE(qgetenv("LANG"), QByteArray("en_GB.utf8"));
+
+        // LANG says en_GB, the system fr_FR: the app comes up French
+        QFile file(conf);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("LANG=\"fr_FR.utf8\"\n");
+        file.close();
+        QCOMPARE(LocaleFollower::systemLanguage(noBus, conf), QStringLiteral("fr_FR.utf8"));
+        QVERIFY(follower.adoptSystemLanguage(noBus, conf));
+        QCOMPARE(qgetenv("LANG"), QByteArray("fr_FR.utf8"));
+        QCOMPARE(QLocale().name(), QStringLiteral("fr_FR"));
+        QCOMPARE(follower.language(), QStringLiteral("fr_FR.utf8"));
+        AsteroidApp::installTranslators(qApp, QStringLiteral("tst-app"), dir());
+        QCOMPARE(hello(), QStringLiteral("Bonjour"));
+        // they agree: nothing changes
+        QVERIFY(!follower.adoptSystemLanguage(noBus, conf));
+
+        // a booster's process: LANG is the new one (the invoker's), the default locale still the booster's
+        QLocale::setDefault(QLocale(QStringLiteral("en_GB")));
+        QVERIFY(follower.adoptSystemLanguage(noBus, conf));
+        QCOMPARE(QLocale().name(), QStringLiteral("fr_FR"));
+
+        qputenv("LANG", "en_GB.utf8");
+        QLocale::setDefault(QLocale(QStringLiteral("en_GB")));
+        AsteroidApp::installTranslators(qApp, QStringLiteral("tst-app"), dir());
+    }
+
+    // localed's Locale when it runs (it wins over the file); not started when it does not (the file then)
+    void startLanguageFromLocaled()
+    {
+        // only on a private bus (a stand-in localed owns its name there): never the machine's system bus
+        if (qEnvironmentVariable("TST_PRIVATE_BUS") != QLatin1String("1"))
+            QSKIP("no private bus (r6/k05/harness/cx.sh BUS=1 runs it in dbus-run-session with TST_PRIVATE_BUS=1)");
+        QDBusConnection bus = QDBusConnection::systemBus();
+        QVERIFY(bus.isConnected());
+        QTemporaryDir tmp;
+        const QString conf = tmp.filePath(QStringLiteral("locale.conf"));
+        const QString missing = tmp.filePath(QStringLiteral("none"));
+        QFile file(conf);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("LANG=de_DE.utf8\n");
+        file.close();
+        // no localed on the bus: not started, the file
+        QCOMPARE(LocaleFollower::systemLanguage(bus, conf), QStringLiteral("de_DE.utf8"));
+        QCOMPARE(LocaleFollower::systemLanguage(bus, missing), QString());
+
+        QThread thread;
+        FakeLocaled *fake = new FakeLocaled;
+        fake->value = QStringList{ QStringLiteral("LANG=fr_FR.utf8"), QStringLiteral("LC_TIME=en_GB.utf8") };
+        fake->moveToThread(&thread);
+        thread.start();
+        QDBusConnection server = QDBusConnection::connectToBus(QDBusConnection::SystemBus, QStringLiteral("fakelocaled"));
+        QVERIFY(server.isConnected());
+        QVERIFY(server.registerObject(QStringLiteral("/org/freedesktop/locale1"), fake, QDBusConnection::ExportAllProperties));
+        QVERIFY(server.registerService(QStringLiteral("org.freedesktop.locale1")));
+
+        QCOMPARE(LocaleFollower::systemLanguage(bus, conf), QStringLiteral("fr_FR.utf8"));
+        qputenv("LANG", "en_GB.utf8");
+        QLocale::setDefault(QLocale(QStringLiteral("en_GB")));
+        LocaleFollower follower(qApp, QStringLiteral("tst-app"), dir());
+        QVERIFY(follower.adoptSystemLanguage(bus, missing));
+        QCOMPARE(QLocale().name(), QStringLiteral("fr_FR"));
+        AsteroidApp::installTranslators(qApp, QStringLiteral("tst-app"), dir());
+        QCOMPARE(hello(), QStringLiteral("Bonjour"));
+        QVERIFY(!follower.adoptSystemLanguage(bus, missing));
+
+        server.unregisterService(QStringLiteral("org.freedesktop.locale1"));
+        server.unregisterObject(QStringLiteral("/org/freedesktop/locale1"));
+        QDBusConnection::disconnectFromBus(QStringLiteral("fakelocaled"));
+        thread.quit();
+        thread.wait();
+        delete fake;
+        qputenv("LANG", "en_GB.utf8");
+        QLocale::setDefault(QLocale(QStringLiteral("en_GB")));
+        AsteroidApp::installTranslators(qApp, QStringLiteral("tst-app"), dir());
+        QCOMPARE(hello(), QStringLiteral("Hello"));
     }
 
     void noBus()
