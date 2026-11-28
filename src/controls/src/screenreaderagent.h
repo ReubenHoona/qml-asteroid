@@ -1,0 +1,241 @@
+/*
+ * Copyright (C) 2026 eos
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+#ifndef SCREENREADERAGENT_H
+#define SCREENREADERAGENT_H
+
+#include <QObject>
+#include <QList>
+#include <QPointer>
+#include <QRectF>
+#include <QSet>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+class QQuickItem;
+class QQuickWindow;
+class ScreenReaderAgentBus;
+
+/*
+ * ScreenReaderAgent: the accessibility tree of one Qt Quick scene for the
+ * screen reader (AUDIT-72 C-08; stock: TalkBack for Wear). It lives in the
+ * process that draws the items, as Android's accessibility nodes do: every
+ * application's Application has one while Settings > Accessibility >
+ * Screen reader is on (nothing exists while it is off), and the launcher has
+ * one for its own screens. The launcher is the reader: it takes the
+ * gestures, decides what to do and speaks; an application's agent answers it
+ * over the session bus (service = true):
+ *
+ *   service  org.asteroidos.a11y.agent.p<pid>   object /org/asteroidos/a11y/agent
+ *   iface    org.asteroidos.a11y.Agent
+ *   Next() -> s, Previous() -> s, First() -> s, Last() -> s, At(d x, d y) -> s,
+ *   Current() -> s, Activate() -> b, LongPress() -> b, Scroll(i direction) -> b,
+ *   Clear()
+ *   (s: the node as JSON, the keys of a node below; {} when there is none)
+ *
+ * What a node is (TalkBack's AccessibilityNodeInfoUtils rules, in Qt terms):
+ *  - an actionable item: an Accessible role that is a control (Button,
+ *    CheckBox, Switch, RadioButton, Slider, SpinBox, ComboBox, Link, PageTab,
+ *    MenuItem, EditableText), an Accessible action handler (onPressAction,
+ *    onToggleAction, onIncreaseAction, onDecreaseAction), or an item a tap
+ *    reaches: a MouseArea or TapHandler of its own, or a MouseArea child
+ *    that covers it (the usual QML delegate). A clickable item covering more
+ *    than 60 % of the screen (a tap-anywhere background) is not one;
+ *  - an item with an Accessible name set, or a role that says what it is
+ *    (Heading, Graphic, ProgressBar, AlertMessage, Clock);
+ *  - a text (Text, Label) that no node above holds.
+ * A node holds the texts drawn inside it: without a name of its own, its name
+ * is those texts joined with ", " (TalkBack reads a clickable view's
+ * children); they are not read again on their own. Accessible.ignored items
+ * are not nodes (their children can be). Only what shows counts: visible,
+ * not transparent, inside the screen and its clipping parents.
+ *
+ * Reading order: top to bottom in rows, a row left to right (stock's linear
+ * order on Wear's one-column screens). The focus: next() and previous() move
+ * it one node; a node partly outside its scrolling view is scrolled fully in
+ * (TalkBack ensureOnScreen); next() at the last node scrolls the view on and
+ * goes to the first node it brings (TalkBack's focusDirection with scroll);
+ * at(x, y) is explore by touch (the smallest node under the point). The
+ * focus never wraps (TalkBack setWrap(false)): at an end the node comes back
+ * with edge: true.
+ *
+ * Activation (TalkBack's double tap, android TouchExplorer): the node's
+ * Accessible press or toggle action when the QML handles it, otherwise a tap
+ * (press and release) at its middle; a long press holds it for 900 ms
+ * (MouseArea's 800 ms press and hold).
+ *
+ * The launcher only: windowLayer is the item that holds the applications'
+ * windows. What is drawn before it is under the application (not read), its
+ * own content is the application's agent's, and windowShown says that the
+ * last collection met it with nothing of the launcher drawn over it.
+ * An item with `property bool eosA11yOpaque: true` (a full-screen panel)
+ * hides what is drawn before it the same way; `eosA11yHidden: true` keeps an
+ * item and its children out (the focus ring itself).
+ *
+ * A node (QVariantMap, JSON on the bus): name, description, role ("button",
+ * "switch", "checkbox", "radio", "slider", "heading", "image", "editbox",
+ * "link", "tab", "progress", "dropdown", "" for none), checkable, checked,
+ * selected, enabled, percent (sliders and progress, -1 otherwise),
+ * scrollable (it is inside a view that scrolls: the crown scrolls it rather
+ * than moving the focus, TalkBack MotionEventController), x, y, width, height
+ * (window pixels), index, count, edge.
+ *
+ * Battery: no timer and no polling. While a node has the focus, its outline
+ * is placed again after the frames the scene draws anyway (afterAnimating);
+ * a still screen costs nothing.
+ */
+class ScreenReaderAgent : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QQuickItem *root READ root WRITE setRoot NOTIFY rootChanged)
+    Q_PROPERTY(QQuickItem *windowLayer READ windowLayer WRITE setWindowLayer NOTIFY windowLayerChanged)
+    Q_PROPERTY(bool service READ service WRITE setService NOTIFY serviceChanged)
+    Q_PROPERTY(QString serviceName READ serviceName NOTIFY serviceChanged)
+    Q_PROPERTY(QQuickItem *focusItem READ focusItem NOTIFY focusChanged)
+    Q_PROPERTY(QRectF focusRect READ focusRect NOTIFY focusRectChanged)
+    Q_PROPERTY(bool hasFocus READ hasFocus NOTIFY focusChanged)
+    Q_PROPERTY(bool windowShown READ windowShown NOTIFY collected)
+    Q_PROPERTY(int longPressMs READ longPressMs WRITE setLongPressMs NOTIFY longPressMsChanged)
+
+public:
+    explicit ScreenReaderAgent(QObject *parent = nullptr);
+    ~ScreenReaderAgent() override;
+
+    QQuickItem *root() const { return m_root; }
+    void setRoot(QQuickItem *root);
+    QQuickItem *windowLayer() const { return m_windowLayer; }
+    void setWindowLayer(QQuickItem *layer);
+    bool service() const { return m_service; }
+    void setService(bool on);
+    QString serviceName() const;
+    QQuickItem *focusItem() const { return m_focus; }
+    QRectF focusRect() const { return m_focusRect; }
+    bool hasFocus() const { return !m_focus.isNull(); }
+    bool windowShown() const { return m_windowShown; }
+    int longPressMs() const { return m_longPressMs; }
+    void setLongPressMs(int ms);
+
+    // every node now, in reading order
+    Q_INVOKABLE QVariantList nodes();
+    Q_INVOKABLE QVariantMap next();
+    Q_INVOKABLE QVariantMap previous();
+    Q_INVOKABLE QVariantMap first();
+    Q_INVOKABLE QVariantMap last();
+    // explore by touch: x, y in window pixels
+    Q_INVOKABLE QVariantMap at(qreal x, qreal y);
+    Q_INVOKABLE QVariantMap current();
+    // the node of an item (tests; an application can move the focus itself)
+    Q_INVOKABLE QVariantMap focusOn(QQuickItem *item);
+    Q_INVOKABLE bool activate();
+    Q_INVOKABLE bool longPress();
+    // the view around the focus (or the first one that scrolls) by a page: 1 on, -1 back
+    Q_INVOKABLE bool scroll(int direction);
+    Q_INVOKABLE void clear();
+
+    // the bus form of a node
+    Q_INVOKABLE static QString toJson(const QVariantMap &node);
+
+    static QString serviceNameFor(qint64 pid);
+
+signals:
+    void rootChanged();
+    void windowLayerChanged();
+    void serviceChanged();
+    void focusChanged();
+    void focusRectChanged();
+    void collected();
+    void longPressMsChanged();
+    // a tap (or the start and end of a long press) was sent to the window (tests)
+    void tapped(qreal x, qreal y, bool held);
+
+private:
+    struct Node {
+        QPointer<QQuickItem> item;
+        QRectF rect;            // the part that shows, window pixels
+        QRectF full;            // all of it
+        int kind = 0;
+        int order = 0;          // paint order
+        QString name;
+        bool nameSet = false;
+        QStringList texts;
+        QString description;
+        QString role;
+        bool checkable = false;
+        bool checked = false;
+        bool selected = false;
+        bool enabled = true;
+        int percent = -1;
+        QPointer<QQuickItem> view;
+        bool scrollable = false;
+        bool implicit = false;  // a clickable item with no Accessible role of its own
+    };
+    struct Ctx {
+        QRectF clip;
+        int cover = -1;
+        int epoch = 0;
+        QQuickItem *view = nullptr;
+    };
+
+    QList<Node> collect();
+    void visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out, int &order);
+    int classify(QQuickItem *item, QQuickItem **clickPart, bool *implicit) const;
+    void fill(Node &n, QQuickItem *item, QQuickItem *clickPart) const;
+    static void sortReadingOrder(QList<Node> &nodes);
+    int indexOf(const QList<Node> &nodes, QQuickItem *item) const;
+    QVariantMap describe(const Node &n, int index, int count, bool edge) const;
+    QVariantMap focusNode(QList<Node> &nodes, int index, bool edge);
+    QVariantMap step(int direction);
+    bool ensureVisible(const Node &n);
+    bool scrollView(QQuickItem *view, int direction, qreal amount);
+    QQuickWindow *window() const;
+    bool sendTap(const QPointF &p, bool held);
+    void setFocusItem(QQuickItem *item, const QRectF &sceneRect);
+    void updateRect();
+    void watchWindow();
+
+    QPointer<QQuickItem> m_root;
+    QPointer<QQuickItem> m_windowLayer;
+    QPointer<QQuickItem> m_focus;
+    QPointer<QQuickWindow> m_window;
+    QRectF m_focusRect;
+    QRectF m_focusScene;
+    bool m_service = false;
+    bool m_registered = false;
+    bool m_windowShown = false;
+    bool m_windowMet = false;
+    int m_epoch = 0;
+    QSet<QQuickItem *> m_clickParts;
+    int m_longPressMs = 900;
+    ScreenReaderAgentBus *m_bus = nullptr;
+};
+
+/* The agent on the session bus (org.asteroidos.a11y.Agent); answers are JSON */
+class ScreenReaderAgentBus : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.asteroidos.a11y.Agent")
+
+public:
+    explicit ScreenReaderAgentBus(ScreenReaderAgent *agent) : QObject(agent), m_agent(agent) {}
+
+public slots:
+    QString Next() { return ScreenReaderAgent::toJson(m_agent->next()); }
+    QString Previous() { return ScreenReaderAgent::toJson(m_agent->previous()); }
+    QString First() { return ScreenReaderAgent::toJson(m_agent->first()); }
+    QString Last() { return ScreenReaderAgent::toJson(m_agent->last()); }
+    QString At(double x, double y) { return ScreenReaderAgent::toJson(m_agent->at(x, y)); }
+    QString Current() { return ScreenReaderAgent::toJson(m_agent->current()); }
+    bool Activate() { return m_agent->activate(); }
+    bool LongPress() { return m_agent->longPress(); }
+    bool Scroll(int direction) { return m_agent->scroll(direction); }
+    void Clear() { m_agent->clear(); }
+
+private:
+    ScreenReaderAgent *m_agent;
+};
+
+#endif // SCREENREADERAGENT_H

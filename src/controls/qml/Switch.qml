@@ -121,9 +121,11 @@ Item {
     /*! The track, for tests. */
     readonly property Item _track: track
 
-    Accessible.role: Accessible.CheckBox
+    Accessible.role: Accessible.Switch
     Accessible.checkable: true
     Accessible.checked: checked
+    // in a row (SwitchButton, a list item) the row is the screen reader node, not the switch
+    Accessible.ignored: !toggleOnClick
 
     Rectangle {
         id: track

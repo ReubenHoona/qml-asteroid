@@ -16,6 +16,7 @@ set(SRC
 	src/spring.cpp
 	src/scrollphysics.cpp
 	src/palette.cpp
+	src/screenreaderagent.cpp
 )
 set(HEADERS
 	src/controls_plugin.h
@@ -37,6 +38,7 @@ set(HEADERS
 	src/scrollphysics.h
 	src/palette.h
 	src/palette_core.h
+	src/screenreaderagent.h
 )
 
 set(controls

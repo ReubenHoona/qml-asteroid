@@ -49,6 +49,9 @@ import org.asteroid.utils
 */
 Item {
     id: timeText
+    // the screen reader reads the time as one text (R8 C-08), not character by character
+    Accessible.role: Accessible.Clock
+    Accessible.name: text
 
     /*! The text shown; the time (TimeFormat.clock: "1:05" / "13:05") by default */
     property string text: TimeFormat.clock(_clock.time)

@@ -90,7 +90,7 @@ Button {
     Behavior on contentColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
     Behavior on secondaryContentColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
 
-    Accessible.role: Accessible.CheckBox
+    Accessible.role: Accessible.Switch
     Accessible.checkable: true
     Accessible.checked: checked
 

@@ -305,4 +305,49 @@ Application_p {
             Component.onCompleted: refresh()
         }
     }
+
+    /* AUDIT-72 C-08: the screen reader (Settings > Accessibility > Screen reader, dconf
+       /org/asteroidos/a11y/screen-reader; stock TalkBack). The launcher takes the gestures and speaks;
+       the application answers it about its own items (ScreenReaderAgent on the session bus) and draws the
+       focus outline over them, as Android's views draw the accessibility focus themselves (the framework's
+       accessibility_focus_highlight_color #bf39b500, 4 dp). Nothing is made while it is off. */
+    ConfigurationValue {
+        id: _screenReaderSetting
+        key: "/org/asteroidos/a11y/screen-reader"
+        defaultValue: false
+    }
+    /*! \internal the screen reader is on (a test sets it) */
+    property bool _screenReader: _screenReaderSetting.value === true || _screenReaderSetting.value === "true"
+    /*! \internal the agent of the screen reader, null while it is off */
+    readonly property QtObject _screenReaderAgent: _screenReaderLoader.item ? _screenReaderLoader.item.agent : null
+    /*! \internal the agent is not put on the session bus (tests) */
+    property bool _screenReaderLocal: false
+    Loader {
+        id: _screenReaderLoader
+        anchors.fill: parent
+        z: 100001
+        active: _application._screenReader
+        sourceComponent: Item {
+            id: _reader
+            property bool eosA11yHidden: true
+            readonly property alias agent: _agent
+            ScreenReaderAgent {
+                id: _agent
+                root: _application
+                service: !_application._screenReaderLocal
+            }
+            Rectangle {
+                objectName: "screenReaderFocus"
+                visible: _agent.hasFocus && _agent.focusRect.width > 0
+                x: _agent.focusRect.x
+                y: _agent.focusRect.y
+                width: _agent.focusRect.width
+                height: _agent.focusRect.height
+                color: "transparent"
+                radius: Theme.dp(8)
+                border.width: Theme.dp(4)
+                border.color: "#bf39b500"
+            }
+        }
+    }
 }
