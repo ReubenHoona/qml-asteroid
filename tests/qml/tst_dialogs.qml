@@ -477,6 +477,49 @@ TestCase {
         tryVerify(function() { return !toast.active }, 2000)
     }
 
+    // R9: a message with a line break of its own (the Fitbit app's segment alert
+    // 'Workout complete!\nStarting open interval…', shown by stock as a
+    // confirmation whose text takes up to 4 lines) shows both of its lines
+    // whole: the second wraps instead of being cut ('Starting open int…' before)
+    function test_30b_toastTwoLines() {
+        var msg = "Workout complete!\nStarting open interval…"
+        toast.show(msg, true, "")
+        tryVerify(function() { return toast.bubble.scale === 1 && toast.label.opacity === 1 }, 2000, "in")
+        var b = toast.bubble, l = toast.label
+        compare(toast.maximumLines, 4, "up to 4 lines for a message of lines")
+        compare(l.maximumLineCount, 4)
+        verify(!l.truncated, "nothing cut")
+        compare(l.lineCount, 3, "the first line, the second wrapped once")
+        near(b.width, 384 - 64, 0.5, "as wide as a toast gets")
+        compare(l.x, 32, "16 dp start padding")
+        near(b.width - l.x - l.width, 32, 0.5, "16 dp end padding")
+        near(b.height, l.height + 48, 0.5, "12 dp above and below the text")
+        var r = sceneRect(b)
+        verify(r.y >= 32 && r.y + r.h <= 384 - 32, "on the screen: " + r.y + " + " + r.h)
+        near(r.y + r.h / 2, 192, 0.5, "centred")
+        grabImage(tc).save("shots/toast-two-lines.png")
+        toast.hide()
+        tryVerify(function() { return !toast.active }, 2000)
+        // one paragraph keeps stock's 2 lines and its ellipsis
+        var long = ""
+        for (var i = 0; i < 30; i++) long += "word "
+        toast.show(long, false, "")
+        compare(toast.maximumLines, 2, "a paragraph: stock's 2 lines")
+        compare(l.maximumLineCount, 2)
+        verify(l.lineCount <= 2, "2 lines at most")
+        verify(l.truncated, "the rest cut with an ellipsis")
+        toast.hide()
+        tryVerify(function() { return !toast.active }, 2000)
+        // two short lines: two lines, as wide as the longer
+        toast.show("Rest 1:00\nNext: 5:00", false, "")
+        tryVerify(function() { return toast.bubble.scale === 1 }, 2000, "in")
+        compare(l.lineCount, 2, "two short lines")
+        verify(!l.truncated)
+        verify(b.width < 384 - 64, "narrower than the widest toast: " + b.width)
+        toast.hide()
+        tryVerify(function() { return !toast.active }, 2000)
+    }
+
     function test_31_toastIcon() {
         toast.show("Mode on", false, "file:///usr/share/icons/asteroid/ios-moon.svg")
         verify(toast.icon.visible, "icon shown")

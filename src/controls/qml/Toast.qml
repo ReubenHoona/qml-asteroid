@@ -33,9 +33,20 @@ import org.asteroid.controls
     \li centred on the screen; a rectangle with 24 dp (48 px) corners in
         #E6FFFFFF (tooltip_background_light), 2 dp elevation;
     \li text 13 sp (26 px) black, medium weight, letter spacing 0.023 em,
-        at most 2 lines with an ellipsis; 16 dp (32 px) at the start and
-        end, 12 dp (24 px) above and below the text; at least 16 dp (32 px)
-        from the screen sides;
+        at most 2 lines with an ellipsis (text_toast.xml maxLines 2,
+        ellipsize end); 16 dp (32 px) at the start and end, 12 dp (24 px)
+        above and below the text; at least 16 dp (32 px) from the screen
+        sides;
+    \li a message of two lines of its own (a line break in the text, such
+        as the Fitbit app's 'Workout complete!\nStarting open interval…')
+        shows both lines whole: a given line wider than the toast wraps
+        instead of being cut, up to 4 lines (\c maximumLines), the limit of
+        the confirmation stock shows such messages in (the Fitbit app's
+        workout alert: Material Confirmation, its text centred, maxLines 4,
+        TextOverflow.Ellipsis; D/spu.java N(), D/vor.java h(), D/xml.java
+        case 20): the text is at most 256 px wide and that message's
+        second line is about 306 px (Noto Sans Medium 26 px; stock's Google
+        Sans Text Medium 301 px), which 2 lines cut to 'Starting open int…';
     \li the app icon, 24 dp (48 px), left of the text (10 dp, 20 px, gap;
         10 dp above and below it) when \c iconSource is given; the text
         starts at the left;
@@ -67,6 +78,9 @@ Item {
     readonly property int longDuration: 3500
     /*! The duration of the toast shown now. */
     property int duration: shortDuration
+    /*! The lines the text may take: stock's 2, or 4 for a message with
+        line breaks of its own (each of its lines shown whole). */
+    readonly property int maximumLines: text.indexOf("\n") >= 0 ? 4 : 2
 
     /*! The toast is on screen (showing, shown or leaving). */
     readonly property bool active: _in.running || _out.running || _bubble.opacity > 0
@@ -197,7 +211,7 @@ Item {
             font.styleName: Theme.boldText ? "Bold" : "Medium"
             font.letterSpacing: toast.letterSpacingEm * toast.fontPixelSize
             wrapMode: Text.Wrap
-            maximumLineCount: 2
+            maximumLineCount: toast.maximumLines
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignLeft
         }
