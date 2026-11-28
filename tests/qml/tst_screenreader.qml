@@ -131,6 +131,27 @@ Item {
         }
     }
 
+    Component {
+        id: slotComp
+        Item {
+            id: slotRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property int taps: 0
+            // a slot (a Loader in quick settings) holding a control that is a MouseArea of its own
+            Item {
+                x: 60; y: 60; width: 120; height: 120
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: taps++
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Flashlight"
+                }
+            }
+            ScreenReaderAgent { id: agent; root: slotRoot }
+        }
+    }
+
     function names(list) {
         var out = []
         for (var i = 0; i < list.length; i++)
@@ -337,6 +358,29 @@ Item {
             s.opaque.visible = true
             compare(JSON.stringify(names(a.nodes())), JSON.stringify(["Panel"]))
             compare(a.windowShown, false, "an opaque panel over the application")
+            // beside the screen (a page of a pager) or small: it hides nothing
+            s.opaque.anchors.fill = undefined
+            s.opaque.width = 384
+            s.opaque.height = 384
+            s.opaque.x = 384
+            compare(a.nodes().length, 0, "only the application again")
+            compare(a.windowShown, true)
+            s.opaque.x = 0
+            s.opaque.width = 200
+            s.opaque.height = 200
+            compare(JSON.stringify(names(a.nodes())), JSON.stringify(["Panel"]), "a small panel: its own text only")
+        }
+
+        function test_11_control_inside_a_slot() {
+            var s = createTemporaryObject(slotComp, top)
+            waitForRendering(s)
+            var ns = s.agent.nodes()
+            compare(ns.length, 1)
+            compare(ns[0].name, "Flashlight", "the control, not its slot")
+            compare(ns[0].role, "button")
+            s.agent.next()
+            verify(s.agent.activate())
+            compare(s.taps, 1)
         }
 
         function test_10_json() {

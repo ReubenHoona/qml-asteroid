@@ -72,7 +72,8 @@ class ScreenReaderAgentBus;
  * own content is the application's agent's, and windowShown says that the
  * last collection met it with nothing of the launcher drawn over it.
  * An item with `property bool eosA11yOpaque: true` (a full-screen panel)
- * hides what is drawn before it the same way; `eosA11yHidden: true` keeps an
+ * hides what is drawn before it the same way while it covers 90 % of the
+ * screen; `eosA11yHidden: true` keeps an
  * item and its children out (the focus ring itself).
  *
  * A node (QVariantMap, JSON on the bus): name, description, role ("button",

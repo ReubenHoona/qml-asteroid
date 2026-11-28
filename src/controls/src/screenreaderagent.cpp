@@ -40,6 +40,8 @@ constexpr qreal kBackgroundShare = 0.6;
 constexpr qreal kClickPartShare = 0.8;
 // the part of a view a scroll moves at the end of the list
 constexpr qreal kPage = 0.75;
+// an eosA11yOpaque item hides what is drawn before it when it covers this share of the screen
+constexpr qreal kOpaqueShare = 0.9;
 
 bool effectivelyVisible(QQuickItem *item)
 {
@@ -273,6 +275,11 @@ int ScreenReaderAgent::classify(QQuickItem *item, QQuickItem **clickPart, bool *
         for (QQuickItem *c : kids) {
             if (!c->isVisible() || !mouseAreaOn(c))
                 continue;
+            // a MouseArea that is a control of its own (QuickPanelToggle, Button) is its own node
+            if (QQuickAccessibleAttached *ca = QQuickAccessibleAttached::attachedProperties(c)) {
+                if (controlRole(ca->role()) || ca->wasNameExplicitlySet() || hasAction(ca))
+                    continue;
+            }
             const QRectF r = QRectF(c->x(), c->y(), c->width(), c->height()) & QRectF(0, 0, item->width(), item->height());
             if (r.width() * r.height() >= kClickPartShare * item->width() * item->height()) {
                 cover = c;
@@ -355,13 +362,15 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
         m_windowMet = true;
         return;
     }
-    if (item->property("eosA11yOpaque").toBool()) {
+    const QRectF full = sceneRect(item);
+    const QRectF vis = full & ctx.clip;
+    // an opaque panel that covers the screen (not one beside it or a small preview of it)
+    if (item->property("eosA11yOpaque").toBool()
+            && vis.width() * vis.height() >= kOpaqueShare * ctx.clip.width() * ctx.clip.height()) {
         out.clear();
         m_epoch++;
         m_windowMet = false;
     }
-    const QRectF full = sceneRect(item);
-    const QRectF vis = full & ctx.clip;
     Ctx child = ctx;
     if (item->clip())
         child.clip = ctx.clip & full;
