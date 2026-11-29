@@ -22,6 +22,11 @@
 #include <algorithm>
 #include <unistd.h>
 
+#include <QMetaMethod>
+#include <QQmlContext>
+
+#include <private/qobject_p.h>
+#include <private/qmetaobject_p.h>
 #include <private/qquickaccessibleattached_p.h>
 #include <private/qquickitem_p.h>
 #include <private/qquickpointerhandler_p.h>
@@ -68,6 +73,55 @@ bool tapHandlerOn(QQuickItem *item)
 bool mouseAreaOn(QQuickItem *item)
 {
     return item->inherits("QQuickMouseArea") && item->property("acceptedButtons").toInt() != 0;
+}
+
+// a signal of o has a receiver (a QML handler counts: onPressAndHold, onLongPressed)
+bool signalConnected(QObject *o, const char *name)
+{
+    const QMetaObject *mo = o->metaObject();
+    for (int i = 0; i < mo->methodCount(); i++) {
+        const QMetaMethod m = mo->method(i);
+        if (m.methodType() == QMetaMethod::Signal && m.name() == name)
+            return QObjectPrivate::get(o)->isSignalConnected(uint(QMetaObjectPrivate::signalIndex(m)));
+    }
+    return false;
+}
+
+// a long press does something: a MouseArea's pressAndHold or a TapHandler's longPressed has a handler
+bool longPressOn(QQuickItem *item)
+{
+    if (!item)
+        return false;
+    if (item->property("eosA11yLongPress").toBool())
+        return true;
+    if (item->inherits("QQuickMouseArea") && item->isEnabled() && signalConnected(item, "pressAndHold"))
+        return true;
+    QQuickItemPrivate *d = QQuickItemPrivate::get(item);
+    if (d->hasPointerHandlers()) {
+        for (QQuickPointerHandler *h : d->extra->pointerHandlers) {
+            if (h->enabled() && h->inherits("QQuickTapHandler") && signalConnected(h, "longPressed"))
+                return true;
+        }
+    }
+    return false;
+}
+
+// where a view is: 0 at its start, 100 at its end
+int scrollPercent(QQuickItem *v)
+{
+    if (!v)
+        return -1;
+    const bool vertical = v->property("contentHeight").toReal() + v->property("topMargin").toReal()
+                    + v->property("bottomMargin").toReal() > v->height() + 1;
+    const qreal size = vertical ? v->height() : v->width();
+    const qreal content = vertical ? v->property("contentHeight").toReal() : v->property("contentWidth").toReal();
+    const qreal origin = vertical ? v->property("originY").toReal() : v->property("originX").toReal();
+    const qreal lo = origin - (vertical ? v->property("topMargin").toReal() : v->property("leftMargin").toReal());
+    const qreal hi = origin + content + (vertical ? v->property("bottomMargin").toReal() : v->property("rightMargin").toReal()) - size;
+    if (hi <= lo)
+        return 0;
+    const qreal now = v->property(vertical ? "contentY" : "contentX").toReal();
+    return qRound(100.0 * qBound<qreal>(0, (now - lo) / (hi - lo), 1));
 }
 
 bool scrollsVertically(QQuickItem *v)
@@ -314,8 +368,14 @@ int ScreenReaderAgent::classify(QQuickItem *item, QQuickItem **clickPart, bool *
 
 void ScreenReaderAgent::fill(Node &n, QQuickItem *item, QQuickItem *clickPart) const
 {
-    Q_UNUSED(clickPart);
+    n.longClickable = longPressOn(item) || longPressOn(clickPart);
     QQuickAccessibleAttached *att = QQuickAccessibleAttached::attachedProperties(item);
+    if (att) {
+        QStringList actions;
+        att->availableActions(&actions);
+        n.adjustable = actions.contains(QAccessibleActionInterface::increaseAction())
+                || actions.contains(QAccessibleActionInterface::decreaseAction());
+    }
     QAccessible::Role role = att ? att->role() : QAccessible::NoRole;
     if ((role == QAccessible::NoRole || role == QAccessible::Client)
             && (item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit")))
@@ -376,6 +436,9 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
         child.clip = ctx.clip & full;
     if (isView(item))
         child.view = item;
+    // a list (Android's CollectionInfo): its items say where they are in it
+    if (item->inherits("QQuickListView"))
+        child.list = item;
 
     QQuickItem *clickPart = nullptr;
     // a MouseArea that makes its parent the node is that node's (not one of its own)
@@ -395,6 +458,27 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
         n.scrollable = ctx.view != nullptr;
         n.implicit = implicit;
         fill(n, item, clickPart);
+        // a keyboard's key (WearKeyboard: the key's item holds its label)
+        for (QQuickItem *k = item; k && k != m_root; k = k->parentItem()) {
+            if (k->property("eosA11yKey").toBool()) {
+                n.key = true;
+                break;
+            }
+        }
+        if (ctx.list) {
+            // the delegate under the node's middle (ListView.indexAt, content coordinates)
+            int index = -1;
+            QQuickItem *content = ctx.list->property("contentItem").value<QQuickItem *>();
+            if (content) {
+                const QPointF c = content->mapFromScene(full.center());
+                QMetaObject::invokeMethod(ctx.list, "indexAt", Q_RETURN_ARG(int, index), Q_ARG(qreal, c.x()), Q_ARG(qreal, c.y()));
+            }
+            if (index >= 0) {
+                n.list = ctx.list;
+                n.listIndex = index;
+                n.listCount = ctx.list->property("count").toInt();
+            }
+        }
         const bool covered = ctx.cover >= 0 && ctx.epoch == m_epoch && ctx.cover < out.size();
         child.epoch = m_epoch;
         if (kind == Actionable && implicit && covered) {
@@ -424,7 +508,9 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
 
 void ScreenReaderAgent::sortReadingOrder(QList<Node> &nodes)
 {
-    // rows: a node joins the row whose vertical span holds its middle; rows top to bottom, a row left to right
+    // rows: a node joins the row whose vertical span holds its middle while the row's first node's middle is
+    // inside its span too (a node as tall as the screen, the watch face, does not take the complications on it
+    // into its row); rows top to bottom, a row left to right
     std::stable_sort(nodes.begin(), nodes.end(), [](const Node &a, const Node &b) {
         return a.rect.top() < b.rect.top();
     });
@@ -432,10 +518,13 @@ void ScreenReaderAgent::sortReadingOrder(QList<Node> &nodes)
     int i = 0;
     while (i < nodes.size()) {
         qreal top = nodes[i].rect.top(), bottom = nodes[i].rect.bottom();
+        const qreal firstMid = nodes[i].rect.center().y();
         int j = i + 1;
         while (j < nodes.size()) {
             const qreal mid = nodes[j].rect.center().y();
             if (mid > bottom || mid < top)
+                break;
+            if (firstMid > nodes[j].rect.bottom() || firstMid < nodes[j].rect.top())
                 break;
             j++;
         }
@@ -514,6 +603,16 @@ QVariantMap ScreenReaderAgent::describe(const Node &n, int index, int count, boo
     m.insert(QStringLiteral("index"), index);
     m.insert(QStringLiteral("count"), count);
     m.insert(QStringLiteral("edge"), edge);
+    // TalkBack's usage hints and container info
+    m.insert(QStringLiteral("clickable"), n.kind == Actionable);
+    m.insert(QStringLiteral("longClickable"), n.longClickable);
+    m.insert(QStringLiteral("adjustable"), n.adjustable);
+    m.insert(QStringLiteral("list"), n.list ? QStringLiteral("%1").arg(quintptr(n.list.data()), 0, 16) : QString());
+    m.insert(QStringLiteral("listIndex"), n.list ? n.listIndex : -1);
+    m.insert(QStringLiteral("listCount"), n.list ? n.listCount : -1);
+    m.insert(QStringLiteral("scrolled"), m_scrolled);
+    m.insert(QStringLiteral("scrollPercent"), n.view ? scrollPercent(n.view) : -1);
+    m.insert(QStringLiteral("key"), n.key);
     return m;
 }
 
@@ -628,6 +727,7 @@ bool ScreenReaderAgent::scrollView(QQuickItem *view, int direction, qreal amount
     view->setProperty(pos, to);
     if (view->inherits("QQuickItemView"))
         QMetaObject::invokeMethod(view, "forceLayout");
+    m_scrolled = true;
     return true;
 }
 
@@ -719,23 +819,26 @@ QVariantMap ScreenReaderAgent::step(int direction)
     return m;
 }
 
-QVariantMap ScreenReaderAgent::next() { return step(1); }
-QVariantMap ScreenReaderAgent::previous() { return step(-1); }
+QVariantMap ScreenReaderAgent::next() { m_scrolled = false; return step(1); }
+QVariantMap ScreenReaderAgent::previous() { m_scrolled = false; return step(-1); }
 
 QVariantMap ScreenReaderAgent::first()
 {
+    m_scrolled = false;
     QList<Node> ns = collect();
     return focusNode(ns, 0, false);
 }
 
 QVariantMap ScreenReaderAgent::last()
 {
+    m_scrolled = false;
     QList<Node> ns = collect();
     return focusNode(ns, ns.size() - 1, false);
 }
 
 QVariantMap ScreenReaderAgent::at(qreal x, qreal y)
 {
+    m_scrolled = false;
     QList<Node> ns = collect();
     int best = -1;
     qreal bestArea = 0;
@@ -758,6 +861,7 @@ QVariantMap ScreenReaderAgent::at(qreal x, qreal y)
 
 QVariantMap ScreenReaderAgent::current()
 {
+    m_scrolled = false;
     if (!m_focus)
         return QVariantMap();
     QList<Node> ns = collect();
@@ -770,8 +874,71 @@ QVariantMap ScreenReaderAgent::current()
 
 QVariantMap ScreenReaderAgent::focusOn(QQuickItem *item)
 {
+    m_scrolled = false;
     QList<Node> ns = collect();
     return focusNode(ns, indexOf(ns, item), false);
+}
+
+/* TalkBack's adjustable widget (a slider: the reading control's up and down): the item's own increase or decrease
+ * action, then the node as it reads now (its new value) */
+QVariantMap ScreenReaderAgent::adjust(int direction)
+{
+    m_scrolled = false;
+    QQuickItem *item = m_focus;
+    if (!item || direction == 0 || !item->isEnabled() || !effectivelyVisible(item))
+        return QVariantMap();
+    QQuickAccessibleAttached *att = QQuickAccessibleAttached::attachedProperties(item);
+    if (!att)
+        return QVariantMap();
+    const QString action = direction > 0 ? QAccessibleActionInterface::increaseAction()
+                                         : QAccessibleActionInterface::decreaseAction();
+    QStringList actions;
+    att->availableActions(&actions);
+    if (!actions.contains(action) || !att->doAction(action))
+        return QVariantMap();
+    QList<Node> ns = collect();
+    const int i = indexOf(ns, item);
+    if (i < 0)
+        return QVariantMap();
+    setFocusItem(ns[i].item, ns[i].rect);
+    return describe(ns[i], i, ns.size(), false);
+}
+
+/* The headings (or controls) reading control: the next node with the role, scrolling on as next() does; none: the
+ * focus goes back to where it was and the answer is { edge: true } */
+QVariantMap ScreenReaderAgent::nextRole(const QString &role, int direction)
+{
+    m_scrolled = false;
+    QPointer<QQuickItem> was = m_focus;
+    const QRectF wasScene = m_focusScene;
+    const int dir = direction < 0 ? -1 : 1;
+    bool scrolled = false;
+    // at most a long list's worth of steps (each one is a collection of the screen)
+    for (int k = 0; k < 200; k++) {
+        QVariantMap n = step(dir);
+        scrolled = scrolled || m_scrolled;
+        if (n.isEmpty() || n.value(QStringLiteral("edge")).toBool())
+            break;
+        const bool match = role == QLatin1String("control") ? n.value(QStringLiteral("clickable")).toBool()
+                                                           : n.value(QStringLiteral("role")).toString() == role;
+        if (match) {
+            n.insert(QStringLiteral("scrolled"), scrolled);
+            return n;
+        }
+    }
+    // nothing further: back where it was (it may have scrolled away: then the nearest node there)
+    if (was) {
+        QList<Node> ns = collect();
+        const int i = indexOf(ns, was);
+        if (i >= 0)
+            focusNode(ns, i, false);
+        else
+            setFocusItem(was, wasScene);
+    }
+    QVariantMap m;
+    m.insert(QStringLiteral("edge"), true);
+    m.insert(QStringLiteral("scrolled"), scrolled);
+    return m;
 }
 
 void ScreenReaderAgent::clear()
