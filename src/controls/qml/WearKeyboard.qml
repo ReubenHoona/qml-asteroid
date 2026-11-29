@@ -13,6 +13,7 @@ import "keyboard/KeyboardLayout.js" as L
 import "emoji/EmojiLogic.js" as EL
 import "keyboard/prediction/PredictionLogic.js" as P
 import "keyboard/prediction/GlideDecoder.js" as G
+import "keyboard/Hangul.js" as H
 
 /*!
     \qmltype WearKeyboard
@@ -38,10 +39,24 @@ import "keyboard/prediction/GlideDecoder.js" as G
     keys (Settings > Input methods > Popup on keypress,
     /org/asteroidos/ux/keyboard-popup, default on) and clicks the vibrator;
     the finger can slide to another key before it lifts. A press held for
-    300 ms on e, u, i, o, a, s, c or n opens Gboard's alternatives (no
-    vibration); on delete it repeats; on space with more than one keyboard
-    language it opens the language switcher. ?123 and =\\< open the digit and
+    300 ms on a key with alternatives (English: e, u, i, o, a, s, c and n)
+    opens Gboard's alternatives (no vibration); on delete it repeats; on
+    space it opens the language switcher. ?123 and =\\< open the digit and
     symbol pages.
+
+    The keys are those of the keyboard language in use (\l language), as
+    stock lays them out for it (KeyboardLanguages, keyboard/LanguageKeyboards.js):
+    QWERTY, QWERTZ, AZERTY and their national rows, Cyrillic, Greek, Arabic,
+    Persian, Urdu and Hebrew (a symbol key in the place of shift; their text
+    runs right to left in the field), Thai, Khmer, Lao and Burmese (four
+    letter rows), Georgian, Amharic and Korean (its jamo compose into
+    syllables as they are typed, and delete one by one while the syllable is
+    being written), each with its long press sets and digits. The languages
+    on are Settings > Input methods > Languages; until the user chooses, the
+    system language's. With two or more on, the space bar shows the code of
+    the one in use. The switcher (a long press on space) lists the languages
+    on, and its Language settings turns them on and off in the keyboard
+    (stock's language list: at most three, the last one stays on).
 
     The text field is one line, scrolled to keep the cursor near the middle;
     the word being typed is yellow-green (#e6ff7b). The crown moves the
@@ -129,8 +144,8 @@ FocusScope {
     /*! Qt.ImhDigitsOnly and Qt.ImhDialableCharactersOnly open the PIN pad,
         Qt.ImhFormattedNumbersOnly the ?123 page */
     property int inputMethodHints: Qt.ImhNone
-    /*! A capital at the start of a sentence */
-    property bool autoCapitalize: echoMode === TextInput.Normal
+    /*! A capital at the start of a sentence (in the languages stock capitalises: auto_capital) */
+    property bool autoCapitalize: echoMode === TextInput.Normal && _lang.cap !== false
                                   && !(inputMethodHints & (Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly | Qt.ImhEmailCharactersOnly))
     /*! The action key's icon when there is text: "send", "done", "search", "go" or "next" */
     property string actionKey: "done"
@@ -167,10 +182,29 @@ FocusScope {
     property int maximumLength: -1
     /*! The emoji key in the features row (it opens the emoji page and emits \l emojiRequested) */
     property bool emojiEnabled: true
-    /*! The keyboard languages, {code, name}; the space key shows the code of \l language and opens the switcher when there are two or more */
-    property var languages: [{ "code": "en", "name": qsTr("English (UK)") }]
-    /*! The code of the language in use */
-    property string language: languages.length > 0 ? languages[0].code : "en"
+    /*! The keyboard languages on, {code, name} (KeyboardLanguages.enabled: Settings > Input methods >
+        Languages, else the system language's); with two or more the space key shows the code of \l language */
+    property var languages: KeyboardLanguages.enabled.map(function (t) {
+        return { "code": t, "name": KeyboardLanguages.name(t) }
+    })
+    /*! The tag of the language in use ("en-GB", "de-DE"): the one last chosen in the switcher
+        (KeyboardLanguages.current) */
+    property string language: KeyboardLanguages.current
+    // the language's entry (keys, capitals, space label, digits, engine, direction) and keyboard
+    readonly property var _lang: KeyboardLanguages.entry(language)
+    readonly property var _kbd: ({ "board": _lang.kb, "digits": _lang.digits || "" })
+    readonly property bool _english: String(_lang.tag).indexOf("en") === 0
+    readonly property bool _hangul: _lang.engine === "hangul"
+    // the text runs right to left: its first strong letter is Hebrew or Arabic script (as Qt lays out a
+    // paragraph), or with no letter yet the language is written so
+    readonly property bool _rtlText: {
+        if (echoMode === TextInput.Password)
+            return false
+        var m = /[A-Za-z\u00C0-\u058F\u0900-\u1FFF\u2C00-\uD7FF]|[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.exec(text)
+        if (m)
+            return /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(m[0])
+        return _lang.rtl === true
+    }
     /*! Settings > Input methods > Popup on keypress */
     property bool popupOnKeypress: _popupSetting.value !== false
     /*! The display is held on until this many ms after the last touch (stock: 30 s) */
@@ -223,12 +257,13 @@ FocusScope {
 
     // ---- geometry (KeyboardLayout.js) ----
     readonly property real _s: Math.min(width, height)
-    readonly property var _m: L.metrics(_s, height)
+    readonly property var _m: L.metrics(_s, height, numberPad ? 4 : L.bodyRowCount(page, _password, _kbd))
     readonly property var _pad: L.padMetrics(_m)
-    /*! The height of a key row (57.5 px) */
+    /*! The height of a key row (57.5 px; 46 px with four letter rows) */
     readonly property real keyHeight: numberPad ? _pad.rowH : _m.rowH
     /*! The width of a letter key of the first row */
-    readonly property real keyWidth: L.rowRect(_m, 0).w / 10
+    readonly property real keyWidth: L.rowRect(_m, 0).w
+        / (page === 0 && !numberPad && !_password ? Math.max(1, L.board(_kbd.board).rows[0].length) : 10)
     readonly property bool numberPad: (inputMethodHints & (Qt.ImhDigitsOnly | Qt.ImhDialableCharactersOnly)) !== 0
     readonly property bool _password: echoMode === TextInput.Password && !numberPad
     readonly property string _currency: {
@@ -259,7 +294,7 @@ FocusScope {
     // ---- keys ----
     readonly property string _pageLabel: page === 0 ? "?123" : "ABC"
     readonly property int _pageTarget: page === 0 ? 1 : 0
-    readonly property var _bodyKeys: numberPad ? L.padKeys(_m) : L.bodyKeys(_m, page, _password, _currency)
+    readonly property var _bodyKeys: numberPad ? L.padKeys(_m) : L.bodyKeys(_m, page, _password, _currency, _kbd)
     readonly property var _header: numberPad ? { "keys": [], "strip": null }
                                    : L.headerKeys(_m, _headerMode,
                                                   { "emoji": emojiEnabled, "pageLabel": _pageLabel,
@@ -292,19 +327,58 @@ FocusScope {
         return -1
     }
 
+    // what a character key types: with shift its upper case key (the language's own: Turkish i is İ,
+    // Korean ㅂ is ㅃ)
+    function _typed(k) {
+        return shift > 0 && page === 0 ? L.shifted(k) : k.c
+    }
     function _label(k) {
         if (k.t !== "c")
             return k.c
-        return shift > 0 && page === 0 ? k.c.toUpperCase() : k.c
+        return k.lb && !(shift > 0 && page === 0) ? k.lb : _typed(k)
     }
 
     // ---- editing (at the cursor) ----
     property bool _editing: false
     onTextChanged: {
+        if (!_hangulEdit)
+            _hangulAt = -1
         if (!_editing)
             cursor = text.length
         else if (cursor > text.length)
             cursor = text.length
+    }
+    // Korean: where the syllable being written ends (-1: none); a jamo typed there joins it, delete takes its
+    // last jamo off; any other edit or a cursor move ends it
+    property int _hangulAt: -1
+    property bool _hangulEdit: false
+    onCursorChanged: if (!_hangulEdit) _hangulAt = -1
+    function _typeJamo(j) {
+        _noCorrect = ""
+        _correction = null
+        _autoSpaceEnd = -1
+        _spaceCursor = -1
+        _glide = null
+        var prev = cursor > 0 && _hangulAt === cursor ? text.charAt(cursor - 1) : ""
+        var joined = prev !== "" ? H.combine(prev, j) : ""
+        _hangulEdit = true
+        if (joined !== "" && !(maximumLength > 0 && text.length - 1 + joined.length > maximumLength)) {
+            _lastTyped = false
+            _setText(text.substring(0, cursor - 1) + joined + text.substring(cursor), cursor - 1 + joined.length)
+            if (shift === 1)
+                shift = 0
+        } else {
+            insert(j)
+        }
+        _hangulEdit = false
+        _hangulAt = cursor
+    }
+    // a long press alternative: a jamo composes as a key does
+    function _typeAlternative(s) {
+        if (_hangul && H.isJamo(s))
+            _typeJamo(s)
+        else
+            insert(s)
     }
     function _setText(t, c) {
         _editing = true
@@ -321,6 +395,8 @@ FocusScope {
         shift = (t.length === 0 || /[.!?]\s+$/.test(t) || /\n$/.test(t)) ? 1 : 0
     }
     Component.onCompleted: {
+        // the system language now (the keyboard of an application that followed a change of it)
+        KeyboardLanguages.followSystem()
         cursor = text.length
         _capitalizeNext()
         _hadChips = suggestions.length > 0
@@ -367,6 +443,17 @@ FocusScope {
     function backspace() {
         if (cursor === 0)
             return
+        // Korean: the last jamo of the syllable being written
+        if (_hangul && _hangulAt === cursor) {
+            var rest = H.backspace(text.charAt(cursor - 1))
+            _hangulEdit = true
+            _lastTyped = false
+            _setText(text.substring(0, cursor - 1) + rest + text.substring(cursor), cursor - 1 + rest.length)
+            _hangulEdit = false
+            _hangulAt = rest.length > 0 ? cursor : -1
+            _capitalizeNext()
+            return
+        }
         // the backspace right after a correction brings the word typed back
         var rev = P.revertCorrection(text, cursor, _correction)
         if (rev) {
@@ -416,7 +503,7 @@ FocusScope {
             return
         switch (k.t) {
         case "c":
-            typeKey(_label(k))
+            typeKey(_typed(k))
             break
         case "space":
             typeSpace()
@@ -455,7 +542,8 @@ FocusScope {
     Timer { id: shiftDouble; interval: 400 }
 
     // ---- suggestions (WordPredictor) ----
-    WordPredictor { id: predictor }
+    // the word list of the language in use (none: no suggestions, corrections or glide typing in it)
+    WordPredictor { id: predictor; language: kb._lang.tag }
     // the word being written: the end of the text before the cursor, after
     // its last space or punctuation
     readonly property string _currentWord: {
@@ -490,7 +578,7 @@ FocusScope {
         : suggestionsEnabled && !_voiceOpen && !_emojiOpen
           ? (_currentWord.length > 0
              ? (predictor.available ? predictor.suggest(_currentWord, 5) : [])
-             : nextWordEnabled ? P.nextWords(text.substring(0, cursor), nextWordCount) : [])
+             : nextWordEnabled && _english ? P.nextWords(text.substring(0, cursor), nextWordCount) : [])
           : []
     /*! How many next words are offered (stock: accessory_max_candidates_count 3) */
     property int nextWordCount: 3
@@ -549,6 +637,10 @@ FocusScope {
     /*! A letter, digit or symbol key was typed: the sentence punctuation takes the place of a space the
         keyboard added ("hello ," is "hello,") and corrects the word before it */
     function typeKey(c) {
+        if (_hangul && H.isJamo(c)) {
+            _typeJamo(c)
+            return
+        }
         if (c.length === 1 && P.PUNCTUATION.indexOf(c) >= 0 && _proseField) {
             if (P.swapsSpace(text.substring(0, cursor), _autoSpaceEnd, c))
                 _setText(text.substring(0, cursor - 1) + text.substring(cursor), cursor - 1)
@@ -820,6 +912,13 @@ FocusScope {
         _touched()
         var forward = _crownInvertValue === true ? counts : -counts
         var px = forward * crownPxPerCount
+        if (_languageListOpen || _switcherOpen) {
+            // the language list and the switcher: the crown scrolls them (LanguageSelectionActivity
+            // onGenericMotionEvent)
+            var f = _languageListOpen ? languageFlick : switcherFlick
+            f.contentY = Math.max(0, Math.min(Math.max(0, f.contentHeight - f.height), f.contentY + px))
+            return
+        }
         if (_voiceOpen && voiceLoader.item) {
             // the voice screen: the crown scrolls its text (csy.java case 4)
             voiceLoader.item.scrollBy(px)
@@ -909,15 +1008,52 @@ FocusScope {
     // ---- language switcher ----
     property bool _switcherOpen: false
     readonly property bool _multiLanguage: languages.length > 1
+    /*! Opens the language switcher (a long press on space; stock's input method picker, WearImeSwitcherModule:
+        the languages on and Language settings, whatever their number) */
     function openLanguageSwitcher() {
-        if (_multiLanguage)
-            _switcherOpen = true
+        if (_password || numberPad)
+            return
+        _switcherOpen = true
+        _touched()
     }
-    readonly property string _languageCode: {
-        for (var i = 0; i < languages.length; i++)
-            if (languages[i].code === language)
-                return String(languages[i].code).toUpperCase()
-        return String(language).toUpperCase()
+    /*! Uses that language (the switcher's choice, kept for the next keyboard) */
+    function chooseLanguage(code) {
+        KeyboardLanguages.select(code)
+        if (language !== code)
+            language = code
+        languageChosen(code)
+        _switcherOpen = false
+    }
+    // the space bar's label with two or more languages on (WearKeyboard.java t(): the language's own label,
+    // else its code)
+    readonly property string _languageCode: KeyboardLanguages.spaceLabel(language)
+
+    // ---- the language list (the switcher's Language settings; stock's WearLanguageListView) ----
+    property bool _languageListOpen: false
+    /*! Opens stock's language list in the keyboard: every language, a switch each */
+    function openLanguageList() {
+        _switcherOpen = false
+        _languageListOpen = true
+        _touched()
+        languageSettingsRequested()
+    }
+    // the languages of the list: by name in the system language
+    readonly property var _listLanguages: {
+        if (!_languageListOpen)
+            return []
+        var all = KeyboardLanguages.available.map(function (t) { return { "code": t, "name": KeyboardLanguages.name(t) } })
+        all.sort(function (a, b) { return a.name.localeCompare(b.name) })
+        return all
+    }
+    readonly property string maxLanguagesText: qsTr("Maximum number of supported languages (3) reached")
+    /*! Turns a language of the list on or off (false: refused, the fourth or the last one) */
+    function toggleLanguage(code, on) {
+        var done = KeyboardLanguages.toggle(code, on)
+        if (!done && on)
+            _showNotice(maxLanguagesText, "")
+        if (done && !on && language === code)
+            language = Qt.binding(function () { return KeyboardLanguages.current })
+        return done
     }
 
     // the parts, for tests
@@ -935,6 +1071,10 @@ FocusScope {
     readonly property QtObject _openAnimation: _openAnim
     readonly property QtObject _blinkTimer: _blink
     readonly property QtObject _closeAnimation: _closeAnim
+    readonly property Item _switcher: switcher
+    readonly property Item _languageList: languageList
+    readonly property Item _languageFlick: languageFlick
+    readonly property Item _hintText: hintText
 
     // ---- what is drawn ----
     Rectangle {
@@ -956,9 +1096,14 @@ FocusScope {
                                           && kb.echoMode === TextInput.Normal
         readonly property int cs: composing ? kb.cursor - kb._currentWord.length : kb.cursor
         readonly property string shown: kb._shownText
-        readonly property real cursorX: pre.implicitWidth + word.implicitWidth
+        // text that runs right to left (Arabic, Hebrew...) starts at the right edge: the text before the
+        // cursor on the right of it
+        readonly property bool rtl: kb._rtlText
+        // from the start edge of the text to the cursor
+        readonly property real lead: pre.implicitWidth + word.implicitWidth
+        readonly property real cursorX: rtl ? content.width - lead : lead
         // the text slides so that the cursor stays near the middle
-        readonly property real scrollX: Math.max(0, cursorX - width / 2)
+        readonly property real scrollX: Math.max(0, lead - width / 2)
         x: pad
         y: lineY
         width: kb._m.W - 2 * pad - eyeW
@@ -970,8 +1115,9 @@ FocusScope {
         Row {
             id: content
             height: parent.height
+            layoutDirection: line.rtl ? Qt.RightToLeft : Qt.LeftToRight
             // the cursor stays near the middle
-            x: -line.scrollX
+            x: line.rtl ? line.width + line.scrollX - width : -line.scrollX
             Text {
                 id: pre
                 height: parent.height
@@ -1000,7 +1146,9 @@ FocusScope {
             }
         }
         Text {
+            id: hintText
             visible: kb.text.length === 0
+            x: line.rtl ? line.width - implicitWidth : 0
             height: parent.height
             verticalAlignment: Text.AlignVCenter
             text: line.hint
@@ -1297,6 +1445,8 @@ FocusScope {
         Rectangle {
             id: alternatives
             property var items: []
+            // what each cell shows (stock's long_press_label: a mark on a dotted circle)
+            property var labels: []
             property int selected: 0
             readonly property real cellW: Theme.dp(23)
             readonly property real cellH: Theme.dp(27)
@@ -1310,9 +1460,12 @@ FocusScope {
             color: kb._c.popup
 
             function open(key) {
-                var c = L.popupItems(key.c, kb.shift > 0)
+                // the language's set for the key (with shift its upper case set)
+                var pop = L.popupOf(key, kb.shift > 0 && kb.page === 0)
+                var c = pop.items
                 if (c.length === 0)
                     return false
+                labels = pop.labels
                 selected = 0
                 var w = Math.min(5, c.length) * cellW + 2 * margin
                 var h = Math.ceil(c.length / 5) * cellH + 2 * margin
@@ -1346,7 +1499,7 @@ FocusScope {
                     color: index === alternatives.selected ? kb._c.paper : "transparent"
                     Text {
                         anchors.centerIn: parent
-                        text: altCell.modelData
+                        text: alternatives.labels[altCell.index] || altCell.modelData
                         color: altCell.index === alternatives.selected ? kb._c.ink : kb._c.label
                         font.pixelSize: Math.round(Theme.sp(16))
                         font.family: Theme.fontFamily
@@ -1597,7 +1750,7 @@ FocusScope {
             } else if (alternatives.visible) {
                 var it = alternatives.items[alternatives.selected]
                 alternatives.items = []
-                kb.insert(it)
+                kb._typeAlternative(it)
             } else if (pressedKey >= 0 && !gesture && !repeating) {
                 kb._press(kb._allKeys[pressedKey])
             } else if (pressedSlot >= 0 && !gesture && !scrolling && kb._slotAt(mouse.x, mouse.y) === pressedSlot) {
@@ -1645,7 +1798,8 @@ FocusScope {
                     repeat.start()
                 } else if (k.t === "c") {
                     alternatives.open(k)
-                } else if (k.t === "space" && kb._multiLanguage) {
+                } else if (k.t === "space" && !kb._password) {
+                    // stock: the switcher whatever the number of languages (space_key_with_long_press_content_desc)
                     inputArea.pressedKey = -1
                     kb.openLanguageSwitcher()
                 }
@@ -1714,6 +1868,7 @@ FocusScope {
         // swallow touches
         MouseArea { anchors.fill: parent; preventStealing: true }
         Flickable {
+            id: switcherFlick
             anchors.fill: parent
             contentHeight: switcherColumn.height + Theme.dp(24)
             boundsBehavior: Flickable.StopAtBounds
@@ -1775,11 +1930,7 @@ FocusScope {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                kb.language = langRow.modelData.code
-                                kb.languageChosen(langRow.modelData.code)
-                                kb._switcherOpen = false
-                            }
+                            onClicked: kb.chooseLanguage(langRow.modelData.code)
                         }
                     }
                 }
@@ -1800,7 +1951,66 @@ FocusScope {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: kb.languageSettingsRequested()
+                        onClicked: kb.openLanguageList()
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- the language list: stock's WearLanguageListView (language_list.xml: the title "Languages", then a
+    // switch chip a language, switch_preference / WearChipButtonAccent.Checkable): at most three on, with the
+    // toast when a fourth is asked for; the only one on is greyed (ctm.java:75-103, cto.java:28-60) ----
+    Rectangle {
+        id: languageList
+        objectName: "keyboardLanguageList"
+        anchors.fill: parent
+        visible: kb._languageListOpen
+        color: kb._c.black
+        MouseArea { anchors.fill: parent; preventStealing: true }
+        Flickable {
+            id: languageFlick
+            anchors.fill: parent
+            contentHeight: languageColumn.height + Theme.dp(40)
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            // reading the list keeps the display on, as typing does
+            onMovementStarted: kb._touched()
+            Column {
+                id: languageColumn
+                width: Math.round(L.chordAt(kb._m, Theme.dp(42)) - Theme.dp(10))
+                x: Math.round((kb._m.W - width) / 2)
+                y: Theme.dp(14)
+                spacing: Theme.dp(4)
+                Text {
+                    width: parent.width
+                    height: Theme.dp(24)
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Languages")
+                    color: Theme.color.onSurface
+                    font.pixelSize: Math.round(Theme.type.titleMedium.pixelSize)
+                    font.family: Theme.fontFamily
+                    font.weight: Font.Medium
+                }
+                Repeater {
+                    model: kb._listLanguages
+                    delegate: SwitchButton {
+                        id: langSwitch
+                        required property var modelData
+                        objectName: "keyboardLanguage-" + modelData.code
+                        width: languageColumn.width
+                        text: modelData.name
+                        checked: KeyboardLanguages.enabled.indexOf(modelData.code) >= 0
+                        // the only language on cannot be turned off
+                        enabled: !(checked && KeyboardLanguages.enabled.length <= 1)
+                        onToggled: (on) => {
+                            kb._touched()
+                            kb.toggleLanguage(langSwitch.modelData.code, on)
+                            checked = Qt.binding(function () {
+                                return KeyboardLanguages.enabled.indexOf(langSwitch.modelData.code) >= 0
+                            })
+                        }
                     }
                 }
             }
@@ -1857,6 +2067,8 @@ FocusScope {
                 Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Theme.dp(24); height: width
+                    // a notice with no icon (the language list's) keeps the place
+                    visible: kb._noticeIcon !== ""
                     name: kb._noticeIcon
                     color: kb._c.label
                 }
@@ -1898,6 +2110,8 @@ FocusScope {
     Keys.onBackPressed: {
         if (_noticeOpen) {
             _hideNotice()
+        } else if (_languageListOpen) {
+            _languageListOpen = false
         } else if (_switcherOpen) {
             _switcherOpen = false
         } else if (_voiceOpen) {

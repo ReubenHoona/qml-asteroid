@@ -13,6 +13,7 @@ set(SRC
 	src/framediagnostics.cpp
 	src/backswipearea.cpp
 	src/wordpredictor.cpp
+	src/keyboardnames.cpp
 	src/spring.cpp
 	src/scrollphysics.cpp
 	src/palette.cpp
@@ -34,6 +35,7 @@ set(HEADERS
 	src/framediagnostics.h
 	src/backswipearea.h
 	src/wordpredictor.h
+	src/keyboardnames.h
 	src/spring.h
 	src/scrollphysics.h
 	src/palette.h
@@ -80,6 +82,7 @@ set(controls
         TimeFormat
         ValueMeter
         WearKeyboard
+        KeyboardLanguages
         Motion
         ScalingList
         Ripple
@@ -126,8 +129,9 @@ set(controls
 foreach(control ${controls})
     list(APPEND controls-qml "qml/${control}.qml")
 endforeach()
-# WearKeyboard: its geometry and key sets are a .pragma library script
-list(APPEND controls-qml "qml/keyboard/KeyboardLayout.js")
+# WearKeyboard: its geometry and key sets are a .pragma library script; the keyboards of the languages
+# (generated: keyboard/gen-languages.py) and Korean's jamo composition too
+list(APPEND controls-qml "qml/keyboard/KeyboardLayout.js" "qml/keyboard/LanguageKeyboards.js" "qml/keyboard/Hangul.js")
 # EmojiPage: the generated emoji data (emoji/gen-emoji.py) and its logic are .pragma library scripts
 list(APPEND controls-qml "qml/emoji/EmojiData.js" "qml/emoji/EmojiLogic.js")
 # WearKeyboard: prediction (next words, autocorrect, double space) and the glide decoder are .pragma library scripts
@@ -138,6 +142,7 @@ set_source_files_properties(qml/Dims.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/Motion.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/TimeFormat.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/KeyboardLanguages.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt6_add_qml_module(asteroidcontrolsplugin
     URI org.asteroid.controls
@@ -154,6 +159,8 @@ target_include_directories(asteroidcontrolsplugin PRIVATE src)
 # FlatMesh reads its idle timeout from dconf (MDConfItem)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(MLITE6 REQUIRED IMPORTED_TARGET mlite6)
+# KeyboardNames: the keyboard languages' names in the system language (ICU's display names)
+pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-i18n icu-uc)
 
 
 set(controls-docs "$<LIST:TRANSFORM,$<LIST:TRANSFORM,$<LOWER_CASE:${controls}>,PREPEND,qml->,APPEND,.html>")
@@ -187,6 +194,7 @@ target_link_libraries(
         Qt::WaylandClient
         Qt::GuiPrivate
         PkgConfig::MLITE6
+        PkgConfig::ICU
 )
 
 install(

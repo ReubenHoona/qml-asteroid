@@ -7,6 +7,7 @@
 
 #include <QCoreApplication>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QLoggingCategory>
 #include <QPointer>
@@ -39,10 +40,7 @@ struct Words {
 };
 
 QString g_path = QStringLiteral("/usr/share/asteroid-keyboard/en_GB.words");
-std::atomic<Words *> g_words { nullptr };
-std::atomic<bool> g_started { false };
-// the main thread's predictors waiting for the list, and what tells them
-QList<QPointer<WordPredictor>> g_waiters;
+// what tells the main thread's predictors that a list was read
 QObject *g_notifier = nullptr;
 
 /*
@@ -162,29 +160,62 @@ Words *load(const QString &path)
     return w;
 }
 
-void startLoading()
+// the English list (the image's en_GB.words; ASTEROID_KEYBOARD_WORDS: another one, for tests)
+QString englishPath()
 {
-    if (g_started.exchange(true))
-        return;
+    return qEnvironmentVariableIsSet("ASTEROID_KEYBOARD_WORDS") ? qEnvironmentVariable("ASTEROID_KEYBOARD_WORDS") : g_path;
+}
+
+} // namespace
+
+/* One word list (a file): read once per process, in a worker thread, when the first predictor that wants it is
+   made; the predictors of the main thread waiting for it are told when it is there. A list that cannot be read
+   stays empty (no suggestions in that language). */
+struct WordPredictorList {
+    std::atomic<Words *> words { nullptr };
+    QList<QPointer<WordPredictor>> waiters;
+};
+
+namespace {
+
+QHash<QString, WordPredictorList *> g_lists;   // the main thread's, by path
+
+WordPredictorList *listFor(const QString &path, WordPredictor *waiter)
+{
+    WordPredictorList *l = g_lists.value(path);
+    if (l) {
+        if (!l->words.load())
+            l->waiters.append(waiter);
+        return l;
+    }
+    l = new WordPredictorList;   // lives as long as the process
+    g_lists.insert(path, l);
+    l->waiters.append(waiter);
     // made in the main thread: the worker's news is delivered there
-    g_notifier = new QObject(QCoreApplication::instance());   // lives as long as the application
+    if (!g_notifier)
+        g_notifier = new QObject(QCoreApplication::instance());   // lives as long as the application
     QObject *notifier = g_notifier;
-    // ASTEROID_KEYBOARD_WORDS: another list (tests)
-    const QString path = qEnvironmentVariableIsSet("ASTEROID_KEYBOARD_WORDS")
-            ? qEnvironmentVariable("ASTEROID_KEYBOARD_WORDS") : g_path;
-    QThreadPool::globalInstance()->start([path, notifier] {
+    QThreadPool::globalInstance()->start([path, notifier, l] {
         Words *w = load(path);
         if (!w)
             return;
-        g_words.store(w);
-        QMetaObject::invokeMethod(notifier, [] {
-            for (const QPointer<WordPredictor> &p : std::as_const(g_waiters)) {
+        l->words.store(w);
+        QMetaObject::invokeMethod(notifier, [l] {
+            const QList<QPointer<WordPredictor>> waiting = l->waiters;
+            l->waiters.clear();
+            for (const QPointer<WordPredictor> &p : waiting) {
                 if (p)
                     emit p->availableChanged();
             }
-            g_waiters.clear();
         }, Qt::QueuedConnection);
     });
+    return l;
+}
+
+const QHash<QByteArray, int> &noCommon()
+{
+    static const QHash<QByteArray, int> none;
+    return none;
 }
 
 // the range of entries whose key starts with prefix
@@ -277,9 +308,16 @@ QString inCase(const QString &typed, const QString &w)
 
 WordPredictor::WordPredictor(QObject *parent) : QObject(parent)
 {
-    if (!g_words.load())
-        g_waiters.append(this);
-    startLoading();
+}
+
+void WordPredictor::classBegin()
+{
+}
+
+void WordPredictor::componentComplete()
+{
+    m_complete = true;
+    attach();
 }
 
 void WordPredictor::setWordsFile(const QString &path)
@@ -287,14 +325,70 @@ void WordPredictor::setWordsFile(const QString &path)
     g_path = path;
 }
 
+QString WordPredictor::path() const
+{
+    if (!m_source.isEmpty())
+        return m_source.startsWith(QLatin1String("file://")) ? m_source.mid(7) : m_source;
+    const QString english = englishPath();
+    QString tag = m_language;
+    tag.replace(QLatin1Char('-'), QLatin1Char('_'));
+    if (tag.isEmpty() || tag == QLatin1String("en_GB"))
+        return english;
+    // beside the English list: <language>_<REGION>.words, else <language>.words
+    const QString dir = QFileInfo(english).absolutePath();
+    const QString exact = dir + QLatin1Char('/') + tag + QLatin1String(".words");
+    if (QFile::exists(exact))
+        return exact;
+    return dir + QLatin1Char('/') + tag.section(QLatin1Char('_'), 0, 0) + QLatin1String(".words");
+}
+
+void WordPredictor::attach()
+{
+    if (!m_complete)
+        return;
+    const bool was = available();
+    m_english = m_language.isEmpty() || m_language.startsWith(QLatin1String("en"));
+    m_list = listFor(path(), this);
+    if (available() != was || available())
+        emit availableChanged();
+}
+
+QString WordPredictor::language() const
+{
+    return m_language;
+}
+
+void WordPredictor::setLanguage(const QString &language)
+{
+    if (language == m_language)
+        return;
+    m_language = language;
+    emit languageChanged();
+    attach();
+}
+
+QString WordPredictor::source() const
+{
+    return m_source;
+}
+
+void WordPredictor::setSource(const QString &source)
+{
+    if (source == m_source)
+        return;
+    m_source = source;
+    emit sourceChanged();
+    attach();
+}
+
 bool WordPredictor::available() const
 {
-    return g_words.load() != nullptr;
+    return m_list && m_list->words.load() != nullptr;
 }
 
 bool WordPredictor::isWord(const QString &word) const
 {
-    const Words *w = g_words.load();
+    const Words *w = m_list ? m_list->words.load() : nullptr;
     if (!w || word.isEmpty())
         return false;
     const QByteArray key = word.toLower().toUtf8();
@@ -308,11 +402,11 @@ bool WordPredictor::isWord(const QString &word) const
 
 QStringList WordPredictor::suggest(const QString &typed, int count) const
 {
-    const Words *w = g_words.load();
+    const Words *w = m_list ? m_list->words.load() : nullptr;
     if (!w || typed.isEmpty() || count <= 0)
         return {};
     const QByteArray key = typed.toLower().toUtf8();
-    const QHash<QByteArray, int> &common = commonIndex();
+    const QHash<QByteArray, int> &common = m_english ? commonIndex() : noCommon();
     auto isLower = [w](const Entry &e) {
         const char *p = w->words.constData() + e.word;
         for (int i = 0; i < e.wordLen; i++) {
@@ -395,12 +489,15 @@ QStringList WordPredictor::suggest(const QString &typed, int count) const
     });
     QStringList result;
     QList<QByteArray> seen { key };
-    auto contraction = contractions().constFind(key);
-    if (contraction != contractions().constEnd()) {
+    // English only: the contractions written without the apostrophe
+    static const QHash<QByteArray, QString> noContractions;
+    const QHash<QByteArray, QString> &contr = m_english ? contractions() : noContractions;
+    auto contraction = contr.constFind(key);
+    if (contraction != contr.constEnd()) {
         result.append(inCase(typed, *contraction));
         seen.append(contraction->toLower().toUtf8());
     }
-    if (!exact.isEmpty() && !(contraction != contractions().constEnd() && key == "i"))
+    if (!exact.isEmpty() && !(contraction != contr.constEnd() && key == "i"))
         result.append(exact);
     for (size_t i = 0; i < keep && result.size() < count; i++) {
         const Entry &e = w->entries[out[i].entry];
@@ -416,14 +513,14 @@ QStringList WordPredictor::suggest(const QString &typed, int count) const
 QStringList WordPredictor::glideCandidates(const QString &firsts, const QString &lasts,
                                            int minLetters, int maxLetters, int limit) const
 {
-    const Words *w = g_words.load();
+    const Words *w = m_list ? m_list->words.load() : nullptr;
     if (!w || limit <= 0)
         return {};
     const QByteArray first = firsts.toLower().toLatin1();
     const QByteArray last = lasts.toLower().toLatin1();
     if (first.isEmpty() || last.isEmpty())
         return {};
-    const QHash<QByteArray, int> &common = commonIndex();
+    const QHash<QByteArray, int> &common = m_english ? commonIndex() : noCommon();
     auto isLower = [w](const Entry &e) {
         const char *p = w->words.constData() + e.word;
         for (int i = 0; i < e.wordLen; i++) {

@@ -4,6 +4,7 @@
  */
 
 .pragma library
+.import "LanguageKeyboards.js" as KL
 
 /*
  * The geometry and key sets of WearKeyboard, as Gboard for Wear OS (stock
@@ -13,9 +14,13 @@
  *
  * Stock evidence (decomp/com.google.android.inputmethod.latin/sources):
  *   wear2/widget/WearBodyView.java:26-40   body 60 % of W, header 25 % of the body, bottom margin 3.7 % of W
- *   wear2/widget/WearRowsLayout.java:96-137 row widths from the circle chord
- *   wear2/widget/WearRowLayout.java:41-67  key widths (equal, width_by_height, width_by_parent)
+ *   wear2/widget/WearRowsLayout.java:96-137 row widths from the circle chord, rows of equal height
+ *   wear2/widget/WearRowLayout.java:41-67  key widths (equal, width_by_height, width_by_parent); a place
+ *                                          with no key (INVISIBLE, not GONE) keeps its share
  *   defpackage/csi.java:40-47              chord(y) = sqrt(W^2 - (W - 2y)^2)
+ * The letter rows of each keyboard language are LanguageKeyboards.js's (generated from stock's
+ * keyboard definitions): three rows (QWERTY 10/9/7, Cyrillic 11/11/9, Arabic 11/11/10, ...) or four
+ * (Thai, Khmer, Lao 12/12/12/10; Burmese, Amharic, Urdu 10/10/10/x), then the bottom row.
  */
 
 /* The width of the circle of diameter W at height y (y from the top of the circle). */
@@ -27,9 +32,12 @@ function chord(W, y) {
 
 /*
  * The vertical layout (text area, header row, four key rows, bottom
- * margin) for a window of W x H px (WearBodyView.java:26-40).
+ * margin) for a window of W x H px (WearBodyView.java:26-40). rows: the
+ * key rows of the body, the bottom row included (4; 5 for a keyboard with
+ * four letter rows): they share the body's height.
  */
-function metrics(W, H) {
+function metrics(W, H, rows) {
+    var n = rows > 0 ? rows : 4
     var body = Math.floor(W * 0.60)
     var header = Math.floor(body * 0.25)
     var margin = Math.floor(W * 0.037)
@@ -43,7 +51,8 @@ function metrics(W, H) {
         areaH: area,                     // keyboard area: header + body + margin
         top: top,                        // the keyboard area (and the header row) starts here
         rowsY: top + header,             // the first key row
-        rowH: body / 4,                  // four rows (rowWeight 1)
+        rows: n,                         // key rows, the bottom row last
+        rowH: body / n,                  // four rows (rowWeight 1), five with four letter rows
         bodyBottom: top + header + body
     }
 }
@@ -52,15 +61,15 @@ function metrics(W, H) {
 function chordAt(m, y) { return chord(m.W, y - m.oy) }
 
 /*
- * The place of key row i (0..3) of the letter pages: as wide as the circle
- * at its narrower edge less 8 px each side (middle_row_margin 4 dp); the
- * bottom row takes the chord at its top edge, with no inset
- * (wide_bottom_row, WearRowsLayout.java:128-135).
+ * The place of key row i (0..3, 0..4 with four letter rows) of the letter
+ * pages: as wide as the circle at its narrower edge less 8 px each side
+ * (middle_row_margin 4 dp); the bottom row takes the chord at its top edge,
+ * with no inset (wide_bottom_row, WearRowsLayout.java:128-135).
  */
 function rowRect(m, i) {
     var y = m.rowsY + i * m.rowH
     var w
-    if (i === 3)
+    if (i === (m.rows || 4) - 1)
         w = chordAt(m, y)
     else
         w = Math.min(chordAt(m, y), chordAt(m, y + m.rowH)) - 2 * 4 * m.u
@@ -82,28 +91,83 @@ function chars(s) {
     return keys
 }
 
+// ---- keyboards of the languages (LanguageKeyboards.js) ----
+
+/* The keyboard of that name (a language's "kb"), English's when there is none */
+function board(name) {
+    return KL.keyboards[name] || KL.keyboards["en"]
+}
+
+/*
+ * A key of LanguageKeyboards.js as a key of the rows: {t: "c", c: what it
+ * types, u: what it types with shift (else the upper case of c), a: the long
+ * press set, A: the set with shift, al: the set's labels, lb: the key's
+ * label}; null (a place with no key) is a gap, which takes its share of the
+ * row and draws nothing.
+ */
+function dataKey(d) {
+    if (d === null || d === undefined)
+        return { t: "gap" }
+    if (typeof d === "string")
+        return { t: "c", c: d }
+    var k = { t: "c", c: d[0] }
+    if (d[1]) k.u = d[1]
+    if (d[2] && d[2].length > 0) k.a = d[2]
+    if (d[3] && d[3].length > 0) k.A = d[3]
+    if (d[4] && d[4].length > 0) k.al = d[4]
+    if (d[5]) k.lb = d[5]
+    return k
+}
+
+/* What a letter key types with shift on: its own upper case key, else the upper case of what it types */
+function shifted(k) {
+    if (k.u)
+        return k.u
+    var up = k.c.toUpperCase()
+    // one character each ("ß" stays): the upper case of a single letter that is two is not this key's
+    return up.length === k.c.length ? up : k.c
+}
+
+/*
+ * The key rows of a page with the keyboard kbd = {board: a keyboard's
+ * name, digits: the ?123 page's ten digits} (English (UK) and 1234567890
+ * when left out). The letter page of a password field is always the
+ * Latin QWERTY one (stock's password keyboard, wear_ime_password /
+ * use_ascii_password_keyboard).
+ */
+function bodyRowCount(page, password, kbd) {
+    if (page !== 0 || password)
+        return 4
+    return board(kbd && kbd.board).rows.length + 1
+}
+
 /*
  * The pages of the letter keyboard: rows of {t, c, p}: t the type (c a
- * character, shift, back, page, space), c the label or character, p the page
- * a page key opens; width: pct a share of the row, hmul a multiple of the
+ * character, shift, back, page, space, gap), c the label or character, p the
+ * page a page key opens; width: pct a share of the row, hmul a multiple of the
  * row height, rest what is left, else equal shares of what remains.
  * ?123 (digits): 5/5/5 with the =\< key at 33 %; =\< (symbols): 10/10/7 with
  * the 1234 key at 33 % (keyboard_5_5_5_input_area.xml,
  * keyboard_10_10_7_symbol_input_area.xml); the third key of the first
- * symbol row is the locale currency.
+ * symbol row is the locale currency. The bottom row of the letters:
+ * shift, space, delete; for Arabic, Persian, Hebrew and Urdu a symbol key
+ * in the place of shift (keyboard_function_bottom_row_with_symbol); for
+ * Amharic space and delete (keyboard_function_bottom_row).
  */
-function pageRows(page, password, currency) {
+function pageRows(page, password, currency, kbd) {
     var cur = currency && currency.length > 0 ? currency : "£"
     var bottomLetters = [{ t: "shift", hmul: 1.66, host: "end" },
                          { t: "space", rest: true },
                          { t: "back", hmul: 1.66, host: "start", borderless: true }]
     var bottomPlain = [{ t: "space", rest: true },
                        { t: "back", hmul: 1.66, bordered: true }]
-    if (page === 1)
-        return [chars("12345"),
-                chars("67890"),
+    if (page === 1) {
+        var dg = kbd && kbd.digits && kbd.digits.length === 10 ? kbd.digits : "1234567890"
+        return [chars(dg.substring(0, 5)),
+                chars(dg.substring(5)),
                 [{ t: "page", c: "=\\<", p: 2, pct: 0.33 }].concat(chars(",!?.")),
                 bottomPlain]
+    }
     if (page === 2) {
         var r1 = chars("@#" + cur + "$_&-+()")
         return [r1,
@@ -111,15 +175,35 @@ function pageRows(page, password, currency) {
                 [{ t: "page", c: "1234", p: 1, pct: 0.33 }].concat(chars("[]/\\<>")),
                 bottomPlain]
     }
-    return [chars("qwertyuiop"),
-            chars("asdfghjkl"),
-            chars("zxcvbnm"),
-            password ? bottomPlain : bottomLetters]
+    var b = board(password ? "en" : (kbd && kbd.board))
+    var rows = []
+    for (var r = 0; r < b.rows.length; r++)
+        rows.push(b.rows[r].map(dataKey))
+    if (password) {
+        rows.push(bottomPlain)
+    } else if (b.bottom === "symbol" && b.symbol) {
+        var sym = dataKey(b.symbol)
+        sym.hmul = 1.66
+        sym.host = "end"
+        sym.side = true
+        rows.push([sym, { t: "space", rest: true }, { t: "back", hmul: 1.66, host: "start", borderless: true }])
+    } else if (b.bottom === "plain") {
+        rows.push(bottomPlain)
+    } else {
+        rows.push(bottomLetters)
+    }
+    return rows
 }
 
 /* A key placed in a cell: x y w h take the touches, v* is what is drawn. */
 function _place(key, x, y, w, h, m, kind) {
     var k = { t: key.t, c: key.c === undefined ? "" : key.c, p: key.p, x: x, y: y, w: w, h: h, kind: kind }
+    // a language's letter: its shifted key, long press sets and label (dataKey)
+    if (key.u) k.u = key.u
+    if (key.a) k.a = key.a
+    if (key.A) k.A = key.A
+    if (key.al) k.al = key.al
+    if (key.lb) k.lb = key.lb
     var dx = 1.35 * m.u, dy = 2 * m.u   // function key insets 1.35 dp x 2 dp (bg_inset_space_key.xml)
     if (kind === "fn") {
         k.vx = x + dx; k.vy = y + dy; k.vw = w - 2 * dx; k.vh = h - 2 * dy
@@ -165,9 +249,10 @@ function _layoutRow(keys, rw, rh) {
     return widths
 }
 
-/* The keys of a letter, digits or symbols page (the four rows). */
-function bodyKeys(m, page, password, currency) {
-    var rows = pageRows(page, password, currency)
+/* The keys of a letter, digits or symbols page (the four rows, five with four letter rows; m from
+   metrics(W, H, bodyRowCount(page, password, kbd))). */
+function bodyKeys(m, page, password, currency, kbd) {
+    var rows = pageRows(page, password, currency, kbd)
     var list = []
     for (var r = 0; r < rows.length; r++) {
         var rr = rowRect(m, r)
@@ -175,9 +260,13 @@ function bodyKeys(m, page, password, currency) {
         var x = rr.x
         for (var i = 0; i < rows[r].length; i++) {
             var key = rows[r][i]
+            if (key.t === "gap") {
+                x += widths[i]
+                continue
+            }
             var kind = "letter"
             if (key.t === "space" || key.t === "page" || key.bordered) kind = "fn"
-            else if (key.t === "shift" || key.t === "back") kind = "borderless"
+            else if (key.t === "shift" || key.t === "back" || key.side) kind = "borderless"
             var k = _place(key, x, rr.y, widths[i], rr.h, m, kind)
             k.row = r
             list.push(k)
@@ -304,6 +393,29 @@ function popupItems(ch, shifted) {
             out.push(it)
     }
     return out
+}
+
+/*
+ * The long press popup of a key of a language's keyboard (dataKey):
+ * {items: what each cell types, labels: what it shows}. Stock's sets as
+ * they are (wear_softkeys_input_<language>.xml long_press_data, the key
+ * itself merged at merge_index): with shift the upper case set (with
+ * the swap to the other case where stock has one). Empty for a key with
+ * none.
+ */
+function popupOf(k, isShifted) {
+    var set = isShifted ? (k.A || (k.a ? k.a.map(function (s) { return shifted({ t: "c", c: s }) }) : null)) : k.a
+    if (!set || set.length === 0)
+        return { items: [], labels: [] }
+    var labels = !isShifted && k.al && k.al.length === set.length ? k.al : set
+    var items = [], shown = []
+    for (var i = 0; i < set.length; i++) {
+        if (items.indexOf(set[i]) >= 0)
+            continue
+        items.push(set[i])
+        shown.push(labels[i])
+    }
+    return { items: items, labels: shown }
 }
 
 // ---- curves ----
