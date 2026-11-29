@@ -63,7 +63,7 @@ if stale "$O/wlproto.o" "$G/wayland-$P-protocol.c"; then
 fi
 L=$X/usr/lib
 $CXX --sysroot="$X" -shared -o "$B/libasteroidcontrolsplugin.so" $ALL "$O/wlproto.o" -L"$L" -lQt6Quick -lQt6Qml \
-	-lQt6QmlModels -lQt6QmlMeta -lQt6Gui -lQt6Core -lQt6DBus -lQt6WaylandClient -lQt6OpenGL \
+	-lQt6QmlModels -lQt6QmlMeta -lQt6Gui -lQt6Core -lQt6DBus -lQt6WaylandClient -lQt6OpenGL -licui18n -licuuc \
 	"$TC/qtsvg/usr/lib/libQt6Svg.so" "$TC/mlite/usr/lib/libmlite6.so" "$TC/wayland/usr/lib/libwayland-client.so" \
 	-Wl,--no-undefined -Wl,--allow-shlib-undefined
 cp "$G/plugins.qmltypes" "$B/plugins.qmltypes"
