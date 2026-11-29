@@ -101,6 +101,18 @@ if [ -n "$QMLS" ]; then
 	fi
 	[ -f "$PB/libasteroidcontrolsplugin.so" ] && [ -f "$PB/plugins.qmltypes" ] \
 		|| die "$PB has no libasteroidcontrolsplugin.so and plugins.qmltypes"
+	# the catalogue qml-asteroid of this checkout (the keyboard's texts and Gboard's language names), when
+	# SYSROOTS has the OE build's lupdate and lrelease; without it the controls show their English
+	QMDIR=""
+	if [ -n "${SYSROOTS:-}" ] && [ -x "$SYSROOTS/x86_64/qttools-native/usr/bin/lrelease" ]; then
+		printf "catalogues: "
+		if B=$B/translations SRCTREE="$C" sh "$here/qemu/catalogues.sh" > "$B/logs/catalogues.log" 2>&1; then
+			QMDIR=$B/translations
+			tail -1 "$B/logs/catalogues.log"
+		else
+			echo; tail -20 "$B/logs/catalogues.log"; die "catalogues failed: $B/logs/catalogues.log"
+		fi
+	fi
 	QTR=${QMLTESTRUNNER:-${XSYSROOT:+$XSYSROOT/usr/bin/qmltestrunner}}
 	[ -n "$QTR" ] && [ -f "$QTR" ] || die "QMLTESTRUNNER= or XSYSROOT= (for its usr/bin/qmltestrunner)"
 fi
@@ -114,19 +126,22 @@ T=$(mktemp -d /tmp/qXXXXX) || die "mktemp"
 [ ${#T} -eq 11 ] || die "run folder $T: not 11 characters"
 [ -n "${KEEP:-}" ] || trap 'rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
-mkdir -p "$T/a" "$T/home" "$T/run" "$T/t" "$T/icons"
+mkdir -p "$T/a" "$T/home" "$T/run" "$T/t" "$T/icons" "$T/translation"
 chmod 700 "$T/home"
 cp "$R/etc/asteroid/machine.conf" "$T/a/machine.conf"
 ln -s "$R/usr/share/icons/asteroid" "$T/icons/asteroi"
+[ -n "${QMDIR:-}" ] && cp "$QMDIR"/qml-asteroid.*.qm "$T/translation/"
 if [ -n "${SHOTS:-}" ]; then
 	mkdir -p "$SHOTS" && ln -s "$(cd "$SHOTS" && pwd)" "$T/run/shots"
 else
 	mkdir "$T/run/shots"
 fi
-# plug SRC DST [icons]: a copy of a plugin that reads machine.conf (and the icons) from the run folder
+# plug SRC DST [icons]: a copy of a plugin that reads machine.conf, the catalogues (and the icons) from the
+# run folder
 plug() {
 	cp "$1" "$2"
 	python3 "$here/qemu/patch-path.py" "$2" /etc/asteroid/machine.conf "$T/a/machine.conf" > /dev/null || exit 2
+	python3 "$here/qemu/patch-path.py" "$2" /usr/share/translations/ "$T/translation/" > /dev/null || exit 2
 	if [ "${3:-}" = icons ]; then
 		python3 "$here/qemu/patch-path.py" "$2" /usr/share/icons/asteroid/ "$T/icons/asteroi/" > /dev/null || exit 2
 	fi

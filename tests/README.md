@@ -17,6 +17,9 @@ CONTACTS=<org.asteroid.contacts tree> tests/run-qemu.sh              # everythin
 ```
 
 `run-qemu.sh` cross-builds the plugin into `build/qemu-tests` (incremental; git ignores `build/`),
+builds the catalogue `qml-asteroid` of the checkout (`tests/qemu/catalogues.sh`: `i18n/*.ts` and the
+English of the plugin's `//%` texts, with the OE build's lupdate and lrelease from `SYSROOTS`; without
+them the controls show their English) for the controls to read from the run folder,
 stages an overlay with this checkout's `org.asteroid.controls` (the plugin and `src/controls/qml`)
 before the rootfs imports, runs each file and prints one line per file and a grand total:
 
@@ -37,7 +40,7 @@ at the end (`KEEP=1` keeps it, `SHOTS=<dir>` keeps the pictures).
 | `R` | the rootfs copy, given to `qemu -L` (required). `tests/qemu/copy-rootfs.sh SRC DST` makes one: it waits while a bitbake runs and checks the copy. |
 | `QEMU` | the qemu-aarch64 user-mode binary (required) |
 | `XSYSROOT` | an aarch64 sysroot with the Qt 6 headers, libraries and metatypes of the image's Qt; its `usr/bin/qmltestrunner` runs the QML tests |
-| `SYSROOTS` | the OE build's `tmp/sysroots-components` (cross gcc and binutils, moc, qmltyperegistrar, the Wayland scanners; qtsvg, mlite, wayland, mesa) |
+| `SYSROOTS` | the OE build's `tmp/sysroots-components` (cross gcc and binutils, moc, qmltyperegistrar, the Wayland scanners; qtsvg, mlite, wayland, mesa; lupdate and lrelease for the catalogues) |
 | `XB` | use the `libasteroidcontrolsplugin.so` and `plugins.qmltypes` in this dir instead of building (then `SYSROOTS` is not needed for the QML tests) |
 | `BUILD` | build and log dir (default `build/qemu-tests`) |
 | `QMLTESTRUNNER` | default `$XSYSROOT/usr/bin/qmltestrunner` |

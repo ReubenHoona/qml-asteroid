@@ -795,7 +795,7 @@ FocusScope {
         function callStateChanged(state: int) { kb.callState = Number(state) }
         function rcCallStateChanged(state: int) { kb.callState = Number(state) }
     }
-    readonly property string inCallText: qsTr("Cannot record audio while in a call")
+    readonly property string inCallText: KeyboardNames.text("id-kbd-in-call", KeyboardLanguages.systemLocale)
 
     /*! Opens the voice screen over the keyboard (the microphone key); in a
         call stock's notice instead */
@@ -1045,7 +1045,7 @@ FocusScope {
         all.sort(function (a, b) { return a.name.localeCompare(b.name) })
         return all
     }
-    readonly property string maxLanguagesText: qsTr("Maximum number of supported languages (3) reached")
+    readonly property string maxLanguagesText: KeyboardNames.text("id-kbd-languages-max", KeyboardLanguages.systemLocale)
     /*! Turns a language of the list on or off (false: refused, the fourth or the last one) */
     function toggleLanguage(code, on) {
         var done = KeyboardLanguages.toggle(code, on)
@@ -1090,7 +1090,7 @@ FocusScope {
         readonly property real pad: L.textPadding(kb._m, lineY)
         readonly property real eyeW: kb._password ? Theme.dp(24) : 0
         readonly property string hint: kb.placeholderText.length > 0 ? kb.placeholderText
-            : kb.maximumLength > 0 ? qsTr("%1 characters").arg(kb.maximumLength) : ""
+            : kb.maximumLength > 0 ? KeyboardNames.text("id-kbd-characters", KeyboardLanguages.systemLocale).arg(kb.maximumLength) : ""
         // the word being typed (before the cursor) in colour, when the text is plain
         readonly property bool composing: kb.suggestionsEnabled && kb._currentWord.length > 0
                                           && kb.echoMode === TextInput.Normal
@@ -1892,7 +1892,7 @@ FocusScope {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Change Language")
+                        text: KeyboardNames.text("id-kbd-change-language", KeyboardLanguages.systemLocale)
                         color: Theme.color.onSurface
                         font.pixelSize: Math.round(Theme.type.titleMedium.pixelSize)
                         font.family: Theme.fontFamily
@@ -1943,7 +1943,7 @@ FocusScope {
                     border.color: Theme.color.outlineVariant
                     Text {
                         anchors.centerIn: parent
-                        text: qsTr("Language settings")
+                        text: KeyboardNames.text("id-kbd-language-settings", KeyboardLanguages.systemLocale)
                         color: Theme.color.primary
                         font.pixelSize: Math.round(Theme.type.labelMedium.pixelSize)
                         font.family: Theme.fontFamily
@@ -1987,7 +1987,7 @@ FocusScope {
                     height: Theme.dp(24)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: qsTr("Languages")
+                    text: KeyboardNames.text("id-kbd-languages", KeyboardLanguages.systemLocale)
                     color: Theme.color.onSurface
                     font.pixelSize: Math.round(Theme.type.titleMedium.pixelSize)
                     font.family: Theme.fontFamily
@@ -2090,7 +2090,7 @@ FocusScope {
                     radius: width / 2
                     color: kb._c.paper
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Acknowledge the warning")
+                    Accessible.name: KeyboardNames.text("id-kbd-acknowledge", KeyboardLanguages.systemLocale)
                     Icon {
                         anchors.centerIn: parent
                         width: Theme.dp(24); height: width

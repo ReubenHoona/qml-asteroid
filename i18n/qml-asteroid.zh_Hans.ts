@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_Hans">
+<context>
+    <name></name>
+    <message id="id-kbd-name-en-gb">
+        <source>English (UK)</source>
+        <translation>英语（英国）</translation>
+    </message>
+    <message id="id-kbd-name-en-us">
+        <source>English (US)</source>
+        <translation>英语（美国）</translation>
+    </message>
+    <message id="id-kbd-name-es-us">
+        <source>Spanish (US)</source>
+        <translation>西班牙语（美国）</translation>
+    </message>
+    <message id="id-kbd-name-ar-ae">
+        <source>Arabic (Gulf)</source>
+        <translation>阿拉伯语（海湾）</translation>
+    </message>
+    <message id="id-kbd-name-ar-bh">
+        <source>Arabic (Bahrain)</source>
+        <translation>阿拉伯语（巴林）</translation>
+    </message>
+    <message id="id-kbd-name-ar-dz">
+        <source>Arabic (Algeria)</source>
+        <translation>阿拉伯语（阿尔及利亚）</translation>
+    </message>
+    <message id="id-kbd-name-ar-iq">
+        <source>Arabic (Iraq)</source>
+        <translation>阿拉伯语（伊拉克）</translation>
+    </message>
+    <message id="id-kbd-name-ar-ly">
+        <source>Arabic (Libya)</source>
+        <translation>阿拉伯语（利比亚）</translation>
+    </message>
+    <message id="id-kbd-name-ar-ma">
+        <source>Arabic (Morocco)</source>
+        <translation>阿拉伯语（摩洛哥）</translation>
+    </message>
+    <message id="id-kbd-name-ar-mr">
+        <source>Arabic (Mauritania)</source>
+        <translation>阿拉伯语（毛里塔尼亚）</translation>
+    </message>
+    <message id="id-kbd-name-ar-om">
+        <source>Arabic (Oman)</source>
+        <translation>阿拉伯语（阿曼）</translation>
+    </message>
+    <message id="id-kbd-name-ar-sa">
+        <source>Arabic (Saudi Arabia)</source>
+        <translation>阿拉伯语（沙特阿拉伯）</translation>
+    </message>
+    <message id="id-kbd-name-ar-sd">
+        <source>Arabic (Sudan)</source>
+        <translation>阿拉伯语（苏丹）</translation>
+    </message>
+    <message id="id-kbd-name-ar-td">
+        <source>Arabic (Chad)</source>
+        <translation>阿拉伯语（乍得）</translation>
+    </message>
+    <message id="id-kbd-name-ar-tn">
+        <source>Arabic (Tunisia)</source>
+        <translation>阿拉伯语（突尼斯）</translation>
+    </message>
+    <message id="id-kbd-name-ar-ye">
+        <source>Arabic (Yemen)</source>
+        <translation>阿拉伯语（也门）</translation>
+    </message>
+    <message id="id-kbd-name-be-by">
+        <source>Belarusian</source>
+        <translation>白俄罗斯语</translation>
+    </message>
+    <message id="id-kbd-name-et-ee">
+        <source>Estonian</source>
+        <translation>爱沙尼亚语</translation>
+    </message>
+    <message id="id-kbd-name-eu-es">
+        <source>Basque</source>
+        <translation>巴斯克语</translation>
+    </message>
+    <message id="id-kbd-name-fa">
+        <source>Persian</source>
+        <translation>波斯语</translation>
+    </message>
+    <message id="id-kbd-name-gl-es">
+        <source>Galician</source>
+        <translation>加利西亚语</translation>
+    </message>
+    <message id="id-kbd-name-kk">
+        <source>Kazakh (Cyrillic)</source>
+        <translation>哈萨克语（西里尔文）</translation>
+    </message>
+    <message id="id-kbd-name-km-kh">
+        <source>Khmer</source>
+        <translation>高棉语</translation>
+    </message>
+    <message id="id-kbd-name-lo-la">
+        <source>Lao</source>
+        <translation>老挝语</translation>
+    </message>
+    <message id="id-kbd-name-mn-mn">
+        <source>Mongolian</source>
+        <translation>蒙古语</translation>
+    </message>
+    <message id="id-kbd-name-ms-bn">
+        <source>Malay (Latin) (Brunei)</source>
+        <translation>马来语（拉丁文）（文莱）</translation>
+    </message>
+    <message id="id-kbd-name-ms-my">
+        <source>Malay (Latin) (Malaysia)</source>
+        <translation>马来语（拉丁语）（马来西亚）</translation>
+    </message>
+    <message id="id-kbd-name-ms-sg">
+        <source>Malay (Latin) (Singapore)</source>
+        <translation>马来语（拉丁文）（新加坡）</translation>
+    </message>
+    <message id="id-kbd-name-tl">
+        <source>Filipino (Latin)</source>
+        <translation>菲律宾语（拉丁文）</translation>
+    </message>
+    <message id="id-kbd-change-language">
+        <source>Change Language</source>
+        <translation>更改语言</translation>
+    </message>
+    <message id="id-kbd-language-settings">
+        <source>Language settings</source>
+        <translation>语言设置</translation>
+    </message>
+    <message id="id-kbd-languages">
+        <source>Languages</source>
+        <translation>语言</translation>
+    </message>
+    <message id="id-kbd-languages-max">
+        <source>Maximum number of supported languages (3) reached</source>
+        <translation>已达到支持语言数的上限（3 种）</translation>
+    </message>
+    <message id="id-kbd-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>通话期间无法录制音频</translation>
+    </message>
+    <message id="id-kbd-characters">
+        <source>%1 characters</source>
+        <translation>最多 %1 个字符</translation>
+    </message>
+    <message id="id-kbd-acknowledge">
+        <source>Acknowledge the warning</source>
+        <translation>确认了解警告内容</translation>
+    </message>
+</context>
+</TS>

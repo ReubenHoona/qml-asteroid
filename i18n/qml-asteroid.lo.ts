@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="lo">
+<context>
+    <name></name>
+    <message id="id-kbd-name-en-gb">
+        <source>English (UK)</source>
+        <translation>ອັງກິດ (ສະຫະລາດຊະອານາຈັກ)</translation>
+    </message>
+    <message id="id-kbd-name-en-us">
+        <source>English (US)</source>
+        <translation>ອັງກິດ (ສະຫະລັດ)</translation>
+    </message>
+    <message id="id-kbd-name-es-us">
+        <source>Spanish (US)</source>
+        <translation>ສະເປນ (ສະຫະລັດຯ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ae">
+        <source>Arabic (Gulf)</source>
+        <translation>ອາຣາບິກ (ອ່າວ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-bh">
+        <source>Arabic (Bahrain)</source>
+        <translation>ອາຣາບິກ (ບາເຣນ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-dz">
+        <source>Arabic (Algeria)</source>
+        <translation>ອາຣາບິກ (ອັລຈີເຣຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-iq">
+        <source>Arabic (Iraq)</source>
+        <translation>ອາຣາບິກ (ອີຣັກ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ly">
+        <source>Arabic (Libya)</source>
+        <translation>ອາຣາບິກ (ລິເບຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ma">
+        <source>Arabic (Morocco)</source>
+        <translation>ອາຣາບິກ (ມໍຣັອກໂຄ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-mr">
+        <source>Arabic (Mauritania)</source>
+        <translation>ອາຣາບິກ (ເມົາຣິທາເນຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-om">
+        <source>Arabic (Oman)</source>
+        <translation>ອາຣາບິກ (ໂອມານ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-sa">
+        <source>Arabic (Saudi Arabia)</source>
+        <translation>ອາຣາບິກ (ຊາອູດິ ອາຣາເບຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-sd">
+        <source>Arabic (Sudan)</source>
+        <translation>ອາຣາບິກ (ຊູດານ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-td">
+        <source>Arabic (Chad)</source>
+        <translation>ອາຣາບິກ (ຊາດ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-tn">
+        <source>Arabic (Tunisia)</source>
+        <translation>ອາຣາບິກ (ຕູນີເຊຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ye">
+        <source>Arabic (Yemen)</source>
+        <translation>ອາຣາບິກ (ເຢເມນ)</translation>
+    </message>
+    <message id="id-kbd-name-be-by">
+        <source>Belarusian</source>
+        <translation>ເບລາຣຸສຊຽນ</translation>
+    </message>
+    <message id="id-kbd-name-et-ee">
+        <source>Estonian</source>
+        <translation>ເອສໂຕນຽນ</translation>
+    </message>
+    <message id="id-kbd-name-eu-es">
+        <source>Basque</source>
+        <translation>ບັສກີ</translation>
+    </message>
+    <message id="id-kbd-name-fa">
+        <source>Persian</source>
+        <translation>ເປີຊຽນ</translation>
+    </message>
+    <message id="id-kbd-name-gl-es">
+        <source>Galician</source>
+        <translation>ກາລິຊຽນ</translation>
+    </message>
+    <message id="id-kbd-name-kk">
+        <source>Kazakh (Cyrillic)</source>
+        <translation>ຄາຊັກ (ຊິຣີລິກ)</translation>
+    </message>
+    <message id="id-kbd-name-km-kh">
+        <source>Khmer</source>
+        <translation>ຂະແມ</translation>
+    </message>
+    <message id="id-kbd-name-lo-la">
+        <source>Lao</source>
+        <translation>ລາວ</translation>
+    </message>
+    <message id="id-kbd-name-mn-mn">
+        <source>Mongolian</source>
+        <translation>ມອງໂກລຽນ</translation>
+    </message>
+    <message id="id-kbd-name-ms-bn">
+        <source>Malay (Latin) (Brunei)</source>
+        <translation>ມາເລ (ລາຕິນ) (ບຣູໄນ)</translation>
+    </message>
+    <message id="id-kbd-name-ms-my">
+        <source>Malay (Latin) (Malaysia)</source>
+        <translation>ມາເລ (ລາຕິນ) (ມາເລເຊຍ)</translation>
+    </message>
+    <message id="id-kbd-name-ms-sg">
+        <source>Malay (Latin) (Singapore)</source>
+        <translation>ມາເລ (ລາຕິນ) (ສິງກະໂປ)</translation>
+    </message>
+    <message id="id-kbd-name-tl">
+        <source>Filipino (Latin)</source>
+        <translation>ຟິລິບປິໂນ (ລາຕິນ)</translation>
+    </message>
+    <message id="id-kbd-change-language">
+        <source>Change Language</source>
+        <translation>ປ່ຽນພາສາ</translation>
+    </message>
+    <message id="id-kbd-language-settings">
+        <source>Language settings</source>
+        <translation>ການຕັ້ງຄ່າພາສາ</translation>
+    </message>
+    <message id="id-kbd-languages">
+        <source>Languages</source>
+        <translation>ພາສາ</translation>
+    </message>
+    <message id="id-kbd-languages-max">
+        <source>Maximum number of supported languages (3) reached</source>
+        <translation>ຮອດຈຳນວນສູງສຸດຂອງພາສາທີ່ຮອງຮັບ (3) ແລ້ວ</translation>
+    </message>
+    <message id="id-kbd-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>ບໍ່ສາມາດບັນທຶກສຽງໄດ້ໃນຂະນະທີ່ຢູ່ໃນການໂທ</translation>
+    </message>
+    <message id="id-kbd-characters">
+        <source>%1 characters</source>
+        <translation>%1 ຕົວອັກສອນ</translation>
+    </message>
+    <message id="id-kbd-acknowledge">
+        <source>Acknowledge the warning</source>
+        <translation>ຮັບຮູ້ຄຳເຕືອນ</translation>
+    </message>
+</context>
+</TS>

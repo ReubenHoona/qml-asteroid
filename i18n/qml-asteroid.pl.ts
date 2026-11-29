@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="pl">
+<context>
+    <name></name>
+    <message id="id-kbd-name-en-gb">
+        <source>English (UK)</source>
+        <translation>angielski (Wlk. Brytania)</translation>
+    </message>
+    <message id="id-kbd-name-en-us">
+        <source>English (US)</source>
+        <translation>angielski (Stany Zjednoczone)</translation>
+    </message>
+    <message id="id-kbd-name-es-us">
+        <source>Spanish (US)</source>
+        <translation>hiszpański (USA)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ae">
+        <source>Arabic (Gulf)</source>
+        <translation>arabski (rejon Zatoki Perskiej)</translation>
+    </message>
+    <message id="id-kbd-name-ar-bh">
+        <source>Arabic (Bahrain)</source>
+        <translation>arabski (Bahrajn)</translation>
+    </message>
+    <message id="id-kbd-name-ar-dz">
+        <source>Arabic (Algeria)</source>
+        <translation>arabski (Algieria)</translation>
+    </message>
+    <message id="id-kbd-name-ar-iq">
+        <source>Arabic (Iraq)</source>
+        <translation>arabski (Irak)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ly">
+        <source>Arabic (Libya)</source>
+        <translation>arabski (Libia)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ma">
+        <source>Arabic (Morocco)</source>
+        <translation>arabski (Maroko)</translation>
+    </message>
+    <message id="id-kbd-name-ar-mr">
+        <source>Arabic (Mauritania)</source>
+        <translation>arabski (Mauretania)</translation>
+    </message>
+    <message id="id-kbd-name-ar-om">
+        <source>Arabic (Oman)</source>
+        <translation>arabski (Oman)</translation>
+    </message>
+    <message id="id-kbd-name-ar-sa">
+        <source>Arabic (Saudi Arabia)</source>
+        <translation>arabski (Arabia Saudyjska)</translation>
+    </message>
+    <message id="id-kbd-name-ar-sd">
+        <source>Arabic (Sudan)</source>
+        <translation>arabski (Sudan)</translation>
+    </message>
+    <message id="id-kbd-name-ar-td">
+        <source>Arabic (Chad)</source>
+        <translation>arabski (Czad)</translation>
+    </message>
+    <message id="id-kbd-name-ar-tn">
+        <source>Arabic (Tunisia)</source>
+        <translation>arabski (Tunezja)</translation>
+    </message>
+    <message id="id-kbd-name-ar-ye">
+        <source>Arabic (Yemen)</source>
+        <translation>arabski (Jemen)</translation>
+    </message>
+    <message id="id-kbd-name-be-by">
+        <source>Belarusian</source>
+        <translation>białoruski</translation>
+    </message>
+    <message id="id-kbd-name-et-ee">
+        <source>Estonian</source>
+        <translation>estoński</translation>
+    </message>
+    <message id="id-kbd-name-eu-es">
+        <source>Basque</source>
+        <translation>baskijski</translation>
+    </message>
+    <message id="id-kbd-name-fa">
+        <source>Persian</source>
+        <translation>perski</translation>
+    </message>
+    <message id="id-kbd-name-gl-es">
+        <source>Galician</source>
+        <translation>galicyjski</translation>
+    </message>
+    <message id="id-kbd-name-kk">
+        <source>Kazakh (Cyrillic)</source>
+        <translation>kazacki (cyrylica)</translation>
+    </message>
+    <message id="id-kbd-name-km-kh">
+        <source>Khmer</source>
+        <translation>khmerski</translation>
+    </message>
+    <message id="id-kbd-name-lo-la">
+        <source>Lao</source>
+        <translation>laotański</translation>
+    </message>
+    <message id="id-kbd-name-mn-mn">
+        <source>Mongolian</source>
+        <translation>mongolski</translation>
+    </message>
+    <message id="id-kbd-name-ms-bn">
+        <source>Malay (Latin) (Brunei)</source>
+        <translation>malajski (pismo łacińskie) (Brunei)</translation>
+    </message>
+    <message id="id-kbd-name-ms-my">
+        <source>Malay (Latin) (Malaysia)</source>
+        <translation>malajski (pismo łacińskie) (Malezja)</translation>
+    </message>
+    <message id="id-kbd-name-ms-sg">
+        <source>Malay (Latin) (Singapore)</source>
+        <translation>malajski (łacińskie) (Singapur)</translation>
+    </message>
+    <message id="id-kbd-name-tl">
+        <source>Filipino (Latin)</source>
+        <translation>filipino (łaciński)</translation>
+    </message>
+    <message id="id-kbd-change-language">
+        <source>Change Language</source>
+        <translation>Zmień język</translation>
+    </message>
+    <message id="id-kbd-language-settings">
+        <source>Language settings</source>
+        <translation>Ustawienia języka</translation>
+    </message>
+    <message id="id-kbd-languages">
+        <source>Languages</source>
+        <translation>Języki</translation>
+    </message>
+    <message id="id-kbd-languages-max">
+        <source>Maximum number of supported languages (3) reached</source>
+        <translation>Osiągnięto maksymalną liczbę obsługiwanych języków (3)</translation>
+    </message>
+    <message id="id-kbd-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>Nie można nagrywać dźwięku podczas rozmowy</translation>
+    </message>
+    <message id="id-kbd-characters">
+        <source>%1 characters</source>
+        <translation>Limit %1 znaków</translation>
+    </message>
+    <message id="id-kbd-acknowledge">
+        <source>Acknowledge the warning</source>
+        <translation>Potwierdź otrzymanie ostrzeżenia</translation>
+    </message>
+</context>
+</TS>

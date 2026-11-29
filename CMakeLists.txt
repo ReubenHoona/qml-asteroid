@@ -46,6 +46,11 @@ endif()
 
 add_subdirectory(src)
 
+# the catalogue qml-asteroid of the controls' own texts (the keyboard's: Gboard's strings, i18n/*.ts with
+# stock's translations; the English from the //% texts of the plugin's sources), in /usr/share/translations
+include(Asteroid6Translations)
+build_translations(i18n src/controls/src)
+
 if (WITH_ASTEROIDAPP)
     install(PROGRAMS generate-desktop.sh
             DESTINATION ${CMAKE_INSTALL_BINDIR}

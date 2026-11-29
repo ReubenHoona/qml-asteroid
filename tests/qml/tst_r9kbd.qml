@@ -375,7 +375,7 @@ TestCase {
         compare(KeyboardLanguages.enabled.length, 3, "the fourth refused")
         compare(findChild(kb, "keyboardLanguage-fr-FR").checked, false)
         compare(findChild(kb, "keyboardNotice").visible, true, "stock's toast")
-        compare(findChild(kb, "keyboardNoticeText").text, "Maximum number of supported languages (3) reached")
+        compare(findChild(kb, "keyboardNoticeText").text, KeyboardNames.text("id-kbd-languages-max", "en_GB"))
         // the list is sorted by name
         var names = kb._listLanguages.map(function (l) { return l.name })
         var sorted = names.slice().sort(function (a, b) { return a.localeCompare(b) })
