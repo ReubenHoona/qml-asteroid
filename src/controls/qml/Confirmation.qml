@@ -97,7 +97,7 @@ Dialog {
             type = (ok === undefined || !!ok) ? "success" : "failure"
         success = type !== "failure"
         text = message !== undefined && message !== null && message !== "" ? message
-             : type === "openOnPhone" ? qsTr("Check your phone") : ""
+             : type === "openOnPhone" ? qsTrId("id-ctl-open-on-phone") : ""
         _start()
         if (type === "success")
             Haptics.confirm()

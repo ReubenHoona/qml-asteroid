@@ -14,6 +14,7 @@ set(SRC
 	src/backswipearea.cpp
 	src/wordpredictor.cpp
 	src/keyboardnames.cpp
+	src/controltexts.cpp
 	src/spring.cpp
 	src/scrollphysics.cpp
 	src/palette.cpp
@@ -36,6 +37,7 @@ set(HEADERS
 	src/backswipearea.h
 	src/wordpredictor.h
 	src/keyboardnames.h
+	src/controltexts.h
 	src/spring.h
 	src/scrollphysics.h
 	src/palette.h

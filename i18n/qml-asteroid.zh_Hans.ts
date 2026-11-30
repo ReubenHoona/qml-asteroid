@@ -147,5 +147,197 @@
         <source>Acknowledge the warning</source>
         <translation>确认了解警告内容</translation>
     </message>
+    <message id="id-ctl-time-picker-hour">
+        <source>Hour</source>
+        <translation>小时</translation>
+    </message>
+    <message id="id-ctl-time-picker-minute">
+        <source>Minute</source>
+        <translation>分钟</translation>
+    </message>
+    <message id="id-ctl-time-picker-second">
+        <source>Second</source>
+        <translation>秒</translation>
+    </message>
+    <message id="id-ctl-time-picker-period">
+        <source>Period</source>
+        <translation>时段</translation>
+    </message>
+    <message id="id-ctl-date-picker-day">
+        <source>Day</source>
+        <translation>日</translation>
+    </message>
+    <message id="id-ctl-date-picker-month">
+        <source>Month</source>
+        <translation>月</translation>
+    </message>
+    <message id="id-ctl-date-picker-year">
+        <source>Year</source>
+        <translation>年</translation>
+    </message>
+    <message id="id-ctl-picker-next">
+        <source>Next</source>
+        <translation>下一个</translation>
+    </message>
+    <message id="id-ctl-picker-confirm">
+        <source>Confirm</source>
+        <translation>确认</translation>
+    </message>
+    <message id="id-ctl-dialog-confirm">
+        <source>Confirm</source>
+        <translation>确认</translation>
+    </message>
+    <message id="id-ctl-dialog-dismiss">
+        <source>Dismiss</source>
+        <translation>关闭</translation>
+    </message>
+    <message id="id-ctl-dialog-ok">
+        <source>OK</source>
+        <translation>确定</translation>
+    </message>
+    <message id="id-ctl-open-on-phone">
+        <source>Check your phone</source>
+        <translation>请查看手机</translation>
+    </message>
+    <message id="id-ctl-swipe-clear">
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message id="id-ctl-emoji-recents">
+        <source>Recents</source>
+        <translation>最近用过</translation>
+    </message>
+    <message id="id-ctl-emoji-emotions">
+        <source>Smileys and Emotions</source>
+        <translation>表情符号</translation>
+    </message>
+    <message id="id-ctl-emoji-people">
+        <source>People</source>
+        <translation>人物</translation>
+    </message>
+    <message id="id-ctl-emoji-animals-nature">
+        <source>Animals and nature</source>
+        <translation>动物和自然</translation>
+    </message>
+    <message id="id-ctl-emoji-food-drink">
+        <source>Food and drink</source>
+        <translation>食品和饮料</translation>
+    </message>
+    <message id="id-ctl-emoji-travel-places">
+        <source>Travel and places</source>
+        <translation>旅游和地点</translation>
+    </message>
+    <message id="id-ctl-emoji-activity">
+        <source>Activities and events</source>
+        <translation>活动与庆典</translation>
+    </message>
+    <message id="id-ctl-emoji-objects">
+        <source>Objects</source>
+        <translation>物件</translation>
+    </message>
+    <message id="id-ctl-emoji-symbols">
+        <source>Symbols</source>
+        <translation>符号</translation>
+    </message>
+    <message id="id-ctl-emoji-flags">
+        <source>Flags</source>
+        <translation>旗帜</translation>
+    </message>
+    <message id="id-ctl-emoji-empty-recent">
+        <source>You haven&apos;t used any emojis yet</source>
+        <translation>您尚未使用过任何表情符号</translation>
+    </message>
+    <message id="id-ctl-emoji-empty">
+        <source>No emojis available</source>
+        <translation>没有可用的表情符号</translation>
+    </message>
+    <message id="id-ctl-emoji-close-variants">
+        <source>Dismiss alternative Emojis</source>
+        <translation>关闭表情符号变体列表</translation>
+    </message>
+    <message id="id-ctl-voice-initializing">
+        <source>Initializing…</source>
+        <translation>正在初始化…</translation>
+    </message>
+    <message id="id-ctl-voice-speak-now">
+        <source>Speak now</source>
+        <translation>现在请说话</translation>
+    </message>
+    <message id="id-ctl-voice-listening">
+        <source>Listening…</source>
+        <translation>正在听取…</translation>
+    </message>
+    <message id="id-ctl-voice-restart-text">
+        <source>Didn’t catch that. Try speaking again</source>
+        <translation>没听明白。请再说一遍</translation>
+    </message>
+    <message id="id-ctl-voice-unavailable">
+        <source>Voice input is unavailable, please use keyboard to input text instead.</source>
+        <translation>无法进行语音输入，请改用键盘输入文字。</translation>
+    </message>
+    <message id="id-ctl-voice-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>通话期间无法录制音频</translation>
+    </message>
+    <message id="id-ctl-voice-stop">
+        <source>Stop voice dictation</source>
+        <translation>停止语音输入</translation>
+    </message>
+    <message id="id-ctl-voice-restart">
+        <source>Restart voice dictation</source>
+        <translation>重新开始语音输入</translation>
+    </message>
+    <message id="id-ctl-voice-clear-restart">
+        <source>Clear and restart voice dictation</source>
+        <translation>清除现有内容并重新开始语音输入</translation>
+    </message>
+    <message id="id-ctl-voice-back-stage">
+        <source>Back to previous stage</source>
+        <translation>返回到上一阶段</translation>
+    </message>
+    <message id="id-ctl-voice-keyboard">
+        <source>Return to keyboard</source>
+        <translation>返回键盘</translation>
+    </message>
+    <message id="id-ctl-voice-result">
+        <source>Voice input result is %1</source>
+        <translation>语音输入结果为%1</translation>
+    </message>
+    <message id="id-ctl-voice-no-result">
+        <source>Didn’t catch the results. Try speaking again</source>
+        <translation>未捕获到输入结果。请再说一遍</translation>
+    </message>
+    <message id="id-ctl-colorway-moonstone">
+        <source>Moonstone</source>
+        <translation>月岩灰</translation>
+    </message>
+    <message id="id-ctl-colorway-ivy">
+        <source>Ivy</source>
+        <translation>黛绿</translation>
+    </message>
+    <message id="id-ctl-colorway-porcelain">
+        <source>Porcelain</source>
+        <translation>浅陶米</translation>
+    </message>
+    <message id="id-ctl-colorway-iris">
+        <source>Iris</source>
+        <translation>鸢尾紫</translation>
+    </message>
+    <message id="id-ctl-colorway-lemongrass">
+        <source>Lemongrass</source>
+        <translation>香茅绿</translation>
+    </message>
+    <message id="id-ctl-colorway-jade">
+        <source>Jade</source>
+        <translation>薄雾绿</translation>
+    </message>
+    <message id="id-ctl-colorway-indigo">
+        <source>Indigo</source>
+        <translation>靛蓝色</translation>
+    </message>
+    <message id="id-ctl-colorway-peony">
+        <source>Peony</source>
+        <translation>牡丹粉</translation>
+    </message>
 </context>
 </TS>

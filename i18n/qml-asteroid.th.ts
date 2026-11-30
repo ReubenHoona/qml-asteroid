@@ -147,5 +147,197 @@
         <source>Acknowledge the warning</source>
         <translation>รับทราบคำเตือน</translation>
     </message>
+    <message id="id-ctl-time-picker-hour">
+        <source>Hour</source>
+        <translation>ชั่วโมง</translation>
+    </message>
+    <message id="id-ctl-time-picker-minute">
+        <source>Minute</source>
+        <translation>นาที</translation>
+    </message>
+    <message id="id-ctl-time-picker-second">
+        <source>Second</source>
+        <translation>วินาที</translation>
+    </message>
+    <message id="id-ctl-time-picker-period">
+        <source>Period</source>
+        <translation>ระยะเวลา</translation>
+    </message>
+    <message id="id-ctl-date-picker-day">
+        <source>Day</source>
+        <translation>วัน</translation>
+    </message>
+    <message id="id-ctl-date-picker-month">
+        <source>Month</source>
+        <translation>เดือน</translation>
+    </message>
+    <message id="id-ctl-date-picker-year">
+        <source>Year</source>
+        <translation>ปี</translation>
+    </message>
+    <message id="id-ctl-picker-next">
+        <source>Next</source>
+        <translation>ถัดไป</translation>
+    </message>
+    <message id="id-ctl-picker-confirm">
+        <source>Confirm</source>
+        <translation>ยืนยัน</translation>
+    </message>
+    <message id="id-ctl-dialog-confirm">
+        <source>Confirm</source>
+        <translation>ยืนยัน</translation>
+    </message>
+    <message id="id-ctl-dialog-dismiss">
+        <source>Dismiss</source>
+        <translation>ปิด</translation>
+    </message>
+    <message id="id-ctl-dialog-ok">
+        <source>OK</source>
+        <translation>ตกลง</translation>
+    </message>
+    <message id="id-ctl-open-on-phone">
+        <source>Check your phone</source>
+        <translation>ตรวจสอบโทรศัพท์</translation>
+    </message>
+    <message id="id-ctl-swipe-clear">
+        <source>Clear</source>
+        <translation>ล้าง</translation>
+    </message>
+    <message id="id-ctl-emoji-recents">
+        <source>Recents</source>
+        <translation>ล่าสุด</translation>
+    </message>
+    <message id="id-ctl-emoji-emotions">
+        <source>Smileys and Emotions</source>
+        <translation>หน้ายิ้มและอารมณ์</translation>
+    </message>
+    <message id="id-ctl-emoji-people">
+        <source>People</source>
+        <translation>ผู้คน</translation>
+    </message>
+    <message id="id-ctl-emoji-animals-nature">
+        <source>Animals and nature</source>
+        <translation>สัตว์และธรรมชาติ</translation>
+    </message>
+    <message id="id-ctl-emoji-food-drink">
+        <source>Food and drink</source>
+        <translation>อาหารและเครื่องดื่ม</translation>
+    </message>
+    <message id="id-ctl-emoji-travel-places">
+        <source>Travel and places</source>
+        <translation>การเดินทางและสถานที่</translation>
+    </message>
+    <message id="id-ctl-emoji-activity">
+        <source>Activities and events</source>
+        <translation>กิจกรรมและเหตุการณ์ต่างๆ</translation>
+    </message>
+    <message id="id-ctl-emoji-objects">
+        <source>Objects</source>
+        <translation>วัตถุ</translation>
+    </message>
+    <message id="id-ctl-emoji-symbols">
+        <source>Symbols</source>
+        <translation>สัญลักษณ์</translation>
+    </message>
+    <message id="id-ctl-emoji-flags">
+        <source>Flags</source>
+        <translation>ธง</translation>
+    </message>
+    <message id="id-ctl-emoji-empty-recent">
+        <source>You haven&apos;t used any emojis yet</source>
+        <translation>คุณยังไม่ได้ใช้อีโมจิเลย</translation>
+    </message>
+    <message id="id-ctl-emoji-empty">
+        <source>No emojis available</source>
+        <translation>ไม่มีอีโมจิ</translation>
+    </message>
+    <message id="id-ctl-emoji-close-variants">
+        <source>Dismiss alternative Emojis</source>
+        <translation>ปิดอีโมจิทางเลือก</translation>
+    </message>
+    <message id="id-ctl-voice-initializing">
+        <source>Initializing…</source>
+        <translation>กำลังเริ่มต้น…</translation>
+    </message>
+    <message id="id-ctl-voice-speak-now">
+        <source>Speak now</source>
+        <translation>พูดเลย</translation>
+    </message>
+    <message id="id-ctl-voice-listening">
+        <source>Listening…</source>
+        <translation>กำลังฟัง…</translation>
+    </message>
+    <message id="id-ctl-voice-restart-text">
+        <source>Didn’t catch that. Try speaking again</source>
+        <translation>ไม่ได้ยิน โปรดลองพูดอีกครั้ง</translation>
+    </message>
+    <message id="id-ctl-voice-unavailable">
+        <source>Voice input is unavailable, please use keyboard to input text instead.</source>
+        <translation>การป้อนข้อมูลด้วยเสียงไม่พร้อมใช้งาน โปรดใช้แป้นพิมพ์เพื่อป้อนข้อความแทน</translation>
+    </message>
+    <message id="id-ctl-voice-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>ไม่สามารถบันทึกเสียงระหว่างอยู่ในสายได้</translation>
+    </message>
+    <message id="id-ctl-voice-stop">
+        <source>Stop voice dictation</source>
+        <translation>หยุดการพิมพ์ตามคำบอก</translation>
+    </message>
+    <message id="id-ctl-voice-restart">
+        <source>Restart voice dictation</source>
+        <translation>รีสตาร์ทการพิมพ์ตามคำบอก</translation>
+    </message>
+    <message id="id-ctl-voice-clear-restart">
+        <source>Clear and restart voice dictation</source>
+        <translation>ล้างและรีสตาร์ทการพิมพ์ตามคำบอก</translation>
+    </message>
+    <message id="id-ctl-voice-back-stage">
+        <source>Back to previous stage</source>
+        <translation>กลับไปที่ขั้นตอนก่อนหน้า</translation>
+    </message>
+    <message id="id-ctl-voice-keyboard">
+        <source>Return to keyboard</source>
+        <translation>กลับไปที่แป้นพิมพ์</translation>
+    </message>
+    <message id="id-ctl-voice-result">
+        <source>Voice input result is %1</source>
+        <translation>ผลการป้อนข้อมูลด้วยเสียง %1</translation>
+    </message>
+    <message id="id-ctl-voice-no-result">
+        <source>Didn’t catch the results. Try speaking again</source>
+        <translation>ไม่พบผลลัพธ์ ลองพูดอีกครั้ง</translation>
+    </message>
+    <message id="id-ctl-colorway-moonstone">
+        <source>Moonstone</source>
+        <translation>เทามูนสโตน</translation>
+    </message>
+    <message id="id-ctl-colorway-ivy">
+        <source>Ivy</source>
+        <translation>เขียวไอวี่</translation>
+    </message>
+    <message id="id-ctl-colorway-porcelain">
+        <source>Porcelain</source>
+        <translation>พอร์ซเลน</translation>
+    </message>
+    <message id="id-ctl-colorway-iris">
+        <source>Iris</source>
+        <translation>ไอริส</translation>
+    </message>
+    <message id="id-ctl-colorway-lemongrass">
+        <source>Lemongrass</source>
+        <translation>เขียวเลมอนกราส</translation>
+    </message>
+    <message id="id-ctl-colorway-jade">
+        <source>Jade</source>
+        <translation>เขียวเจด</translation>
+    </message>
+    <message id="id-ctl-colorway-indigo">
+        <source>Indigo</source>
+        <translation>น้ำเงินอินดิโก</translation>
+    </message>
+    <message id="id-ctl-colorway-peony">
+        <source>Peony</source>
+        <translation>ชมพูพีโอนี</translation>
+    </message>
 </context>
 </TS>

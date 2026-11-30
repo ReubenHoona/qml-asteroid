@@ -111,13 +111,15 @@ FocusScope {
     }
 
     // ---- texts (STRINGS.tsv emoji_*) ----
-    readonly property var _names: [qsTr("Recents"), qsTr("Smileys and Emotions"), qsTr("People"),
-                                   qsTr("Animals and nature"), qsTr("Food and drink"),
-                                   qsTr("Travel and places"), qsTr("Activities and events"),
-                                   qsTr("Objects"), qsTr("Symbols"), qsTr("Flags")]
-    readonly property string emptyRecentText: qsTr("You haven't used any emojis yet")
-    readonly property string emptyCategoryText: qsTr("No emojis available")
-    readonly property string closeVariantsDescription: qsTr("Dismiss alternative Emojis")
+    // R11 K-05: ids of the catalogue qml-asteroid (Gboard's translations; the English built in: ControlTexts)
+    readonly property var _names: [qsTrId("id-ctl-emoji-recents"), qsTrId("id-ctl-emoji-emotions"),
+                                   qsTrId("id-ctl-emoji-people"), qsTrId("id-ctl-emoji-animals-nature"),
+                                   qsTrId("id-ctl-emoji-food-drink"), qsTrId("id-ctl-emoji-travel-places"),
+                                   qsTrId("id-ctl-emoji-activity"), qsTrId("id-ctl-emoji-objects"),
+                                   qsTrId("id-ctl-emoji-symbols"), qsTrId("id-ctl-emoji-flags")]
+    readonly property string emptyRecentText: qsTrId("id-ctl-emoji-empty-recent")
+    readonly property string emptyCategoryText: qsTrId("id-ctl-emoji-empty")
+    readonly property string closeVariantsDescription: qsTrId("id-ctl-emoji-close-variants")
 
     // ---- recents ----
     property ConfigurationValue _setting: ConfigurationValue {

@@ -147,5 +147,197 @@
         <source>Acknowledge the warning</source>
         <translation>Reconhecer o aviso</translation>
     </message>
+    <message id="id-ctl-time-picker-hour">
+        <source>Hour</source>
+        <translation>Hora</translation>
+    </message>
+    <message id="id-ctl-time-picker-minute">
+        <source>Minute</source>
+        <translation>Minuto</translation>
+    </message>
+    <message id="id-ctl-time-picker-second">
+        <source>Second</source>
+        <translation>Segundo</translation>
+    </message>
+    <message id="id-ctl-time-picker-period">
+        <source>Period</source>
+        <translation>Período</translation>
+    </message>
+    <message id="id-ctl-date-picker-day">
+        <source>Day</source>
+        <translation>Dia</translation>
+    </message>
+    <message id="id-ctl-date-picker-month">
+        <source>Month</source>
+        <translation>Mês</translation>
+    </message>
+    <message id="id-ctl-date-picker-year">
+        <source>Year</source>
+        <translation>Ano</translation>
+    </message>
+    <message id="id-ctl-picker-next">
+        <source>Next</source>
+        <translation>Avançar</translation>
+    </message>
+    <message id="id-ctl-picker-confirm">
+        <source>Confirm</source>
+        <translation>Confirmar</translation>
+    </message>
+    <message id="id-ctl-dialog-confirm">
+        <source>Confirm</source>
+        <translation>Confirmar</translation>
+    </message>
+    <message id="id-ctl-dialog-dismiss">
+        <source>Dismiss</source>
+        <translation>Dispensar</translation>
+    </message>
+    <message id="id-ctl-dialog-ok">
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message id="id-ctl-open-on-phone">
+        <source>Check your phone</source>
+        <translation>Confira seu smartphone</translation>
+    </message>
+    <message id="id-ctl-swipe-clear">
+        <source>Clear</source>
+        <translation>Apagar</translation>
+    </message>
+    <message id="id-ctl-emoji-recents">
+        <source>Recents</source>
+        <translation>Recentes</translation>
+    </message>
+    <message id="id-ctl-emoji-emotions">
+        <source>Smileys and Emotions</source>
+        <translation>Carinhas e emoticons</translation>
+    </message>
+    <message id="id-ctl-emoji-people">
+        <source>People</source>
+        <translation>Pessoas</translation>
+    </message>
+    <message id="id-ctl-emoji-animals-nature">
+        <source>Animals and nature</source>
+        <translation>Animais e natureza</translation>
+    </message>
+    <message id="id-ctl-emoji-food-drink">
+        <source>Food and drink</source>
+        <translation>Alimentos e bebidas</translation>
+    </message>
+    <message id="id-ctl-emoji-travel-places">
+        <source>Travel and places</source>
+        <translation>Viagem e lugares</translation>
+    </message>
+    <message id="id-ctl-emoji-activity">
+        <source>Activities and events</source>
+        <translation>Atividades e eventos</translation>
+    </message>
+    <message id="id-ctl-emoji-objects">
+        <source>Objects</source>
+        <translation>Objetos</translation>
+    </message>
+    <message id="id-ctl-emoji-symbols">
+        <source>Symbols</source>
+        <translation>Símbolos</translation>
+    </message>
+    <message id="id-ctl-emoji-flags">
+        <source>Flags</source>
+        <translation>Bandeiras</translation>
+    </message>
+    <message id="id-ctl-emoji-empty-recent">
+        <source>You haven&apos;t used any emojis yet</source>
+        <translation>Você ainda não usou emojis</translation>
+    </message>
+    <message id="id-ctl-emoji-empty">
+        <source>No emojis available</source>
+        <translation>Não há emojis disponíveis</translation>
+    </message>
+    <message id="id-ctl-emoji-close-variants">
+        <source>Dismiss alternative Emojis</source>
+        <translation>Dispensar emojis alternativos</translation>
+    </message>
+    <message id="id-ctl-voice-initializing">
+        <source>Initializing…</source>
+        <translation>Inicializando…</translation>
+    </message>
+    <message id="id-ctl-voice-speak-now">
+        <source>Speak now</source>
+        <translation>Fale agora</translation>
+    </message>
+    <message id="id-ctl-voice-listening">
+        <source>Listening…</source>
+        <translation>Ouvindo…</translation>
+    </message>
+    <message id="id-ctl-voice-restart-text">
+        <source>Didn’t catch that. Try speaking again</source>
+        <translation>Não entendi. Fale de novo</translation>
+    </message>
+    <message id="id-ctl-voice-unavailable">
+        <source>Voice input is unavailable, please use keyboard to input text instead.</source>
+        <translation>A entrada de texto por voz está indisponível. Use o teclado para inserir texto.</translation>
+    </message>
+    <message id="id-ctl-voice-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>Não é possível gravar áudio durante uma chamada</translation>
+    </message>
+    <message id="id-ctl-voice-stop">
+        <source>Stop voice dictation</source>
+        <translation>Parar ditado</translation>
+    </message>
+    <message id="id-ctl-voice-restart">
+        <source>Restart voice dictation</source>
+        <translation>Reiniciar o ditado</translation>
+    </message>
+    <message id="id-ctl-voice-clear-restart">
+        <source>Clear and restart voice dictation</source>
+        <translation>Limpar e reiniciar o ditado</translation>
+    </message>
+    <message id="id-ctl-voice-back-stage">
+        <source>Back to previous stage</source>
+        <translation>Voltar ao estágio anterior</translation>
+    </message>
+    <message id="id-ctl-voice-keyboard">
+        <source>Return to keyboard</source>
+        <translation>Voltar ao teclado</translation>
+    </message>
+    <message id="id-ctl-voice-result">
+        <source>Voice input result is %1</source>
+        <translation>Resultado da entrada de texto por voz: %1</translation>
+    </message>
+    <message id="id-ctl-voice-no-result">
+        <source>Didn’t catch the results. Try speaking again</source>
+        <translation>Não detectou os resultados. Fale de novo</translation>
+    </message>
+    <message id="id-ctl-colorway-moonstone">
+        <source>Moonstone</source>
+        <translation>Cinza Moonstone</translation>
+    </message>
+    <message id="id-ctl-colorway-ivy">
+        <source>Ivy</source>
+        <translation>Verde musgo</translation>
+    </message>
+    <message id="id-ctl-colorway-porcelain">
+        <source>Porcelain</source>
+        <translation>Porcelana</translation>
+    </message>
+    <message id="id-ctl-colorway-iris">
+        <source>Iris</source>
+        <translation>Lilás Iris</translation>
+    </message>
+    <message id="id-ctl-colorway-lemongrass">
+        <source>Lemongrass</source>
+        <translation>Amarelo capim-limão</translation>
+    </message>
+    <message id="id-ctl-colorway-jade">
+        <source>Jade</source>
+        <translation>Verde Jade</translation>
+    </message>
+    <message id="id-ctl-colorway-indigo">
+        <source>Indigo</source>
+        <translation>Azul-índigo</translation>
+    </message>
+    <message id="id-ctl-colorway-peony">
+        <source>Peony</source>
+        <translation>Peônia rosa</translation>
+    </message>
 </context>
 </TS>

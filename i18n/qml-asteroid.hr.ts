@@ -147,5 +147,197 @@
         <source>Acknowledge the warning</source>
         <translation>Potvrdite upozorenje</translation>
     </message>
+    <message id="id-ctl-time-picker-hour">
+        <source>Hour</source>
+        <translation>Sat</translation>
+    </message>
+    <message id="id-ctl-time-picker-minute">
+        <source>Minute</source>
+        <translation>Minuta</translation>
+    </message>
+    <message id="id-ctl-time-picker-second">
+        <source>Second</source>
+        <translation>Sekunda</translation>
+    </message>
+    <message id="id-ctl-time-picker-period">
+        <source>Period</source>
+        <translation>Razdoblje</translation>
+    </message>
+    <message id="id-ctl-date-picker-day">
+        <source>Day</source>
+        <translation>Dan</translation>
+    </message>
+    <message id="id-ctl-date-picker-month">
+        <source>Month</source>
+        <translation>Mjesec</translation>
+    </message>
+    <message id="id-ctl-date-picker-year">
+        <source>Year</source>
+        <translation>Godina</translation>
+    </message>
+    <message id="id-ctl-picker-next">
+        <source>Next</source>
+        <translation>Dalje</translation>
+    </message>
+    <message id="id-ctl-picker-confirm">
+        <source>Confirm</source>
+        <translation>Potvrdi</translation>
+    </message>
+    <message id="id-ctl-dialog-confirm">
+        <source>Confirm</source>
+        <translation>Potvrdi</translation>
+    </message>
+    <message id="id-ctl-dialog-dismiss">
+        <source>Dismiss</source>
+        <translation>Odbaci</translation>
+    </message>
+    <message id="id-ctl-dialog-ok">
+        <source>OK</source>
+        <translation>U redu</translation>
+    </message>
+    <message id="id-ctl-open-on-phone">
+        <source>Check your phone</source>
+        <translation>Provjerite telefon</translation>
+    </message>
+    <message id="id-ctl-swipe-clear">
+        <source>Clear</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message id="id-ctl-emoji-recents">
+        <source>Recents</source>
+        <translation>Nedavno</translation>
+    </message>
+    <message id="id-ctl-emoji-emotions">
+        <source>Smileys and Emotions</source>
+        <translation>Smajlići i emocije</translation>
+    </message>
+    <message id="id-ctl-emoji-people">
+        <source>People</source>
+        <translation>Osobe</translation>
+    </message>
+    <message id="id-ctl-emoji-animals-nature">
+        <source>Animals and nature</source>
+        <translation>Životinje i priroda</translation>
+    </message>
+    <message id="id-ctl-emoji-food-drink">
+        <source>Food and drink</source>
+        <translation>Hrana i piće</translation>
+    </message>
+    <message id="id-ctl-emoji-travel-places">
+        <source>Travel and places</source>
+        <translation>Putovanja i mjesta</translation>
+    </message>
+    <message id="id-ctl-emoji-activity">
+        <source>Activities and events</source>
+        <translation>Aktivnosti i događaji</translation>
+    </message>
+    <message id="id-ctl-emoji-objects">
+        <source>Objects</source>
+        <translation>Objekti</translation>
+    </message>
+    <message id="id-ctl-emoji-symbols">
+        <source>Symbols</source>
+        <translation>Simboli</translation>
+    </message>
+    <message id="id-ctl-emoji-flags">
+        <source>Flags</source>
+        <translation>Zastave</translation>
+    </message>
+    <message id="id-ctl-emoji-empty-recent">
+        <source>You haven&apos;t used any emojis yet</source>
+        <translation>Još niste upotrebljavali emojije</translation>
+    </message>
+    <message id="id-ctl-emoji-empty">
+        <source>No emojis available</source>
+        <translation>Nije dostupan nijedan emoji</translation>
+    </message>
+    <message id="id-ctl-emoji-close-variants">
+        <source>Dismiss alternative Emojis</source>
+        <translation>Odbaci alternativne emojije</translation>
+    </message>
+    <message id="id-ctl-voice-initializing">
+        <source>Initializing…</source>
+        <translation>Pokreće se…</translation>
+    </message>
+    <message id="id-ctl-voice-speak-now">
+        <source>Speak now</source>
+        <translation>Govorite sad</translation>
+    </message>
+    <message id="id-ctl-voice-listening">
+        <source>Listening…</source>
+        <translation>Slušanje…</translation>
+    </message>
+    <message id="id-ctl-voice-restart-text">
+        <source>Didn’t catch that. Try speaking again</source>
+        <translation>Nije snimljeno. Pokušajte ponovo izgovoriti.</translation>
+    </message>
+    <message id="id-ctl-voice-unavailable">
+        <source>Voice input is unavailable, please use keyboard to input text instead.</source>
+        <translation>Glasovi unos nije dostupan, za unos teksta koristite tipkovnicu.</translation>
+    </message>
+    <message id="id-ctl-voice-in-call">
+        <source>Cannot record audio while in a call</source>
+        <translation>Zvuk se ne može snimiti dok ste u pozivu</translation>
+    </message>
+    <message id="id-ctl-voice-stop">
+        <source>Stop voice dictation</source>
+        <translation>Zaustavljanje glasovnog diktiranja</translation>
+    </message>
+    <message id="id-ctl-voice-restart">
+        <source>Restart voice dictation</source>
+        <translation>Ponovno pokretanje glasovnog diktiranja</translation>
+    </message>
+    <message id="id-ctl-voice-clear-restart">
+        <source>Clear and restart voice dictation</source>
+        <translation>Izbrišite i ponovno pokrenite glasovno diktiranje</translation>
+    </message>
+    <message id="id-ctl-voice-back-stage">
+        <source>Back to previous stage</source>
+        <translation>Natrag na prethodnu fazu</translation>
+    </message>
+    <message id="id-ctl-voice-keyboard">
+        <source>Return to keyboard</source>
+        <translation>Povratak na tipkovnicu</translation>
+    </message>
+    <message id="id-ctl-voice-result">
+        <source>Voice input result is %1</source>
+        <translation>Rezultat glasovnog unosa je %1</translation>
+    </message>
+    <message id="id-ctl-voice-no-result">
+        <source>Didn’t catch the results. Try speaking again</source>
+        <translation>Nisu pronađeni rezultati. Pokušajte ponovo govoriti</translation>
+    </message>
+    <message id="id-ctl-colorway-moonstone">
+        <source>Moonstone</source>
+        <translation>Toplo siva</translation>
+    </message>
+    <message id="id-ctl-colorway-ivy">
+        <source>Ivy</source>
+        <translation>Sivozelena</translation>
+    </message>
+    <message id="id-ctl-colorway-porcelain">
+        <source>Porcelain</source>
+        <translation>Porculansko bijela</translation>
+    </message>
+    <message id="id-ctl-colorway-iris">
+        <source>Iris</source>
+        <translation>Iris</translation>
+    </message>
+    <message id="id-ctl-colorway-lemongrass">
+        <source>Lemongrass</source>
+        <translation>Žuto-zelena</translation>
+    </message>
+    <message id="id-ctl-colorway-jade">
+        <source>Jade</source>
+        <translation>Blijedo zelena</translation>
+    </message>
+    <message id="id-ctl-colorway-indigo">
+        <source>Indigo</source>
+        <translation>Indigo plava</translation>
+    </message>
+    <message id="id-ctl-colorway-peony">
+        <source>Peony</source>
+        <translation>Božur</translation>
+    </message>
 </context>
 </TS>

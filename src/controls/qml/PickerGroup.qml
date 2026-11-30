@@ -407,7 +407,7 @@ Item {
             : group.showsNext ? Theme.color.surfaceContainer : group.confirmContainerColor
         contentColor: !enabled ? _alpha(Theme.color.onSurface, Theme.alpha.disabledContent)
             : group.showsNext ? Theme.color.primary : group.confirmContentColor
-        Accessible.name: group.showsNext ? qsTr("Next") : qsTr("Confirm")
+        Accessible.name: group.showsNext ? qsTrId("id-ctl-picker-next") : qsTrId("id-ctl-picker-confirm")
         Icon {
             anchors.centerIn: parent
             width: Theme.dp(24)
@@ -437,7 +437,7 @@ Item {
             : group.showsNext ? Theme.color.primary : group.confirmContentColor
         iconName: group.showsNext ? "ios-arrow-forward" : "ms-check"
         function _a(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
-        Accessible.name: group.showsNext ? qsTr("Next") : qsTr("Confirm")
+        Accessible.name: group.showsNext ? qsTrId("id-ctl-picker-next") : qsTrId("id-ctl-picker-confirm")
         onClicked: {
             if (group.showsNext)
                 group.advance()

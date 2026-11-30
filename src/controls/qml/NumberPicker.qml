@@ -108,9 +108,9 @@ PickerGroup {
     columns: {
         var self = np
         if (duration)
-            return [twoDigitColumn(qsTr("Hour"), 24, function() { return self.hours }),
-                    twoDigitColumn(qsTr("Minute"), 60, function() { return self.minutes }),
-                    twoDigitColumn(qsTr("Second"), 60, function() { return self.seconds })]
+            return [twoDigitColumn(qsTrId("id-ctl-time-picker-hour"), 24, function() { return self.hours }),
+                    twoDigitColumn(qsTrId("id-ctl-time-picker-minute"), 60, function() { return self.minutes }),
+                    twoDigitColumn(qsTrId("id-ctl-time-picker-second"), 60, function() { return self.seconds })]
         return [{ label: title, count: count, repeat: repeatItems,
                   width: function() { return self.width - 2 * Theme.dp(8) },
                   text: textFor, initial: function() { return self.value } }]

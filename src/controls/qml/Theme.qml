@@ -623,14 +623,14 @@ QtObject {
         style}. The page adds "Match watch face" first and "No theme" last.
     */
     readonly property var colorPresets: [
-        { id: "moonstone", name: qsTr("Moonstone"), seed: "#9A9EAD", style: "neutral" },
-        { id: "ivy", name: qsTr("Ivy"), seed: "#404945", style: "neutral" },
-        { id: "porcelain", name: qsTr("Porcelain"), seed: "#CFC6B4", style: "neutral" },
-        { id: "iris", name: qsTr("Iris"), seed: "#BAC3FF", style: "expressive" },
-        { id: "lemongrass", name: qsTr("Lemongrass"), seed: "#DDEB78", style: "expressive" },
-        { id: "jade", name: qsTr("Jade"), seed: "#B6CF90", style: "tonal-spot" },
-        { id: "indigo", name: qsTr("Indigo"), seed: "#6F9BFF", style: "vibrant" },
-        { id: "peony", name: qsTr("Peony"), seed: "#FF6F7F", style: "vibrant" }
+        { id: "moonstone", name: qsTrId("id-ctl-colorway-moonstone"), seed: "#9A9EAD", style: "neutral" },
+        { id: "ivy", name: qsTrId("id-ctl-colorway-ivy"), seed: "#404945", style: "neutral" },
+        { id: "porcelain", name: qsTrId("id-ctl-colorway-porcelain"), seed: "#CFC6B4", style: "neutral" },
+        { id: "iris", name: qsTrId("id-ctl-colorway-iris"), seed: "#BAC3FF", style: "expressive" },
+        { id: "lemongrass", name: qsTrId("id-ctl-colorway-lemongrass"), seed: "#DDEB78", style: "expressive" },
+        { id: "jade", name: qsTrId("id-ctl-colorway-jade"), seed: "#B6CF90", style: "tonal-spot" },
+        { id: "indigo", name: qsTrId("id-ctl-colorway-indigo"), seed: "#6F9BFF", style: "vibrant" },
+        { id: "peony", name: qsTrId("id-ctl-colorway-peony"), seed: "#FF6F7F", style: "vibrant" }
     ]
 
     // the stock theme_style numbers (WearColorScheme.java:94-130)

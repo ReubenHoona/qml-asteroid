@@ -8,16 +8,20 @@
 #   tst_asteroidapp tests/asteroidapp (Qt Test) with the real src/app/localefollower.cpp (AsteroidApp's
 #                   catalogues and the language follower) and the invented catalogues of
 #                   tests/asteroidapp/i18n, made with the OE build's lrelease into $B/ctests/asteroidapp/i18n
+#   tst_controltexts tests/controltexts (Qt Test) with the real src/controls/src/controltexts.cpp (the controls'
+#                   texts following the program's language) and the invented catalogue of tests/controltexts/i18n,
+#                   made into $B/ctests/controltexts/i18n
 # The CMakeLists.txt in those folders build the same for the host.
-# usage: B=<build dir> XSYSROOT=<sysroot> SYSROOTS=<sysroots-components> [SRCTREE=<tree>] sh tests/qemu/xbuild-ctests.sh [crownspeed] [flatmesh] [dateformat] [asteroidapp]
-# Output: $B/ctests/tst_crownspeed, $B/ctests/tst_flatmesh, $B/ctests/tst_dateformat, $B/ctests/tst_asteroidapp.
+# usage: B=<build dir> XSYSROOT=<sysroot> SYSROOTS=<sysroots-components> [SRCTREE=<tree>] sh tests/qemu/xbuild-ctests.sh [crownspeed] [flatmesh] [dateformat] [asteroidapp] [controltexts]
+# Output: $B/ctests/tst_crownspeed, $B/ctests/tst_flatmesh, $B/ctests/tst_dateformat, $B/ctests/tst_asteroidapp,
+#         $B/ctests/tst_controltexts.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 C=${SRCTREE:-$(cd "$here/../.." && pwd)}
 . "$here/toolchain.sh"
 SRC=$C/src/controls/src
 O=$B/ctests
-want=${*:-crownspeed flatmesh dateformat asteroidapp}
+want=${*:-crownspeed flatmesh dateformat asteroidapp controltexts}
 for t in $want; do
 	case $t in
 	crownspeed)
@@ -97,6 +101,28 @@ for t in $want; do
 		$CXX --sysroot="$X" -o "$O/tst_asteroidapp" $ALL -L"$X/usr/lib" -lQt6Test -lQt6Quick -lQt6QmlModels \
 			-lQt6Qml -lQt6QmlMeta -lQt6Gui -lQt6DBus -lQt6Core -Wl,--allow-shlib-undefined
 		echo "built $O/tst_asteroidapp" ;;
+	controltexts)
+		F=$C/tests/controltexts; D=$O/controltexts; mkdir -p "$D/i18n"
+		for ts in "$F"/i18n/*.ts; do
+			"$H/qttools-native/usr/bin/lrelease" -silent "$ts" -qm "$D/i18n/$(basename "$ts" .ts).qm"
+		done
+		INC="-I$SRC -I$D $QTINC"
+		DEF="-DQT_NO_DEBUG -DQT_SHARED -DQT_TESTLIB_LIB -DQT_QML_LIB -DQT_CORE_LIB"
+		FL="--sysroot=$X -std=gnu++17 -O2 -fPIC -Wall -Wextra -Wno-unused-parameter $DEF $INC -DTST_I18N_DIR=\"$D/i18n\""
+		$CXX $FL -dM -E -x c++ /dev/null > "$D/moc_predefs.h.new"
+		putf "$D/moc_predefs.h.new" "$D/moc_predefs.h"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/tst_controltexts.moc.new" "$F/tst_controltexts.cpp"
+		putf "$D/tst_controltexts.moc.new" "$D/tst_controltexts.moc"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/moc_controltexts.cpp.new" "$SRC/controltexts.h"
+		putf "$D/moc_controltexts.cpp.new" "$D/moc_controltexts.cpp"
+		ALL=""
+		for f in "$F/tst_controltexts.cpp" "$SRC/controltexts.cpp" "$D/moc_controltexts.cpp"; do
+			o=$D/$(basename "$f").o
+			cxx "$o" "$f" $FL
+			ALL="$ALL $o"
+		done
+		$CXX --sysroot="$X" -o "$O/tst_controltexts" $ALL -L"$X/usr/lib" -lQt6Test -lQt6Qml -lQt6QmlMeta -lQt6Core 			-Wl,--allow-shlib-undefined
+		echo "built $O/tst_controltexts" ;;
 	*)
 		echo "xbuild-ctests.sh: no C++ test $t" >&2; exit 2 ;;
 	esac

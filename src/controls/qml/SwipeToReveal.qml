@@ -114,7 +114,7 @@ Item {
     property bool bidirectional: false
     /*! The Wear OS 6 emulator's pill (see above). */
     property bool expressiveLook: false
-    property string primaryText: qsTr("Clear")
+    property string primaryText: qsTrId("id-ctl-swipe-clear")
     property string primaryIcon: expressiveLook ? "ms-close" : "ios-close"
     property string secondaryIcon: "ios-settings"
 

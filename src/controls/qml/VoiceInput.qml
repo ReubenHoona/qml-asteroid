@@ -187,19 +187,20 @@ FocusScope {
     }
 
     // ---- texts (STRINGS.tsv voice_ime_*, voice_input_*, voiceime_*) ----
-    readonly property string initializingText: qsTr("Initializing…")
-    readonly property string speakNowText: qsTr("Speak now")
-    readonly property string listeningText: qsTr("Listening…")
-    readonly property string restartText: qsTr("Didn’t catch that. Try speaking again")
-    readonly property string unavailableText: qsTr("Voice input is unavailable, please use keyboard to input text instead.")
-    readonly property string inCallText: qsTr("Cannot record audio while in a call")
-    readonly property string stopDescription: qsTr("Stop voice dictation")
-    readonly property string restartDescription: qsTr("Restart voice dictation")
-    readonly property string clearAndRestartDescription: qsTr("Clear and restart voice dictation")
-    readonly property string backDescription: qsTr("Back to previous stage")
-    readonly property string keyboardDescription: qsTr("Return to keyboard")
-    readonly property string resultDescription: qsTr("Voice input result is %1").arg(composite)
-    readonly property string noResultDescription: qsTr("Didn’t catch the results. Try speaking again")
+    // R11 K-05: ids of the catalogue qml-asteroid (Gboard's translations; the English built in: ControlTexts)
+    readonly property string initializingText: qsTrId("id-ctl-voice-initializing")
+    readonly property string speakNowText: qsTrId("id-ctl-voice-speak-now")
+    readonly property string listeningText: qsTrId("id-ctl-voice-listening")
+    readonly property string restartText: qsTrId("id-ctl-voice-restart-text")
+    readonly property string unavailableText: qsTrId("id-ctl-voice-unavailable")
+    readonly property string inCallText: qsTrId("id-ctl-voice-in-call")
+    readonly property string stopDescription: qsTrId("id-ctl-voice-stop")
+    readonly property string restartDescription: qsTrId("id-ctl-voice-restart")
+    readonly property string clearAndRestartDescription: qsTrId("id-ctl-voice-clear-restart")
+    readonly property string backDescription: qsTrId("id-ctl-voice-back-stage")
+    readonly property string keyboardDescription: qsTrId("id-ctl-voice-keyboard")
+    readonly property string resultDescription: qsTrId("id-ctl-voice-result").arg(composite)
+    readonly property string noResultDescription: qsTrId("id-ctl-voice-no-result")
 
     /*! The guiding text of the phase, in grey (stock gmx / cvs); "" when the text is shown instead */
     readonly property string guidingText: {

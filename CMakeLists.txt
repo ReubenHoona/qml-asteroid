@@ -46,8 +46,10 @@ endif()
 
 add_subdirectory(src)
 
-# the catalogue qml-asteroid of the controls' own texts (the keyboard's: Gboard's strings, i18n/*.ts with
-# stock's translations; the English from the //% texts of the plugin's sources), in /usr/share/translations
+# the catalogue qml-asteroid of the controls' own texts (the keyboard's: Gboard's strings; R11, ControlTexts: the
+# pickers', dialogs', emoji page's, voice input's and colour themes': the Material 3 components', Gboard's and
+# SysUI's strings), i18n/*.ts with stock's translations, the English from the //% texts of the plugin's sources,
+# in /usr/share/translations
 include(Asteroid6Translations)
 build_translations(i18n src/controls/src)
 

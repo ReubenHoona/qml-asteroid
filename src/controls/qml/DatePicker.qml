@@ -133,14 +133,14 @@ PickerGroup {
     columns: {
         var self = dp
         var specs = {
-            d: { label: qsTr("Day"), count: function() { return self._dayCount }, repeat: true, width: function() { return self.digitsWidth(2) },
+            d: { label: qsTrId("id-ctl-date-picker-day"), count: function() { return self._dayCount }, repeat: true, width: function() { return self.digitsWidth(2) },
                  text: function(o) { var v = o + 1; return v < 10 ? "0" + v : String(v) },
                  invalid: function(o) { return o + 1 > self.monthLength },
                  initial: function() { return self.date.getDate() - 1 } },
-            m: { label: qsTr("Month"), count: 12, repeat: true, width: function() { return self.textsWidth(self._monthNames) },
+            m: { label: qsTrId("id-ctl-date-picker-month"), count: 12, repeat: true, width: function() { return self.textsWidth(self._monthNames) },
                  text: function(o) { return self._monthNames[o] },
                  initial: function() { return self.date.getMonth() } },
-            y: { label: qsTr("Year"), count: maximumYear - minimumYear + 1, repeat: false, width: function() { return self.digitsWidth(4) },
+            y: { label: qsTrId("id-ctl-date-picker-year"), count: maximumYear - minimumYear + 1, repeat: false, width: function() { return self.digitsWidth(4) },
                  text: function(o) { return String(self.minimumYear + o) },
                  initial: function() { return Math.max(0, Math.min(self.maximumYear - self.minimumYear, self.date.getFullYear() - self.minimumYear)) } }
         }

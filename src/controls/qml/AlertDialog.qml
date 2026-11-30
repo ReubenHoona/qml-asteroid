@@ -412,7 +412,7 @@ Dialog {
                     x: parent.width / 2 - alert.roundButtonGap / 2 - width
                     visible: alert.twoButtons
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Dismiss")
+                    Accessible.name: qsTrId("id-ctl-dialog-dismiss")
                     Accessible.onPressAction: alert._dismiss()
                     onClicked: alert._dismiss()
                     Rectangle {
@@ -443,7 +443,7 @@ Dialog {
                     x: parent.width / 2 + alert.roundButtonGap / 2
                     visible: alert.twoButtons
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Confirm")
+                    Accessible.name: qsTrId("id-ctl-dialog-confirm")
                     Accessible.onPressAction: alert._confirm()
                     onClicked: alert._confirm()
                     Rectangle {
@@ -474,7 +474,7 @@ Dialog {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: alert.info
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("OK")
+                    Accessible.name: qsTrId("id-ctl-dialog-ok")
                     Accessible.onPressAction: alert._confirm()
                     onClicked: alert._confirm()
                     Rectangle {
@@ -508,7 +508,7 @@ Dialog {
         preferredHeight: Theme.size.edgeButtonMedium
         flickable: alert.scrolling ? _list : null
         text: alert.edgeText
-        Accessible.name: alert.edgeText !== "" ? alert.edgeText : qsTr("Confirm")
+        Accessible.name: alert.edgeText !== "" ? alert.edgeText : qsTrId("id-ctl-dialog-confirm")
         onClicked: alert._confirm()
         DialogGlyph {
             visible: alert.edgeText === ""

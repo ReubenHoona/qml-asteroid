@@ -18,6 +18,7 @@
 #include "controls_plugin.h"
 #include "rotaryinput.h"
 #include "framediagnostics.h"
+#include "controltexts.h"
 #include <QFont>
 #include <QGuiApplication>
 
@@ -30,4 +31,7 @@ void ControlsPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
     RotaryInput::install();
     /* QT_LOGGING_RULES=asteroid.frames.debug=true: why each frame is drawn */
     FrameDiagnostics::install();
+    /* The controls' own texts (the pickers', the dialogs', ...) in the program's language: the catalogue
+       qml-asteroid, which follows the program's language changes (R11 K-05) */
+    ControlTexts::install();
 }

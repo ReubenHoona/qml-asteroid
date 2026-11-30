@@ -123,13 +123,13 @@ PickerGroup {
         var self = tp
         var specs = {
             hour: twelveHour
-                ? { label: qsTr("Hour"), count: 12, repeat: true, width: function() { return self.digitsWidth(2) },
+                ? { label: qsTrId("id-ctl-time-picker-hour"), count: 12, repeat: true, width: function() { return self.digitsWidth(2) },
                     text: function(o) { var v = o + 1; return v < 10 ? "0" + v : String(v) },
                     initial: function() { return self._options(self.hour, self.minute, self.second).hour } }
-                : twoDigitColumn(qsTr("Hour"), 24, function() { return self._options(self.hour, 0, 0).hour }),
-            minute: twoDigitColumn(qsTr("Minute"), 60, function() { return self.minute }),
-            second: twoDigitColumn(qsTr("Second"), 60, function() { return self.second }),
-            period: { label: qsTr("Period"), count: 2, repeat: false,
+                : twoDigitColumn(qsTrId("id-ctl-time-picker-hour"), 24, function() { return self._options(self.hour, 0, 0).hour }),
+            minute: twoDigitColumn(qsTrId("id-ctl-time-picker-minute"), 60, function() { return self.minute }),
+            second: twoDigitColumn(qsTrId("id-ctl-time-picker-second"), 60, function() { return self.second }),
+            period: { label: qsTrId("id-ctl-time-picker-period"), count: 2, repeat: false,
                       width: function() { return self.textsWidth(self._periodTexts) },
                       text: function(o) { return self._periodTexts[o] },
                       initial: function() { return self.hour >= 12 ? 1 : 0 } }
