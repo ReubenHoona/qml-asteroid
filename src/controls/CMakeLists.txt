@@ -15,6 +15,7 @@ set(SRC
 	src/wordpredictor.cpp
 	src/keyboardnames.cpp
 	src/controltexts.cpp
+	src/debuglayout.cpp
 	src/spring.cpp
 	src/scrollphysics.cpp
 	src/palette.cpp
@@ -38,6 +39,7 @@ set(HEADERS
 	src/wordpredictor.h
 	src/keyboardnames.h
 	src/controltexts.h
+	src/debuglayout.h
 	src/spring.h
 	src/scrollphysics.h
 	src/palette.h
