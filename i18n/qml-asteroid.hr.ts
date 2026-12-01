@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Božur</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Odaberite vrijednost</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Prilagodite vrijednost</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Smanji</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Povećaj</translation>
+    </message>
 </context>
 </TS>

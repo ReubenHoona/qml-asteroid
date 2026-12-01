@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Peonia</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Wybierz wartość</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Dostosuj wartość</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Zmniejsz</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Zwiększ</translation>
+    </message>
 </context>
 </TS>

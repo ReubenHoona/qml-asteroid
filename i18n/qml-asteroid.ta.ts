@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>பியோனி பிங்க்</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>மதிப்பைத் தேர்ந்தெடுங்கள்</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>மதிப்பைச் சரிசெய்யுங்கள்</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>குறைக்கும்</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>அதிகரிக்கும்</translation>
+    </message>
 </context>
 </TS>

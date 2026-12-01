@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>莓果粉</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>選取值</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>調整值</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>調低</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>調高</translation>
+    </message>
 </context>
 </TS>

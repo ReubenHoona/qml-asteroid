@@ -8,6 +8,8 @@
 // next/previous with the edge, explore by touch, activation (the item's own press action, or a tap at its
 // middle), the long press, the scroll into view and on at the end of a list, the launcher's window layer and
 // opaque panels, and the JSON of the bus. The agent is kept off the session bus (_screenReaderLocal).
+// R12: the picker's click labels and input focus, the slider's segment names, custom actions (SwipeToReveal)
+// and click labels, the edit box's editing actions, a grid's rows and columns, a pager's pages.
 import QtQuick
 import QtTest
 import org.asteroid.controls
@@ -223,6 +225,127 @@ Item {
                 onClicked: (mouse) => { if (mouse.y < 60) keyRoot.typed += mouse.x < 55 ? "q" : "w" }
             }
             ScreenReaderAgent { id: agent; root: keyRoot }
+        }
+    }
+
+    // R12: a picker group (two columns, the first one being set)
+    Component {
+        id: pickerComp
+        Item {
+            id: pickerRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias group: group
+            PickerGroup {
+                id: group
+                anchors.fill: parent
+                columns: [group.twoDigitColumn("Hour", 24, function () { return 7 }),
+                          group.twoDigitColumn("Minute", 60, function () { return 30 })]
+            }
+            ScreenReaderAgent { id: agent; root: pickerRoot }
+        }
+    }
+
+    // R12: an InlineSlider whose application named nothing
+    Component {
+        id: plainSliderComp
+        Item {
+            id: psRoot
+            width: 384; height: 384
+            property alias agent: agent
+            InlineSlider { x: 20; y: 140; width: 344; from: 0; to: 10; stepSize: 1; value: 5 }
+            ScreenReaderAgent { id: agent; root: psRoot }
+        }
+    }
+
+    // R12: a card in a SwipeToReveal (its Clear as a custom action), an item with click labels
+    Component {
+        id: actionsComp
+        Item {
+            id: acRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias labelled: labelled
+            property int cleared: 0
+            property int opened: 0
+            SwipeToReveal {
+                x: 20; y: 100; width: 344; height: 100
+                hasSecondaryAction: false
+                onPrimaryAction: acRoot.cleared++
+                Rectangle {
+                    width: 344; height: 100
+                    color: "#303030"
+                    Text { anchors.centerIn: parent; text: "Ann: See you at 6"; color: "white" }
+                    MouseArea { anchors.fill: parent; onClicked: acRoot.opened++ }
+                }
+            }
+            Rectangle {
+                id: labelled
+                x: 20; y: 240; width: 200; height: 60
+                color: "#303030"
+                property string eosA11yClickLabel: "Open the message"
+                property string eosA11yLongClickLabel: "Edit"
+                Text { text: "Labelled"; color: "white" }
+                MouseArea { anchors.fill: parent; onPressAndHold: {} }
+            }
+            ScreenReaderAgent { id: agent; root: acRoot }
+        }
+    }
+
+    // R12: an edit box
+    Component {
+        id: editComp
+        Item {
+            id: edRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias input: input
+            TextInput { id: input; x: 40; y: 150; width: 300; height: 40; text: "Hello there"; color: "white" }
+            ScreenReaderAgent { id: agent; root: edRoot }
+        }
+    }
+
+    // R12: a grid of 7 in rows of 3
+    Component {
+        id: gridComp
+        Item {
+            id: gridRoot
+            width: 384; height: 384
+            property alias agent: agent
+            GridView {
+                x: 42; y: 42; width: 300; height: 300
+                cellWidth: 100; cellHeight: 100
+                model: 7
+                delegate: Item {
+                    width: 100; height: 100
+                    Text { anchors.centerIn: parent; text: "App " + index; color: "white" }
+                    MouseArea { anchors.fill: parent }
+                }
+            }
+            ScreenReaderAgent { id: agent; root: gridRoot }
+        }
+    }
+
+    // R12: a pager of three pages
+    Component {
+        id: pagerComp
+        Item {
+            id: pagerRoot
+            width: 384; height: 384
+            property alias agent: agent
+            ListView {
+                id: pv
+                anchors.fill: parent
+                orientation: ListView.Horizontal
+                snapMode: ListView.SnapOneItem
+                clip: true
+                model: 3
+                delegate: Item {
+                    width: pv.width; height: pv.height
+                    Text { anchors.centerIn: parent; text: "Page " + index; color: "white" }
+                }
+            }
+            ScreenReaderAgent { id: agent; root: pagerRoot }
         }
     }
 
@@ -580,6 +703,148 @@ Item {
             s.agent.at(30, 30)
             verify(s.agent.activate())
             compare(s.typed, "q", "a tap at the key's middle types it")
+        }
+
+        // R12: a picker column (TalkBack's NumberPicker: Compose's Role.ValuePicker): its value, the click label of
+        // stock's Material 3 Picker and the input focus of the column being set
+        function test_18_picker() {
+            var s = createTemporaryObject(pickerComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.focusOn(s.group.pickerAt(0))
+            compare(n.role, "picker")
+            compare(n.name, "Hour")
+            compare(n.description, "07", "the value")
+            compare(n.clickable, true)
+            compare(n.inputFocused, true, "the column being set")
+            compare(n.clickLabel, "Select the value")
+            n = a.focusOn(s.group.pickerAt(1))
+            compare(n.name, "Minute")
+            compare(n.description, "30")
+            compare(n.inputFocused, false)
+            compare(n.clickLabel, "Adjust the value")
+            verify(a.activate())
+            tryCompare(s.group, "focusIndex", 1, 3000, "a double tap makes it the column being set")
+            n = a.current()
+            compare(n.inputFocused, true)
+            compare(n.clickLabel, "Select the value")
+        }
+
+        // R12: the slider's segments are stock's Decrease and Increase when the application names nothing
+        function test_19_slider_segment_names() {
+            var s = createTemporaryObject(plainSliderComp, top)
+            waitForRendering(s)
+            var ns = names(s.agent.nodes())
+            verify(ns.indexOf("Decrease") >= 0, JSON.stringify(ns))
+            verify(ns.indexOf("Increase") >= 0, JSON.stringify(ns))
+        }
+
+        // R12: custom actions (SwipeToReveal's Clear, run by the agent, not a click) and click labels
+        function test_20_custom_actions_and_labels() {
+            var s = createTemporaryObject(actionsComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.next()
+            compare(n.name, "Ann: See you at 6")
+            compare(JSON.stringify(n.actions), JSON.stringify(["Clear"]))
+            compare(n.clickLabel, "")
+            verify(a.doAction(0))
+            compare(s.cleared, 1)
+            compare(s.opened, 0, "not a click")
+            verify(!a.doAction(1), "no second action")
+            n = a.next()
+            compare(n.name, "Labelled")
+            compare(n.clickLabel, "Open the message")
+            compare(n.longClickLabel, "Edit")
+            compare(JSON.stringify(n.actions), "[]")
+            verify(!a.doAction(0))
+        }
+
+        // R12: the edit box's editing actions (TalkBack on Wear: Move cursor to beginning / end) need the input
+        // focus and a text
+        function test_21_editing() {
+            var s = createTemporaryObject(editComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.focusOn(s.input)
+            compare(n.role, "editbox")
+            compare(n.inputFocused, false)
+            compare(n.editing, false, "no input focus: no editing actions")
+            verify(!a.edit("start"))
+            s.input.forceActiveFocus()
+            s.input.cursorPosition = 5
+            n = a.current()
+            compare(n.inputFocused, true)
+            compare(n.editing, true)
+            verify(a.edit("start"))
+            compare(s.input.cursorPosition, 0)
+            verify(a.edit("end"))
+            compare(s.input.cursorPosition, 11)
+            verify(!a.edit("middle"))
+            s.input.text = ""
+            compare(a.current().editing, false, "no text: none")
+        }
+
+        // R12: a grid's items say their row and column (Android's CollectionItemInfo of a grid)
+        function test_22_grid() {
+            var s = createTemporaryObject(gridComp, top)
+            waitForRendering(s)
+            var ns = s.agent.nodes()
+            compare(ns.length, 7)
+            compare(ns[4].name, "App 4")
+            verify(ns[4].grid !== "")
+            compare(ns[4].gridRow, 1)
+            compare(ns[4].gridColumn, 1)
+            compare(ns[4].gridRows, 3)
+            compare(ns[4].gridColumns, 3)
+            compare(ns[4].listIndex, -1, "a grid is not a list")
+            compare(ns[6].gridRow, 2)
+            compare(ns[6].gridColumn, 0)
+            compare(ns[0].grid, ns[6].grid, "the same grid")
+        }
+
+        // R12: a pager's pages (a ListView snapping one item at a time; not a list)
+        function test_23_pager() {
+            var s = createTemporaryObject(pagerComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var n = a.next()
+            compare(n.name, "Page 0")
+            verify(n.pager !== "")
+            compare(n.pageIndex, 0)
+            compare(n.pageCount, 3)
+            compare(n.pagerVertical, false)
+            compare(n.list, "", "a pager is not a list")
+            compare(n.listIndex, -1)
+            n = a.next()
+            compare(n.name, "Page 1", "the pager went on")
+            compare(n.pageIndex, 1)
+            compare(n.scrolled, true)
+        }
+
+        // R12: the Scroll reading control (a page on or back, the focus on the first node it brought) and the
+        // position of the view (the two-finger scroll's tone)
+        function test_24_page_and_position() {
+            var s = createTemporaryObject(listComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            compare(a.position(), 0, "at the start")
+            compare(a.next().name, "Item 0")
+            var n = a.page(1)
+            compare(n.scrolled, true)
+            verify(n.listIndex >= 4, "a node the page brought: " + n.name)
+            verify(n.scrollPercent > 0)
+            compare(a.position(), n.scrollPercent)
+            for (var i = 0; i < 20 && n.edge !== true; i++)
+                n = a.page(1)
+            compare(n.edge, true, "the end")
+            compare(a.position(), 100)
+            n = a.page(-1)
+            compare(n.scrolled, true)
+            verify(a.position() < 100)
+            var l = createTemporaryObject(layerComp, top)
+            compare(l.agent.position(), -1, "no view")
+            compare(l.agent.page(1).edge, true)
         }
 
         function test_10_json() {

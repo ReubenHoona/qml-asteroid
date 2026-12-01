@@ -42,6 +42,16 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-ctl-picker-next"), "Next" }, // wear_m3c_picker_next_button_content_description
     //% "Confirm"
     { QT_TRID_NOOP("id-ctl-picker-confirm"), "Confirm" }, // wear_m3c_picker_confirm_button_content_description
+    // R12: the picker's click label (TalkBack: "Double-tap to Select the value"; the column that has the focus
+    // selects, another one is made the one to adjust) and the slider's decrease / increase segments
+    //% "Select the value"
+    { QT_TRID_NOOP("id-ctl-picker-hint-select"), "Select the value" }, // wear_m3c_picker_click_to_select_hint
+    //% "Adjust the value"
+    { QT_TRID_NOOP("id-ctl-picker-hint-adjust"), "Adjust the value" }, // wear_m3c_picker_click_to_adjust_hint
+    //% "Decrease"
+    { QT_TRID_NOOP("id-ctl-slider-decrease"), "Decrease" }, // wear_m3c_slider_decrease_content_description
+    //% "Increase"
+    { QT_TRID_NOOP("id-ctl-slider-increase"), "Increase" }, // wear_m3c_slider_increase_content_description
     // the alert dialogs and the confirmations
     //% "Confirm"
     { QT_TRID_NOOP("id-ctl-dialog-confirm"), "Confirm" }, // wear_m3c_alert_dialog_content_description_confirm_button

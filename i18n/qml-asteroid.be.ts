@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Ружовая півоня</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Выбраць значэнне</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Адкарэкціраваць значэнне</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Паменшыць</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Павялічыць</translation>
+    </message>
 </context>
 </TS>

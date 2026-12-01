@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Bazsarózsa</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Válassza ki az értéket</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Módosítsa az értéket</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Csökkentés</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Növelés</translation>
+    </message>
 </context>
 </TS>

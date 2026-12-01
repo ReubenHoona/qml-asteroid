@@ -218,7 +218,17 @@ Item {
     Component.onCompleted: { _completed = true; _reposition() }
 
     Accessible.role: Accessible.SpinBox
-    Accessible.name: textFor ? textFor(selectedOption) : String(selectedOption)
+    // R12: the option it shows, as its delegate draws it ("07"); a PickerGroup names the column ("Hour") and this
+    // value follows as the description
+    readonly property string _shownText: textFor ? String(textFor(selectedOption)) : (selectedOption < 10 ? "0" : "") + selectedOption
+    Accessible.name: _shownText
+    Accessible.description: _shownText
+    /*! The screen reader (stock's Material 3 Picker semantics, wear_m3c_picker_click_to_*_hint): the column
+        being set says "Double-tap to Select the value" (a tap goes on), another one "Double-tap to Adjust the
+        value" (a tap makes it the one to set); the one being set has the input focus (TalkBack adds "Use
+        2-finger swipe, or turn crown or bezel to change" and leaves the crown to it). */
+    property string eosA11yClickLabel: focused ? qsTrId("id-ctl-picker-hint-select") : qsTrId("id-ctl-picker-hint-adjust")
+    property bool eosA11yInputFocused: focused
 
     ListView {
         id: _lv

@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Peony</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>ເລືອກຄ່າ</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>ປັບຄ່າ</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>ຫຼຸດລົງ</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>ເພີ່ມຂຶ້ນ</translation>
+    </message>
 </context>
 </TS>

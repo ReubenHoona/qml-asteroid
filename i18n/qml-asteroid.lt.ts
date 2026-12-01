@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Bijūnų spalvos</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Pasirinkite vertę</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Koreguokite vertę</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Sumažinti</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Padidinti</translation>
+    </message>
 </context>
 </TS>

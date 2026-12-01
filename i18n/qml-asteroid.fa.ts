@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>گل صدتومنی صورتی</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>ارزش را انتخاب کنید</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>ارزش را تغییر دهید</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>کاهش دادن</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>افزایش دادن</translation>
+    </message>
 </context>
 </TS>

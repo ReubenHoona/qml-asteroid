@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>ชมพูพีโอนี</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>เลือกค่า</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>ปรับค่า</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>ลด</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>เพิ่ม</translation>
+    </message>
 </context>
 </TS>

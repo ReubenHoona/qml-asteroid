@@ -33,7 +33,8 @@ class ScreenReaderAgentBus;
  *   iface    org.asteroidos.a11y.Agent
  *   Next() -> s, Previous() -> s, First() -> s, Last() -> s, At(d x, d y) -> s,
  *   Current() -> s, Activate() -> b, LongPress() -> b, Scroll(i direction) -> b,
- *   Clear(), Adjust(i direction) -> s, NextRole(s role, i direction) -> s
+ *   Clear(), Adjust(i direction) -> s, NextRole(s role, i direction) -> s,
+ *   DoAction(i index) -> b, Edit(s what) -> b, Page(i direction) -> s, Position() -> i
  *   (s: the node as JSON, the keys of a node below; {} when there is none)
  *
  * What a node is (TalkBack's AccessibilityNodeInfoUtils rules, in Qt terms):
@@ -99,6 +100,18 @@ class ScreenReaderAgentBus;
  * -1 outside a view: TalkBack's scroll earcon pitch);
  * key (it is a key of a keyboard: an item of it or around it has `property bool
  * eosA11yKey: true`; TalkBack types a key when the finger lifts from it).
+ * R12, for TalkBack's custom hints, the TalkBack menu's Actions and container info:
+ * clickLabel / longClickLabel (the label of its click / long click action: `property string
+ * eosA11yClickLabel`, `eosA11yLongClickLabel` on the item or its click part; TalkBack says
+ * "Double-tap to <label>"); inputFocused (it has the input focus: an edit box with the active focus,
+ * or `property bool eosA11yInputFocused` (the picker column being set; TalkBack's isFocused()));
+ * actions (the labels of its custom actions: `property var eosA11yActions: [{ label, run }]` on the
+ * item or an item around it (SwipeToReveal lends its Clear to the card inside); DoAction(i) runs
+ * one); editing (an edit box with the input focus and a text: the menu's Move cursor to beginning /
+ * end, Edit("start" / "end")); grid (the GridView it is in, "" for none), gridRow, gridColumn,
+ * gridRows, gridColumns (from 0; -1 outside a grid; Android's CollectionInfo of a grid); pager (a
+ * view that pages: a ListView with snapMode SnapOneItem, or a Flickable with `property bool
+ * eosA11yPager: true`), pageIndex, pageCount, pagerVertical (such a view is not a list).
  *
  * Battery: no timer and no polling. While a node has the focus, its outline
  * is placed again after the frames the scene draws anyway (afterAnimating);
@@ -157,6 +170,15 @@ public:
     // the next (1) or previous (-1) node with this role (TalkBack's headings and controls reading controls),
     // scrolling on as next() does; {} with edge: true when there is none (the focus stays where it was)
     Q_INVOKABLE QVariantMap nextRole(const QString &role, int direction);
+    // R12: the focused node's custom action (its actions' index), false when it has none there
+    Q_INVOKABLE bool doAction(int index);
+    // R12: the editing actions of the focused edit box: "start" / "end" move the cursor there
+    Q_INVOKABLE bool edit(const QString &what);
+    // R12: TalkBack's Scroll reading control: the view around the focus (or the first one that scrolls) a page on (1)
+    // or back (-1), the focus on the first node that brought; { edge: true } when it cannot go further
+    Q_INVOKABLE QVariantMap page(int direction);
+    // R12: where that view is (0 at its start to 100 at its end; -1: no view), the two-finger scroll's tone
+    Q_INVOKABLE int position();
 
     // the bus form of a node
     Q_INVOKABLE static QString toJson(const QVariantMap &node);
@@ -200,6 +222,22 @@ private:
         int listIndex = -1;
         int listCount = -1;
         bool key = false;
+        // R12
+        QString clickLabel;
+        QString longClickLabel;
+        bool inputFocused = false;
+        QStringList actions;
+        bool editing = false;
+        QPointer<QQuickItem> grid;
+        int gridRow = -1;
+        int gridColumn = -1;
+        int gridRows = -1;
+        int gridColumns = -1;
+        QPointer<QQuickItem> pager;
+        int pageIndex = -1;
+        int pageCount = -1;
+        bool pagerVertical = false;
+        QPointer<QQuickItem> actionHolder;
     };
     struct Ctx {
         QRectF clip;
@@ -207,6 +245,10 @@ private:
         int epoch = 0;
         QQuickItem *view = nullptr;
         QQuickItem *list = nullptr;
+        QQuickItem *grid = nullptr;
+        QQuickItem *pager = nullptr;
+        // the nearest item with custom actions (eosA11yActions) around
+        QQuickItem *actions = nullptr;
     };
 
     QList<Node> collect();
@@ -225,6 +267,7 @@ private:
     void setFocusItem(QQuickItem *item, const QRectF &sceneRect);
     void updateRect();
     void watchWindow();
+    QQuickItem *focusView(const QList<Node> &nodes) const;
 
     QPointer<QQuickItem> m_root;
     QPointer<QQuickItem> m_windowLayer;
@@ -266,6 +309,10 @@ public slots:
     void Clear() { m_agent->clear(); }
     QString Adjust(int direction) { return ScreenReaderAgent::toJson(m_agent->adjust(direction)); }
     QString NextRole(const QString &role, int direction) { return ScreenReaderAgent::toJson(m_agent->nextRole(role, direction)); }
+    bool DoAction(int index) { return m_agent->doAction(index); }
+    bool Edit(const QString &what) { return m_agent->edit(what); }
+    QString Page(int direction) { return ScreenReaderAgent::toJson(m_agent->page(direction)); }
+    int Position() { return m_agent->position(); }
 
 private:
     ScreenReaderAgent *m_agent;

@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Παιώνια</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Επιλέξτε την τιμή</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Προσαρμόστε την τιμή</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Μείωση</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Αύξηση</translation>
+    </message>
 </context>
 </TS>

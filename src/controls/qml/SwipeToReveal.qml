@@ -122,6 +122,20 @@ Item {
     signal primaryAction()
     /*! A tap on the round secondary button. */
     signal secondaryAction()
+    /*! The secondary action's name for the screen reader ("" : not offered there). */
+    property string secondaryText: ""
+
+    /*! The screen reader's custom actions (stock's Material 3 SwipeToReveal gives its actions as custom
+        accessibility actions: TalkBack's "Actions available" and its menu's Actions): the nodes inside the card
+        offer them. */
+    readonly property var eosA11yActions: !swipeEnabled ? []
+        : (hasSecondaryAction && secondaryText !== "" ? [primaryText, secondaryText] : [primaryText])
+    function eosA11yAction(index) {
+        if (index === 0)
+            primaryAction()
+        else if (index === 1)
+            secondaryAction()
+    }
 
     readonly property bool _isSwipeToReveal: true
     readonly property real _screenWidth: Screen.desktopAvailableWidth > 0 ? Screen.desktopAvailableWidth : Theme.dp(192)

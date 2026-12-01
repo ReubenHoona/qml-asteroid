@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>იორდასალამი</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>მნიშვნელობის არჩევა</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>მნიშვნელობის კორექტირება</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>შემცირება</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>გაზრდა</translation>
+    </message>
 </context>
 </TS>

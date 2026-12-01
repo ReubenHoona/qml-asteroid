@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>पीओनी</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>मूल्य निवडा</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>मूल्य अ‍ॅडजस्ट करा</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>कमी करा</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>वाढवा</translation>
+    </message>
 </context>
 </TS>

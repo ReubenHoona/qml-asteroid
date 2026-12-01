@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QJSValue>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLoggingCategory>
@@ -162,6 +163,8 @@ QString roleKey(QAccessible::Role role)
     case QAccessible::PageTab: return QStringLiteral("tab");
     case QAccessible::ProgressBar: return QStringLiteral("progress");
     case QAccessible::ComboBox: return QStringLiteral("dropdown");
+    // R12: a picker column (Compose's Role.ValuePicker, android's NumberPicker: no role word of its own)
+    case QAccessible::SpinBox: return QStringLiteral("picker");
     default: return QString();
     }
 }
@@ -230,6 +233,50 @@ QString plainText(QQuickItem *item)
 QRectF sceneRect(QQuickItem *item)
 {
     return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+}
+
+/* R12: the labels of an item's custom actions (`property var eosA11yActions: ["Clear", ...]`, run by its
+ * `function eosA11yAction(index)`); empty for none */
+QStringList actionLabels(QQuickItem *item)
+{
+    QStringList out;
+    if (!item)
+        return out;
+    QVariant v = item->property("eosA11yActions");
+    if (!v.isValid())
+        return out;
+    if (v.metaType() == QMetaType::fromType<QJSValue>())
+        v = v.value<QJSValue>().toVariant();
+    const QVariantList list = v.toList();
+    for (const QVariant &e : list) {
+        const QString label = e.toString().simplified();
+        if (!label.isEmpty())
+            out.append(label);
+    }
+    return out;
+}
+
+// the text item of an edit box: the item itself or the first one inside it
+QQuickItem *textInputOf(QQuickItem *item)
+{
+    if (!item)
+        return nullptr;
+    if (item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit"))
+        return item;
+    const QList<QQuickItem *> kids = item->childItems();
+    for (QQuickItem *c : kids) {
+        if (QQuickItem *t = textInputOf(c))
+            return t;
+    }
+    return nullptr;
+}
+
+// a view that pages (R12): a ListView snapping one item at a time (SnapOneItem 2), or eosA11yPager
+bool isPager(QQuickItem *item)
+{
+    if (item->property("eosA11yPager").toBool())
+        return true;
+    return item->inherits("QQuickListView") && item->property("snapMode").toInt() == 2;
 }
 
 }
@@ -369,6 +416,22 @@ int ScreenReaderAgent::classify(QQuickItem *item, QQuickItem **clickPart, bool *
 void ScreenReaderAgent::fill(Node &n, QQuickItem *item, QQuickItem *clickPart) const
 {
     n.longClickable = longPressOn(item) || longPressOn(clickPart);
+    // R12: the labels of its click and long click actions (TalkBack: "Double-tap to <label>")
+    for (QQuickItem *i : {item, clickPart}) {
+        if (!i)
+            continue;
+        if (n.clickLabel.isEmpty())
+            n.clickLabel = i->property("eosA11yClickLabel").toString().simplified();
+        if (n.longClickLabel.isEmpty())
+            n.longClickLabel = i->property("eosA11yLongClickLabel").toString().simplified();
+    }
+    // the input focus (TalkBack's isFocused()): a picker column says so itself, an edit box has the active focus
+    QQuickItem *text = textInputOf(item);
+    const QVariant inputFocused = item->property("eosA11yInputFocused");
+    if (inputFocused.isValid())
+        n.inputFocused = inputFocused.toBool();
+    else if (text)
+        n.inputFocused = text->hasActiveFocus();
     QQuickAccessibleAttached *att = QQuickAccessibleAttached::attachedProperties(item);
     if (att) {
         QStringList actions;
@@ -397,6 +460,10 @@ void ScreenReaderAgent::fill(Node &n, QQuickItem *item, QQuickItem *clickPart) c
         n.selected = st.selected;
     }
     n.enabled = item->isEnabled();
+    // the TalkBack menu's editing actions (on Wear: Move cursor to beginning / end): an edit box with the input
+    // focus and a text
+    n.editing = n.role == QLatin1String("editbox") && text && text->hasActiveFocus()
+            && !text->property("text").toString().isEmpty();
     if (role == QAccessible::Slider || role == QAccessible::ProgressBar) {
         if (QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item)) {
             if (QAccessibleValueInterface *v = iface->valueInterface()) {
@@ -436,9 +503,24 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
         child.clip = ctx.clip & full;
     if (isView(item))
         child.view = item;
-    // a list (Android's CollectionInfo): its items say where they are in it
-    if (item->inherits("QQuickListView"))
+    // a list (Android's CollectionInfo): its items say where they are in it; a grid (R12) its rows and columns, a
+    // pager its pages; the innermost one counts
+    if (isPager(item)) {
+        child.pager = item;
+        child.list = nullptr;
+        child.grid = nullptr;
+    } else if (item->inherits("QQuickListView")) {
         child.list = item;
+        child.grid = nullptr;
+        child.pager = nullptr;
+    } else if (item->inherits("QQuickGridView")) {
+        child.grid = item;
+        child.list = nullptr;
+        child.pager = nullptr;
+    }
+    // R12: custom actions of an item around the nodes inside it
+    if (item->property("eosA11yActions").isValid())
+        child.actions = item;
 
     QQuickItem *clickPart = nullptr;
     // a MouseArea that makes its parent the node is that node's (not one of its own)
@@ -465,20 +547,75 @@ void ScreenReaderAgent::visit(QQuickItem *item, const Ctx &ctx, QList<Node> &out
                 break;
             }
         }
-        if (ctx.list) {
-            // the delegate under the node's middle (ListView.indexAt, content coordinates)
+        // the delegate under the node's middle (ListView.indexAt, GridView.indexAt: content coordinates)
+        auto indexIn = [&full](QQuickItem *view) {
             int index = -1;
-            QQuickItem *content = ctx.list->property("contentItem").value<QQuickItem *>();
+            QQuickItem *content = view->property("contentItem").value<QQuickItem *>();
             if (content) {
                 const QPointF c = content->mapFromScene(full.center());
-                QMetaObject::invokeMethod(ctx.list, "indexAt", Q_RETURN_ARG(int, index), Q_ARG(qreal, c.x()), Q_ARG(qreal, c.y()));
+                QMetaObject::invokeMethod(view, "indexAt", Q_RETURN_ARG(int, index), Q_ARG(qreal, c.x()), Q_ARG(qreal, c.y()));
             }
+            return index;
+        };
+        if (ctx.list) {
+            const int index = indexIn(ctx.list);
             if (index >= 0) {
                 n.list = ctx.list;
                 n.listIndex = index;
                 n.listCount = ctx.list->property("count").toInt();
             }
         }
+        if (ctx.grid) {
+            const int index = indexIn(ctx.grid);
+            const int count = ctx.grid->property("count").toInt();
+            const qreal cw = ctx.grid->property("cellWidth").toReal(), ch = ctx.grid->property("cellHeight").toReal();
+            if (index >= 0 && count > 0 && cw > 0 && ch > 0) {
+                n.grid = ctx.grid;
+                // GridView.FlowLeftToRight 0: rows of as many cells as fit across; FlowTopToBottom 1: columns
+                if (ctx.grid->property("flow").toInt() == 1) {
+                    const int rows = qMax(1, int(ctx.grid->height() / ch));
+                    n.gridRows = qMin(rows, count);
+                    n.gridColumns = (count + rows - 1) / rows;
+                    n.gridRow = index % rows;
+                    n.gridColumn = index / rows;
+                } else {
+                    const int columns = qMax(1, int(ctx.grid->width() / cw));
+                    n.gridColumns = qMin(columns, count);
+                    n.gridRows = (count + columns - 1) / columns;
+                    n.gridRow = index / columns;
+                    n.gridColumn = index % columns;
+                }
+            }
+        }
+        if (ctx.pager) {
+            // ListView.Horizontal 1, Vertical 2; another Flickable pages by its own size
+            int index = -1, count = -1;
+            bool vertical = false;
+            if (ctx.pager->inherits("QQuickListView")) {
+                index = indexIn(ctx.pager);
+                count = ctx.pager->property("count").toInt();
+                vertical = ctx.pager->property("orientation").toInt() == 2;
+            } else if (QQuickItem *content = ctx.pager->property("contentItem").value<QQuickItem *>()) {
+                vertical = ctx.pager->property("contentHeight").toReal() > ctx.pager->height() + 1;
+                const qreal page = vertical ? ctx.pager->height() : ctx.pager->width();
+                const qreal size = vertical ? ctx.pager->property("contentHeight").toReal()
+                                            : ctx.pager->property("contentWidth").toReal();
+                const QPointF c = content->mapFromScene(full.center());
+                if (page > 0) {
+                    count = qMax(1, qRound(size / page));
+                    index = qBound(0, int((vertical ? c.y() : c.x()) / page), count - 1);
+                }
+            }
+            if (index >= 0 && count > 0) {
+                n.pager = ctx.pager;
+                n.pageIndex = index;
+                n.pageCount = count;
+                n.pagerVertical = vertical;
+            }
+        }
+        // its custom actions: its own, else those of an item around it
+        n.actionHolder = item->property("eosA11yActions").isValid() ? item : ctx.actions;
+        n.actions = actionLabels(n.actionHolder);
         const bool covered = ctx.cover >= 0 && ctx.epoch == m_epoch && ctx.cover < out.size();
         child.epoch = m_epoch;
         if (kind == Actionable && implicit && covered) {
@@ -613,6 +750,23 @@ QVariantMap ScreenReaderAgent::describe(const Node &n, int index, int count, boo
     m.insert(QStringLiteral("scrolled"), m_scrolled);
     m.insert(QStringLiteral("scrollPercent"), n.view ? scrollPercent(n.view) : -1);
     m.insert(QStringLiteral("key"), n.key);
+    // R12
+    m.insert(QStringLiteral("clickLabel"), n.clickLabel);
+    m.insert(QStringLiteral("longClickLabel"), n.longClickLabel);
+    m.insert(QStringLiteral("inputFocused"), n.inputFocused);
+    m.insert(QStringLiteral("actions"), n.actions);
+    m.insert(QStringLiteral("editing"), n.editing);
+    const QString none;
+    auto id = [](QQuickItem *v) { return QStringLiteral("%1").arg(quintptr(v), 0, 16); };
+    m.insert(QStringLiteral("grid"), n.grid ? id(n.grid) : none);
+    m.insert(QStringLiteral("gridRow"), n.grid ? n.gridRow : -1);
+    m.insert(QStringLiteral("gridColumn"), n.grid ? n.gridColumn : -1);
+    m.insert(QStringLiteral("gridRows"), n.grid ? n.gridRows : -1);
+    m.insert(QStringLiteral("gridColumns"), n.grid ? n.gridColumns : -1);
+    m.insert(QStringLiteral("pager"), n.pager ? id(n.pager) : none);
+    m.insert(QStringLiteral("pageIndex"), n.pager ? n.pageIndex : -1);
+    m.insert(QStringLiteral("pageCount"), n.pager ? n.pageCount : -1);
+    m.insert(QStringLiteral("pagerVertical"), n.pager ? n.pagerVertical : false);
     return m;
 }
 
@@ -939,6 +1093,90 @@ QVariantMap ScreenReaderAgent::nextRole(const QString &role, int direction)
     m.insert(QStringLiteral("edge"), true);
     m.insert(QStringLiteral("scrolled"), scrolled);
     return m;
+}
+
+/* R12: the focused node's custom action number index (the order of its eosA11yActions), by the item that has them
+ * (its function eosA11yAction(index)) */
+bool ScreenReaderAgent::doAction(int index)
+{
+    QQuickItem *item = m_focus;
+    if (!item || index < 0 || !effectivelyVisible(item) || !item->isEnabled())
+        return false;
+    const QList<Node> ns = collect();
+    const int i = indexOf(ns, item);
+    if (i < 0 || !ns[i].actionHolder || index >= ns[i].actions.size())
+        return false;
+    QQuickItem *holder = ns[i].actionHolder;
+    const int m = holder->metaObject()->indexOfMethod("eosA11yAction(QVariant)");
+    if (m < 0)
+        return false;
+    QVariant ret;
+    return holder->metaObject()->method(m).invoke(holder, Qt::DirectConnection, Q_RETURN_ARG(QVariant, ret),
+                                                  Q_ARG(QVariant, QVariant(index)));
+}
+
+/* R12: TalkBack's editing actions on Wear (EditingAndSelectingMenu: only Move cursor to beginning / end there): the
+ * cursor of the focused edit box to its start or its end */
+bool ScreenReaderAgent::edit(const QString &what)
+{
+    QQuickItem *text = textInputOf(m_focus);
+    if (!text || !text->isEnabled() || !text->hasActiveFocus())
+        return false;
+    if (what == QLatin1String("start"))
+        return text->setProperty("cursorPosition", 0);
+    if (what == QLatin1String("end"))
+        return text->setProperty("cursorPosition", text->property("length").toInt());
+    return false;
+}
+
+// the view around the focus, else the first one that scrolls
+QQuickItem *ScreenReaderAgent::focusView(const QList<Node> &ns) const
+{
+    QQuickItem *view = nullptr;
+    const int i = indexOf(ns, m_focus);
+    if (i >= 0)
+        view = ns[i].view;
+    for (int k = 0; !view && k < ns.size(); k++)
+        view = ns[k].view;
+    return view;
+}
+
+/* R12: the Scroll reading control (TalkBack SCROLLING_SEQUENTIAL: the next / previous page) */
+QVariantMap ScreenReaderAgent::page(int direction)
+{
+    m_scrolled = false;
+    const int dir = direction < 0 ? -1 : 1;
+    QList<Node> ns = collect();
+    QQuickItem *view = focusView(ns);
+    QVariantMap edge;
+    edge.insert(QStringLiteral("edge"), true);
+    if (!view)
+        return edge;
+    QSet<QQuickItem *> seen;
+    for (const Node &n : std::as_const(ns))
+        seen.insert(n.item);
+    const qreal amount = kPage * (scrollsVertically(view) ? view->height() : view->width());
+    if (!scrollView(view, dir, amount))
+        return edge;
+    ns = collect();
+    int first = -1;
+    for (int k = 0; k < ns.size(); k++) {
+        if (ns[k].view != view)
+            continue;
+        if (first < 0)
+            first = k;
+        if (!seen.contains(ns[k].item))
+            return focusNode(ns, k, false);
+    }
+    if (first >= 0)
+        return focusNode(ns, first, false);
+    return edge;
+}
+
+int ScreenReaderAgent::position()
+{
+    QQuickItem *view = focusView(collect());
+    return view ? scrollPercent(view) : -1;
 }
 
 void ScreenReaderAgent::clear()

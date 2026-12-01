@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>ורוד מסטיק</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>בחירת הערך</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>שינוי הערך</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>הפחתה</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>הגברה</translation>
+    </message>
 </context>
 </TS>

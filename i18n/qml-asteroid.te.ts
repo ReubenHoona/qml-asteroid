@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>పియనీ పింక్</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>విలువను ఎంచుకోండి</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>విలువను సర్దుబాటు చేయండి</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>తగ్గించండి</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>పెంచండి</translation>
+    </message>
 </context>
 </TS>

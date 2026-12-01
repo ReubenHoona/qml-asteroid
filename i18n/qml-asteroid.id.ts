@@ -339,5 +339,21 @@
         <source>Peony</source>
         <translation>Merah Muda Cerah</translation>
     </message>
+    <message id="id-ctl-picker-hint-select">
+        <source>Select the value</source>
+        <translation>Pilih nilai</translation>
+    </message>
+    <message id="id-ctl-picker-hint-adjust">
+        <source>Adjust the value</source>
+        <translation>Sesuaikan nilainya</translation>
+    </message>
+    <message id="id-ctl-slider-decrease">
+        <source>Decrease</source>
+        <translation>Turunkan</translation>
+    </message>
+    <message id="id-ctl-slider-increase">
+        <source>Increase</source>
+        <translation>Tingkatkan</translation>
+    </message>
 </context>
 </TS>

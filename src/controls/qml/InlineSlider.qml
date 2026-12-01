@@ -63,7 +63,8 @@ Item {
     /*! Segments with gaps between the steps (Brightness); false: one bar. */
     property bool segmented: false
     /*! Screen reader names of the segments ("Decrease brightness") and the
-        state ("50 percent screen brightness"). */
+        state ("50 percent screen brightness"); without them the segments are
+        stock's "Decrease" and "Increase" (wear_m3c_slider_*_content_description). */
     property string decreaseDescription: ""
     property string increaseDescription: ""
     property string valueDescription: ""
@@ -183,7 +184,7 @@ Item {
             anchors.left: parent.left
             onClicked: slider.stepBy(-1)
             Accessible.role: Accessible.Button
-            Accessible.name: slider.decreaseDescription
+            Accessible.name: slider.decreaseDescription !== "" ? slider.decreaseDescription : qsTrId("id-ctl-slider-decrease")
             SegmentRipple { start: !slider._mirrored; area: minus }
             Rectangle {
                 objectName: "sliderMinusGlyph"
@@ -204,7 +205,7 @@ Item {
             anchors.right: parent.right
             onClicked: slider.stepBy(1)
             Accessible.role: Accessible.Button
-            Accessible.name: slider.increaseDescription
+            Accessible.name: slider.increaseDescription !== "" ? slider.increaseDescription : qsTrId("id-ctl-slider-increase")
             SegmentRipple { start: slider._mirrored; area: plus }
             Item {
                 objectName: "sliderPlusGlyph"
