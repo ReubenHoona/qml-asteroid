@@ -47,6 +47,11 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-ctl-date-picker-month"), "Month" }, // wear_m3c_date_picker_month
     //% "Year"
     { QT_TRID_NOOP("id-ctl-date-picker-year"), "Year" }, // wear_m3c_date_picker_year
+    // R15: the heading while no column is selected (the screen reader on: stock's TimePicker and DatePicker start so)
+    //% "Scroll to set time"
+    { QT_TRID_NOOP("id-ctl-time-picker-heading"), "Scroll to set time" }, // wear_m3c_time_picker_heading
+    //% "Scroll to set date"
+    { QT_TRID_NOOP("id-ctl-date-picker-heading"), "Scroll to set date" }, // wear_m3c_date_picker_heading
     //% "Next"
     { QT_TRID_NOOP("id-ctl-picker-next"), "Next" }, // wear_m3c_picker_next_button_content_description
     //% "Confirm"

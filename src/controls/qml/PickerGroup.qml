@@ -16,6 +16,7 @@
  */
 
 import QtQuick
+import Nemo.Configuration
 import org.asteroid.controls
 
 /*!
@@ -77,7 +78,18 @@ import org.asteroid.controls
     invalid: function(option), initial: function(), separatorBefore, spoken: function(option) }}; \c count and
     \c width may be functions (read in
     the column's own bindings, so a change does not rebuild the row); \c spoken is what the screen reader says for the
-    column at an option (TimePicker: "7 Hours"), else its label and the value it shows. Between two columns
+    column at an option (TimePicker: "7 Hours"), else its label and the value it shows.
+
+    R15: with the screen reader on (touch exploration), a group with \l startsUnselected (TimePicker,
+    DatePicker) starts with no column selected, as stock's Material 3 TimePicker (TimePickerSelection None,
+    TimePickerKt.java:513-530) and DatePicker (selectedIndex null, DatePickerKt$DatePicker$1$1) do with
+    TalkBack on: \l focusIndex -1, every column drawn as an unselected one and saying only its label
+    (createDescription, DatePickerKt$$ExternalSyntheticLambda0 / 1), the heading \l unselectedHeading
+    ("Scroll to set time") on up to two lines from the top in a 38 dp band (the 14 dp spacer is 0 and the
+    label 38 dp tall: TimePickerKt.java:719-720), a heading to the reader (Lambda10 heading()). A double tap
+    on a column selects it; DatePicker's Next does nothing until one is (its onClick needs a selection). The
+    reader going on or off starts the selection again (stock remembers it per touch exploration state).
+    Between two columns
     sits \l separatorText (":") \l separatorWidth wide with
     \l separatorPadding on each side, or with no separator text a
     \l columnSpacing gap.
@@ -87,8 +99,17 @@ Item {
 
     /*! The column descriptions (see above). */
     property var columns: []
-    /*! The focused column; \c columns.length is the confirm button. */
-    property int focusIndex: 0
+    /*! R15: no column is selected while the screen reader is on (TimePicker, DatePicker; see above). */
+    property bool startsUnselected: false
+    /*! R15: the screen reader is on (touch exploration): Settings > Accessibility > Screen reader, the key the
+        Application reads. A test sets it. */
+    property bool touchExploration: _screenReader.value === true || _screenReader.value === "true"
+    /*! R15: the heading while no column is selected (TimePicker: "Scroll to set time"). */
+    property string unselectedHeading: ""
+    /*! The focused column; \c columns.length is the confirm button; R15: -1 none (see above). */
+    property int focusIndex: _startIndex()
+    /*! R15: no column is selected. */
+    readonly property bool noneSelected: focusIndex < 0
     /*! The focus moves to the confirm button after the last column. */
     property bool confirmFocusable: true
     /*! A Next button until the last column has the focus. */
@@ -182,6 +203,7 @@ Item {
     readonly property bool showsNext: nextButton && !lastColumnFocused
     /*! The heading text now. */
     readonly property string heading: title !== "" ? title
+        : noneSelected ? (touchExploration ? unselectedHeading : "")
         : confirmFocused || !columns[focusIndex] ? "" : columns[focusIndex].label
     /*! The selected option of each column. */
     property var values: []
@@ -229,7 +251,15 @@ Item {
         a[i] = v
         values = a
     }
-    onColumnsChanged: focusIndex = 0
+    // R15: the first column, or none while the screen reader is on (startsUnselected)
+    function _startIndex() { return startsUnselected && touchExploration ? -1 : 0 }
+    onColumnsChanged: focusIndex = _startIndex()
+    onTouchExplorationChanged: focusIndex = _startIndex()
+    ConfigurationValue {
+        id: _screenReader
+        key: "/org/asteroidos/a11y/screen-reader"
+        defaultValue: false
+    }
 
     // widths: stock measures the localized digits in the option style
     FontMetrics {
@@ -299,14 +329,23 @@ Item {
     Label {
         id: _heading
         x: group.headingSide
-        y: group.headingTop + group.headingOffset
+        // R15: with no column selected the heading starts at the top in a 38 dp band, up to two lines (stock:
+        // the 14 dp spacer 0, the label 38 dp, maxLines 2); the columns stay where they are
+        y: (group.noneSelected ? 0 : group.headingTop) + group.headingOffset
         width: Math.max(0, group.width - 2 * group.headingSide)
-        height: group.headingHeight
+        height: group.noneSelected ? group.headingTop + group.headingHeight : group.headingHeight
         role: group.headingRole
         color: group.headingColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        wrapMode: group.noneSelected ? Text.Wrap : Text.NoWrap
+        maximumLineCount: group.noneSelected ? 2 : 1
+        elide: Text.ElideRight
         text: group._shownHeading
+        // R15: stock's heading semantics (the FadeLabel's heading()): the reader says "Scroll to set time, Heading"
+        Accessible.role: Accessible.Heading
+        Accessible.name: text
+        Accessible.ignored: text === ""
     }
 
     Item {
@@ -381,9 +420,10 @@ Item {
                         centerOffset: group.centerOffset
                         // the screen reader: the column's label ("Hour") and the value it shows ("07"); a column that
                         // says its value itself (R13: the TimePicker's, stock's "7 Hours") says only that
+                        // R15: no column selected: only its label (stock's createDescription with None)
                         readonly property var _spokenFor: _col.modelData.spoken || null
-                        Accessible.name: _spokenFor ? String(_spokenFor(selectedOption)) : _col.modelData.label
-                        Accessible.description: _spokenFor ? "" : _shownText
+                        Accessible.name: _spokenFor && !group.noneSelected ? String(_spokenFor(selectedOption)) : _col.modelData.label
+                        Accessible.description: _spokenFor || group.noneSelected ? "" : _shownText
                         Component.onCompleted: {
                             if (_col.modelData.initial)
                                 selectedOption = _col.modelData.initial()
@@ -421,11 +461,16 @@ Item {
             name: group.showsNext ? "ios-arrow-forward" : "ios-checkmark"
             color: _button.contentColor
         }
-        onClicked: {
-            if (group.showsNext)
-                group.advance()
-            else
-                group.accepted()
+        onClicked: group._edgePressed()
+    }
+    // the edge button: Next moves on (R15: not while no column is selected: stock's DatePicker needs a selection),
+    // Confirm confirms
+    function _edgePressed() {
+        if (showsNext) {
+            if (!noneSelected)
+                advance()
+        } else {
+            accepted()
         }
     }
     // Material 2: the round confirm button (the Clock's), 8.5 dp above the bottom
@@ -444,12 +489,7 @@ Item {
         iconName: group.showsNext ? "ios-arrow-forward" : "ms-check"
         function _a(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
         Accessible.name: group.showsNext ? qsTrId("id-ctl-picker-next") : qsTrId("id-ctl-picker-confirm")
-        onClicked: {
-            if (group.showsNext)
-                group.advance()
-            else
-                group.accepted()
-        }
+        onClicked: group._edgePressed()
     }
     /*! The edge button (for tests and callers). */
     readonly property alias button: _button

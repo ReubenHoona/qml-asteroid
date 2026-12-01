@@ -41,7 +41,8 @@ import org.asteroid.controls
         (24 h) or 2 dp (12 h, h:m:s); beside the period the pattern's space,
         as wide.
     \li Two digit columns 2 x the widest digit + 1 dp, at least 48 dp.
-    \li Focus starts on the first column; tap another to focus it, tap the
+    \li Focus starts on the first column (R15: on none, under "Scroll to set
+        time", while the screen reader is on: \l PickerGroup); tap another to focus it, tap the
         focused one to move right, then to the confirm button; the crown
         turns the focused column; Confirm (56 dp, PrimaryDim with a 24 dp
         OnPrimary check) confirms from any focus.
@@ -119,6 +120,10 @@ PickerGroup {
     }
 
     separatorPadding: (twelveHour || withSeconds) ? Theme.dp(2) : Theme.dp(8)
+    // R15: with the screen reader on no column is selected at first, under stock's "Scroll to set time"
+    // (wear_m3c_time_picker_heading; PickerGroup)
+    startsUnselected: true
+    unselectedHeading: qsTrId("id-ctl-time-picker-heading")
     columns: {
         var self = tp
         var specs = {
@@ -136,6 +141,7 @@ PickerGroup {
             period: { label: qsTrId("id-ctl-time-picker-period"), count: 2, repeat: false,
                       width: function() { return self.textsWidth(self._periodTexts) },
                       text: function(o) { return self._periodTexts[o] },
+                      spoken: function(o) { return self.spokenPeriod(o) },
                       initial: function() { return self.hour >= 12 ? 1 : 0 } }
         }
         var out = []
@@ -152,8 +158,14 @@ PickerGroup {
 
     /* R13: what the screen reader says for a column (stock's Material 3 TimePicker, createDescription: with a column
        selected each column's content description is its value with its plural, wear_m3c_time_picker_*_content_
-       description: "7 Hours", "1 Minute"; the 12 hour column says 1 .. 12, its option + 1). The AM/PM column keeps
-       its label and the text it shows. */
+       description: "7 Hours", "1 Minute"; the 12 hour column says 1 .. 12, its option + 1). R15: the AM/PM column
+       says the locale's AM or PM text alone (TimePickerKt$$ExternalSyntheticLambda1 case 2: localizedAmText /
+       localizedPmText, not the shortened "AM"/"PM" it may draw). With no column selected every column says its label
+       (PickerGroup). */
+    function spokenPeriod(o) {
+        var am = locale && locale.amText ? locale.amText : "AM", pm = locale && locale.pmText ? locale.pmText : "PM"
+        return o === 1 ? pm : am
+    }
     function spokenHours(n) { return qsTrId("id-ctl-time-picker-hours-value", n) }
     function spokenMinutes(n) { return qsTrId("id-ctl-time-picker-minutes-value", n) }
     function spokenSeconds(n) { return qsTrId("id-ctl-time-picker-seconds-value", n) }

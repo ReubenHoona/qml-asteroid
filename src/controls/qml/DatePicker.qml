@@ -115,6 +115,10 @@ PickerGroup {
 
     autoCenter: true
     nextButton: true
+    // R15: with the screen reader on no column is selected at first, under stock's "Scroll to set date"
+    // (wear_m3c_date_picker_heading; PickerGroup)
+    startsUnselected: true
+    unselectedHeading: qsTrId("id-ctl-date-picker-heading")
     // columns without the focus: PrimaryDim, not TimePicker's SecondaryDim
     // (DatePickerTokens.java UnselectedContentColor = PrimaryDim, used at
     // DatePickerKt.java:97 inactivePickerContentColor)
