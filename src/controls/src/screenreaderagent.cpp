@@ -426,13 +426,6 @@ void ScreenReaderAgent::fill(Node &n, QQuickItem *item, QQuickItem *clickPart) c
         if (n.longClickLabel.isEmpty())
             n.longClickLabel = i->property("eosA11yLongClickLabel").toString().simplified();
     }
-    // the input focus (TalkBack's isFocused()): a picker column says so itself, an edit box has the active focus
-    QQuickItem *text = textInputOf(item);
-    const QVariant inputFocused = item->property("eosA11yInputFocused");
-    if (inputFocused.isValid())
-        n.inputFocused = inputFocused.toBool();
-    else if (text)
-        n.inputFocused = text->hasActiveFocus();
     QQuickAccessibleAttached *att = QQuickAccessibleAttached::attachedProperties(item);
     if (att) {
         QStringList actions;
@@ -445,6 +438,14 @@ void ScreenReaderAgent::fill(Node &n, QQuickItem *item, QQuickItem *clickPart) c
             && (item->inherits("QQuickTextInput") || item->inherits("QQuickTextEdit")))
         role = QAccessible::EditableText;
     n.role = roleKey(role);
+    // the input focus (TalkBack's isFocused()): a picker column says so itself, an edit box has the active focus (its
+    // text item: itself or one inside it, looked for in edit boxes only)
+    QQuickItem *text = role == QAccessible::EditableText ? textInputOf(item) : nullptr;
+    const QVariant inputFocused = item->property("eosA11yInputFocused");
+    if (inputFocused.isValid())
+        n.inputFocused = inputFocused.toBool();
+    else if (text)
+        n.inputFocused = text->hasActiveFocus();
     if (att && att->wasNameExplicitlySet()) {
         n.name = att->name().simplified();
         n.nameSet = true;
