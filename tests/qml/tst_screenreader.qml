@@ -10,6 +10,7 @@
 // opaque panels, and the JSON of the bus. The agent is kept off the session bus (_screenReaderLocal).
 // R12: the picker's click labels and input focus, the slider's segment names, custom actions (SwipeToReveal)
 // and click labels, the edit box's editing actions, a grid's rows and columns, a pager's pages.
+// R15: the focused switch's checked state changing is a focusTextChanged too; the Stepper's buttons carry its value.
 import QtQuick
 import QtTest
 import org.asteroid.controls
@@ -259,6 +260,21 @@ Item {
     }
 
     // R12: a Stepper (its + and - buttons)
+    // R15: a switch beside another one
+    Component {
+        id: switchComp
+        Item {
+            id: swRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias sw: sw
+            property alias other: other
+            Switch { id: sw; x: 40; y: 60; checked: true; Accessible.name: "Wi-Fi" }
+            Switch { id: other; x: 40; y: 200; checked: false; Accessible.name: "Bluetooth" }
+            ScreenReaderAgent { id: agent; root: swRoot }
+        }
+    }
+
     Component {
         id: stepperComp
         Item {
@@ -927,6 +943,48 @@ Item {
             compare(r.pageCount, 3)
             var l = createTemporaryObject(layerComp, top)
             compare(JSON.stringify(l.agent.scrollRange()), "{}", "no view")
+        }
+
+        // R15: the focused switch toggled (the reader's double tap, or anything else): focusTextChanged, so the reader
+        // says its new state (TalkBack: EventTypeViewClickedFeedbackRule, the checked content change); not another one
+        function test_27_checked_changed() {
+            var s = createTemporaryObject(switchComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var spy = createTemporaryObject(spyComp, top, { target: a, signalName: "focusTextChanged" })
+            var n = a.focusOn(s.sw)
+            compare(n.role, "switch")
+            compare(n.checked, true)
+            verify(a.activate())
+            tryCompare(s.sw, "checked", false, 3000, "the double tap toggles it")
+            compare(spy.count, 1)
+            compare(a.current().checked, false)
+            s.other.checked = true
+            compare(spy.count, 1, "not the switch in focus")
+            a.clear()
+            s.sw.checked = true
+            compare(spy.count, 1, "no focus: nothing")
+        }
+
+        // R15: the Stepper's + and - carry its value (stock's Stepper is one range node whose state is its value): said
+        // with them, and its change after a double tap is the focused node's
+        function test_28_stepper_value() {
+            var s = createTemporaryObject(stepperComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var ns = a.nodes()
+            var inc = null
+            for (var i = 0; i < ns.length; i++)
+                if (ns[i].name === "Increase")
+                    inc = ns[i]
+            verify(inc !== null)
+            compare(inc.description, "5")
+            var spy = createTemporaryObject(spyComp, top, { target: a, signalName: "focusTextChanged" })
+            a.at(inc.x + inc.width / 2, inc.y + inc.height / 2)
+            verify(a.activate())
+            compare(s.stepper.value, 6)
+            verify(spy.count >= 1)
+            compare(a.current().description, "6")
         }
 
         function test_10_json() {

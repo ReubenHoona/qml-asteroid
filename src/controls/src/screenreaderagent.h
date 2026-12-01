@@ -197,8 +197,8 @@ signals:
     void collected();
     void longPressMsChanged();
     // R12: the focused item's Accessible name or description changed (a picker turned by the crown or two fingers, a
-    // slider stepped by its own segments): TalkBack speaks such a content change of the node in focus. On the bus:
-    // the signal Changed()
+    // slider stepped by its own segments): TalkBack speaks such a content change of the node in focus. R15: also its
+    // Accessible checked state (a switch toggled). On the bus: the signal Changed()
     void focusTextChanged();
     // a tap (or the start and end of a long press) was sent to the window (tests)
     void tapped(qreal x, qreal y, bool held);

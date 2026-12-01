@@ -822,7 +822,9 @@ void ScreenReaderAgent::setFocusItem(QQuickItem *item, const QRectF &scene)
 }
 
 /* R12: the Accessible name and description of the item in focus: a change is focusTextChanged (only that item's,
- * only while it has the focus; nothing is connected without a focus) */
+ * only while it has the focus; nothing is connected without a focus). R15: and its checked state (a switch or a check
+ * box toggled by the reader's double tap or otherwise: TalkBack says the new state, EventTypeViewClickedFeedbackRule
+ * and the checked content change) */
 void ScreenReaderAgent::watchText(QQuickItem *item)
 {
     for (const QMetaObject::Connection &c : std::as_const(m_textWatch))
@@ -833,6 +835,7 @@ void ScreenReaderAgent::watchText(QQuickItem *item)
         return;
     m_textWatch << connect(att, &QQuickAccessibleAttached::nameChanged, this, &ScreenReaderAgent::focusTextChanged);
     m_textWatch << connect(att, &QQuickAccessibleAttached::descriptionChanged, this, &ScreenReaderAgent::focusTextChanged);
+    m_textWatch << connect(att, &QQuickAccessibleAttached::checkedChanged, this, &ScreenReaderAgent::focusTextChanged);
 }
 
 /* after a frame: the outline follows the node (a list scrolled, a panel moved); hidden while it does not show */

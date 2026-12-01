@@ -74,6 +74,9 @@ Item {
         property string a11yName
         Accessible.role: Accessible.Button
         Accessible.name: a11yName
+        // R15: the value they step is their state (stock's Material 3 Stepper is one range node whose state is its
+        // value; TalkBack says a focused node's new state): "Increase, 6, Button", and "6" after a double tap
+        Accessible.description: stepper.valueText
         width: Theme.dp(60)
         height: Theme.dp(48)
         anchors.horizontalCenter: parent.horizontalCenter
