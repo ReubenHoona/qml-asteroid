@@ -193,6 +193,10 @@ signals:
     void focusRectChanged();
     void collected();
     void longPressMsChanged();
+    // R12: the focused item's Accessible name or description changed (a picker turned by the crown or two fingers, a
+    // slider stepped by its own segments): TalkBack speaks such a content change of the node in focus. On the bus:
+    // the signal Changed()
+    void focusTextChanged();
     // a tap (or the start and end of a long press) was sent to the window (tests)
     void tapped(qreal x, qreal y, bool held);
 
@@ -268,6 +272,7 @@ private:
     void updateRect();
     void watchWindow();
     QQuickItem *focusView(const QList<Node> &nodes) const;
+    void watchText(QQuickItem *item);
 
     QPointer<QQuickItem> m_root;
     QPointer<QQuickItem> m_windowLayer;
@@ -285,6 +290,7 @@ private:
     QSet<QQuickItem *> m_clickParts;
     int m_longPressMs = 900;
     ScreenReaderAgentBus *m_bus = nullptr;
+    QList<QMetaObject::Connection> m_textWatch;
 };
 
 /* The agent on the session bus (org.asteroidos.a11y.Agent); answers are JSON */
@@ -294,7 +300,14 @@ class ScreenReaderAgentBus : public QObject
     Q_CLASSINFO("D-Bus Interface", "org.asteroidos.a11y.Agent")
 
 public:
-    explicit ScreenReaderAgentBus(ScreenReaderAgent *agent) : QObject(agent), m_agent(agent) {}
+    explicit ScreenReaderAgentBus(ScreenReaderAgent *agent) : QObject(agent), m_agent(agent)
+    {
+        connect(agent, &ScreenReaderAgent::focusTextChanged, this, &ScreenReaderAgentBus::Changed);
+    }
+
+signals:
+    // R12: the focused node's text changed (the reader asks Current() and says it again)
+    void Changed();
 
 public slots:
     QString Next() { return ScreenReaderAgent::toJson(m_agent->next()); }

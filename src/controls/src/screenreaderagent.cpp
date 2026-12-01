@@ -332,7 +332,8 @@ void ScreenReaderAgent::setService(bool on)
     if (on) {
         if (!m_bus)
             m_bus = new ScreenReaderAgentBus(this);
-        if (bus.isConnected() && bus.registerObject(QLatin1String(kPath), m_bus, QDBusConnection::ExportAllSlots)) {
+        if (bus.isConnected() && bus.registerObject(QLatin1String(kPath), m_bus,
+                                                    QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
             m_registered = bus.registerService(serviceNameFor(::getpid()));
             if (!m_registered)
                 bus.unregisterObject(QLatin1String(kPath));
@@ -806,6 +807,8 @@ void ScreenReaderAgent::setFocusItem(QQuickItem *item, const QRectF &scene)
     m_focus = item;
     if (changed && item)
         connect(item, &QObject::destroyed, this, [this] { clear(); });
+    if (changed)
+        watchText(item);
     m_focusScene = scene;
     const QRectF r = item && m_root ? m_root->mapRectFromScene(scene) : QRectF();
     watchWindow();
@@ -815,6 +818,20 @@ void ScreenReaderAgent::setFocusItem(QQuickItem *item, const QRectF &scene)
         m_focusRect = r;
         emit focusRectChanged();
     }
+}
+
+/* R12: the Accessible name and description of the item in focus: a change is focusTextChanged (only that item's,
+ * only while it has the focus; nothing is connected without a focus) */
+void ScreenReaderAgent::watchText(QQuickItem *item)
+{
+    for (const QMetaObject::Connection &c : std::as_const(m_textWatch))
+        disconnect(c);
+    m_textWatch.clear();
+    QQuickAccessibleAttached *att = item ? QQuickAccessibleAttached::attachedProperties(item) : nullptr;
+    if (!att)
+        return;
+    m_textWatch << connect(att, &QQuickAccessibleAttached::nameChanged, this, &ScreenReaderAgent::focusTextChanged);
+    m_textWatch << connect(att, &QQuickAccessibleAttached::descriptionChanged, this, &ScreenReaderAgent::focusTextChanged);
 }
 
 /* after a frame: the outline follows the node (a list scrolled, a panel moved); hidden while it does not show */
@@ -1185,6 +1202,7 @@ void ScreenReaderAgent::clear()
         disconnect(m_focus, &QObject::destroyed, this, nullptr);
     const bool had = !m_focus.isNull();
     m_focus = nullptr;
+    watchText(nullptr);
     m_focusScene = QRectF();
     watchWindow();
     if (had)

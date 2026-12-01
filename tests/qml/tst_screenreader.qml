@@ -847,6 +847,30 @@ Item {
             compare(l.agent.page(1).edge, true)
         }
 
+        // R12: the focused item's value changed by other means (a picker turned): the agent says so (focusTextChanged,
+        // the bus's Changed), only for the item in focus
+        function test_25_focus_text_changed() {
+            var s = createTemporaryObject(pickerComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            var spy = createTemporaryObject(spyComp, top, { target: a, signalName: "focusTextChanged" })
+            var p0 = s.group.pickerAt(0), p1 = s.group.pickerAt(1)
+            a.focusOn(p0)
+            p0.selectedOption = 9
+            compare(spy.count, 1)
+            compare(a.current().description, "09")
+            p1.selectedOption = 31
+            compare(spy.count, 1, "not the column in focus")
+            a.focusOn(p1)
+            p0.selectedOption = 10
+            compare(spy.count, 1, "the focus moved: the first column no more")
+            p1.selectedOption = 32
+            compare(spy.count, 2)
+            a.clear()
+            p1.selectedOption = 33
+            compare(spy.count, 2, "no focus: nothing")
+        }
+
         function test_10_json() {
             var s = createTemporaryObject(layerComp, top)
             var j = s.agent.toJson({ name: "Wi-Fi", role: "switch", checked: true, x: 1.5 })
