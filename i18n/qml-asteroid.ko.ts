@@ -415,5 +415,23 @@
         <source>Done</source>
         <translation>완료</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n시간</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n분</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n초</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

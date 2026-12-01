@@ -62,6 +62,11 @@ private slots:
         QCOMPARE(qtTrId("id-ctl-voice-result").arg(QStringLiteral("hi")), QStringLiteral("Voice input result is hi"));
         QCOMPARE(qtTrId("id-ctl-voice-restart-text"), QStringLiteral("Didn’t catch that. Try speaking again"));
         QCOMPARE(ControlTexts::english("id-ctl-colorway-peony"), QStringLiteral("Peony"));
+        // R13: a plural's English forms (stock's wear_m3c_time_picker_hours_content_description)
+        QCOMPARE(ControlTexts::english("id-ctl-time-picker-hours-value", 1), QStringLiteral("%n Hour"));
+        QCOMPARE(ControlTexts::english("id-ctl-time-picker-hours-value", 7), QStringLiteral("%n Hours"));
+        QCOMPARE(qtTrId("id-ctl-time-picker-hours-value", 7), QStringLiteral("7 Hours"));
+        QCOMPARE(qtTrId("id-ctl-time-picker-minutes-value", 1), QStringLiteral("1 Minute"));
         // not a control text: the controls do not answer
         QVERIFY(ControlTexts::english("id-ctl-no-such-text").isNull());
         QVERIFY(ControlTexts::english("id-kbd-change-language").isNull());

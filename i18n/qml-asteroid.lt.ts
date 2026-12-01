@@ -415,5 +415,29 @@
         <source>Done</source>
         <translation>Atlikta</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n valanda</numerusform>
+            <numerusform>%n valandos</numerusform>
+            <numerusform>%n valandų</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n minutė</numerusform>
+            <numerusform>%n minutės</numerusform>
+            <numerusform>%n minučių</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n sekundė</numerusform>
+            <numerusform>%n sekundės</numerusform>
+            <numerusform>%n sekundžių</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

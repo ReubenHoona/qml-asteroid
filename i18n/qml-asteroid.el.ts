@@ -415,5 +415,26 @@
         <source>Done</source>
         <translation>Τέλος</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n ώρα</numerusform>
+            <numerusform>%n ώρες</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n λεπτό</numerusform>
+            <numerusform>%n λεπτά</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n δευτερόλεπτο</numerusform>
+            <numerusform>%n δευτερόλεπτα</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

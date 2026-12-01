@@ -415,5 +415,38 @@
         <source>Done</source>
         <translation>تمّ</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>‏‫%n ساعة</numerusform>
+            <numerusform>ساعة واحدة</numerusform>
+            <numerusform>ساعتان</numerusform>
+            <numerusform>‏‫%n ساعات</numerusform>
+            <numerusform>‏‫%n ساعة</numerusform>
+            <numerusform>‏‫%n ساعة</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>‏‫%n دقيقة</numerusform>
+            <numerusform>دقيقة واحدة</numerusform>
+            <numerusform>دقيقتان</numerusform>
+            <numerusform>‏‫%n دقائق</numerusform>
+            <numerusform>‏‫%n دقيقة</numerusform>
+            <numerusform>‏‫%n دقيقة</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>‏‫%n ثانية</numerusform>
+            <numerusform>ثانية واحدة</numerusform>
+            <numerusform>ثانيتان</numerusform>
+            <numerusform>‏‫%n ثوانٍ</numerusform>
+            <numerusform>‏‫%n ثانية</numerusform>
+            <numerusform>‏‫%n ثانية</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

@@ -415,5 +415,26 @@
         <source>Done</source>
         <translation>U krye</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n orë</numerusform>
+            <numerusform>%n orë</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n minutë</numerusform>
+            <numerusform>%n minuta</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n sekondë</numerusform>
+            <numerusform>%n sekonda</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>
