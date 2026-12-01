@@ -1190,6 +1190,50 @@ QVariantMap ScreenReaderAgent::page(int direction)
     return edge;
 }
 
+QVariantMap ScreenReaderAgent::scrollRange()
+{
+    QVariantMap m;
+    QQuickItem *view = focusView(collect());
+    if (!view || !view->inherits("QQuickItemView"))
+        return m;
+    const int count = view->property("count").toInt();
+    if (count <= 0)
+        return m;
+    // the item at a point of the view (view coordinates; ListView / GridView indexAt takes content ones)
+    auto at = [view](qreal x, qreal y) {
+        int index = -1;
+        QMetaObject::invokeMethod(view, "indexAt", Q_RETURN_ARG(int, index),
+                                  Q_ARG(qreal, x + view->property("contentX").toReal()),
+                                  Q_ARG(qreal, y + view->property("contentY").toReal()));
+        return index;
+    };
+    // the first and the last that show: from the start and the end inwards past spacing and margins (a grid's last
+    // row may not be full)
+    const qreal w = view->width(), h = view->height();
+    const bool vertical = !(view->inherits("QQuickListView") && view->property("orientation").toInt() == 1);
+    int from = -1, to = -1;
+    const qreal span = vertical ? h : w;
+    for (qreal d = 1; d < span / 2 && from < 0; d += 4)
+        from = vertical ? at(w > 2 ? 1 : 0, d) : at(d, h / 2);
+    for (qreal d = 1; d < span / 2 && to < 0; d += 4) {
+        to = vertical ? at(w - 1, h - d) : at(w - d, h / 2);
+        if (to < 0 && vertical)
+            to = at(1, h - d);
+    }
+    if (from < 0 || to < 0)
+        return m;
+    m.insert(QStringLiteral("from"), qMin(from, to));
+    m.insert(QStringLiteral("to"), qMax(from, to));
+    m.insert(QStringLiteral("count"), count);
+    const bool pager = isPager(view);
+    m.insert(QStringLiteral("pager"), pager);
+    if (pager) {
+        m.insert(QStringLiteral("pageIndex"), at(w / 2, h / 2));
+        m.insert(QStringLiteral("pageCount"), count);
+    }
+    return m;
+}
+
 int ScreenReaderAgent::position()
 {
     QQuickItem *view = focusView(collect());

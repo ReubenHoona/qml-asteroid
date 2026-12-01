@@ -34,7 +34,7 @@ class ScreenReaderAgentBus;
  *   Next() -> s, Previous() -> s, First() -> s, Last() -> s, At(d x, d y) -> s,
  *   Current() -> s, Activate() -> b, LongPress() -> b, Scroll(i direction) -> b,
  *   Clear(), Adjust(i direction) -> s, NextRole(s role, i direction) -> s,
- *   DoAction(i index) -> b, Edit(s what) -> b, Page(i direction) -> s, Position() -> i
+ *   DoAction(i index) -> b, Edit(s what) -> b, Page(i direction) -> s, Position() -> i, ScrollRange() -> s
  *   (s: the node as JSON, the keys of a node below; {} when there is none)
  *
  * What a node is (TalkBack's AccessibilityNodeInfoUtils rules, in Qt terms):
@@ -179,6 +179,9 @@ public:
     Q_INVOKABLE QVariantMap page(int direction);
     // R12: where that view is (0 at its start to 100 at its end; -1: no view), the two-finger scroll's tone
     Q_INVOKABLE int position();
+    // R12: TalkBack's scroll position of that view, an item view's: { from, to, count } (the first and the last item
+    // that show, from 0), a pager's also { pager: true, pageIndex, pageCount }; {} for none
+    Q_INVOKABLE QVariantMap scrollRange();
 
     // the bus form of a node
     Q_INVOKABLE static QString toJson(const QVariantMap &node);
@@ -326,6 +329,7 @@ public slots:
     bool Edit(const QString &what) { return m_agent->edit(what); }
     QString Page(int direction) { return ScreenReaderAgent::toJson(m_agent->page(direction)); }
     int Position() { return m_agent->position(); }
+    QString ScrollRange() { return ScreenReaderAgent::toJson(m_agent->scrollRange()); }
 
 private:
     ScreenReaderAgent *m_agent;

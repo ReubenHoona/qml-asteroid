@@ -871,6 +871,34 @@ Item {
             compare(spy.count, 2, "no focus: nothing")
         }
 
+        // R12: TalkBack's scroll position (ScrollPositionInterpreter): the items that show of the view in focus, and a
+        // pager's page
+        function test_26_scroll_range() {
+            var s = createTemporaryObject(listComp, top)
+            waitForRendering(s)
+            var a = s.agent
+            a.next()
+            var r = a.scrollRange()
+            compare(r.from, 0)
+            compare(r.to, 4, "80 px rows in 384 px: 0 to 4 show")
+            compare(r.count, 30)
+            compare(r.pager, false)
+            a.page(1)
+            r = a.scrollRange()
+            verify(r.from > 0, JSON.stringify(r))
+            verify(r.to - r.from >= 4 && r.to - r.from <= 5, "the rows that show, cut ones too: " + JSON.stringify(r))
+            var p = createTemporaryObject(pagerComp, top)
+            waitForRendering(p)
+            p.agent.next()
+            p.agent.next()
+            r = p.agent.scrollRange()
+            compare(r.pager, true)
+            compare(r.pageIndex, 1)
+            compare(r.pageCount, 3)
+            var l = createTemporaryObject(layerComp, top)
+            compare(JSON.stringify(l.agent.scrollRange()), "{}", "no view")
+        }
+
         function test_10_json() {
             var s = createTemporaryObject(layerComp, top)
             var j = s.agent.toJson({ name: "Wi-Fi", role: "switch", checked: true, x: 1.5 })
