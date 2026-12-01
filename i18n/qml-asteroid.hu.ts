@@ -355,5 +355,65 @@
         <source>Increase</source>
         <translation>Növelés</translation>
     </message>
+    <message id="id-kbd-key-delete">
+        <source>Delete</source>
+        <translation>Törlés</translation>
+    </message>
+    <message id="id-kbd-key-shift-on">
+        <source>Shift enabled</source>
+        <translation>Shift bekapcsolva</translation>
+    </message>
+    <message id="id-kbd-key-caps-lock">
+        <source>Caps lock enabled</source>
+        <translation>Caps lock bekapcsolva</translation>
+    </message>
+    <message id="id-kbd-key-space">
+        <source>Space</source>
+        <translation>Szóköz</translation>
+    </message>
+    <message id="id-kbd-key-voice">
+        <source>Use voice typing</source>
+        <translation>Hangvezérelt írás használata</translation>
+    </message>
+    <message id="id-kbd-key-voice-off">
+        <source>Voice typing disabled</source>
+        <translation>A hangvezérelt írás le van tiltva</translation>
+    </message>
+    <message id="id-kbd-key-emoji">
+        <source>Emoji button</source>
+        <translation>Hangulatjel gomb</translation>
+    </message>
+    <message id="id-kbd-key-symbols">
+        <source>Symbol keyboard</source>
+        <translation>Szimbólumbillentyűzet</translation>
+    </message>
+    <message id="id-kbd-key-letters">
+        <source>Letter keyboard</source>
+        <translation>Betűbillentyűzet</translation>
+    </message>
+    <message id="id-kbd-key-close">
+        <source>Close keyboard</source>
+        <translation>Billentyűzet bezárása</translation>
+    </message>
+    <message id="id-kbd-key-send">
+        <source>Send</source>
+        <translation>Küldés</translation>
+    </message>
+    <message id="id-kbd-key-search">
+        <source>Search</source>
+        <translation>Keresés</translation>
+    </message>
+    <message id="id-kbd-key-go">
+        <source>Go</source>
+        <translation>Ugrás</translation>
+    </message>
+    <message id="id-kbd-key-next">
+        <source>Next</source>
+        <translation>Tovább</translation>
+    </message>
+    <message id="id-kbd-key-done">
+        <source>Done</source>
+        <translation>Kész</translation>
+    </message>
 </context>
 </TS>

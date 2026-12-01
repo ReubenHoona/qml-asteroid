@@ -355,5 +355,65 @@
         <source>Increase</source>
         <translation>Павялічыць</translation>
     </message>
+    <message id="id-kbd-key-delete">
+        <source>Delete</source>
+        <translation>Выдаліць</translation>
+    </message>
+    <message id="id-kbd-key-shift-on">
+        <source>Shift enabled</source>
+        <translation>Shift уключаны</translation>
+    </message>
+    <message id="id-kbd-key-caps-lock">
+        <source>Caps lock enabled</source>
+        <translation>Caps Lock уключаны</translation>
+    </message>
+    <message id="id-kbd-key-space">
+        <source>Space</source>
+        <translation>Прабел</translation>
+    </message>
+    <message id="id-kbd-key-voice">
+        <source>Use voice typing</source>
+        <translation>Выкарыстоўваць галасавы ўвод</translation>
+    </message>
+    <message id="id-kbd-key-voice-off">
+        <source>Voice typing disabled</source>
+        <translation>Галасавы ўвод адключаны</translation>
+    </message>
+    <message id="id-kbd-key-emoji">
+        <source>Emoji button</source>
+        <translation>Кнопка эмодзі</translation>
+    </message>
+    <message id="id-kbd-key-symbols">
+        <source>Symbol keyboard</source>
+        <translation>Сімвальная клавіятура</translation>
+    </message>
+    <message id="id-kbd-key-letters">
+        <source>Letter keyboard</source>
+        <translation>Клавіятура для літар</translation>
+    </message>
+    <message id="id-kbd-key-close">
+        <source>Close keyboard</source>
+        <translation>Закрыць клавіятуру</translation>
+    </message>
+    <message id="id-kbd-key-send">
+        <source>Send</source>
+        <translation>Адправіць</translation>
+    </message>
+    <message id="id-kbd-key-search">
+        <source>Search</source>
+        <translation>Шукаць</translation>
+    </message>
+    <message id="id-kbd-key-go">
+        <source>Go</source>
+        <translation>Перайсці</translation>
+    </message>
+    <message id="id-kbd-key-next">
+        <source>Next</source>
+        <translation>Далей</translation>
+    </message>
+    <message id="id-kbd-key-done">
+        <source>Done</source>
+        <translation>Гатова</translation>
+    </message>
 </context>
 </TS>

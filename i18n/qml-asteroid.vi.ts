@@ -355,5 +355,65 @@
         <source>Increase</source>
         <translation>Tăng</translation>
     </message>
+    <message id="id-kbd-key-delete">
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message id="id-kbd-key-shift-on">
+        <source>Shift enabled</source>
+        <translation>Đã bật Shift</translation>
+    </message>
+    <message id="id-kbd-key-caps-lock">
+        <source>Caps lock enabled</source>
+        <translation>Đã bật Caps lock</translation>
+    </message>
+    <message id="id-kbd-key-space">
+        <source>Space</source>
+        <translation>Dấu cách</translation>
+    </message>
+    <message id="id-kbd-key-voice">
+        <source>Use voice typing</source>
+        <translation>Sử dụng tính năng nhập liệu bằng giọng nói</translation>
+    </message>
+    <message id="id-kbd-key-voice-off">
+        <source>Voice typing disabled</source>
+        <translation>Đã tắt tính năng nhập liệu bằng giọng nói</translation>
+    </message>
+    <message id="id-kbd-key-emoji">
+        <source>Emoji button</source>
+        <translation>Nút biểu tượng cảm xúc</translation>
+    </message>
+    <message id="id-kbd-key-symbols">
+        <source>Symbol keyboard</source>
+        <translation>Bàn phím biểu tượng</translation>
+    </message>
+    <message id="id-kbd-key-letters">
+        <source>Letter keyboard</source>
+        <translation>Bàn phím chữ cái</translation>
+    </message>
+    <message id="id-kbd-key-close">
+        <source>Close keyboard</source>
+        <translation>Đóng bàn phím</translation>
+    </message>
+    <message id="id-kbd-key-send">
+        <source>Send</source>
+        <translation>Gửi</translation>
+    </message>
+    <message id="id-kbd-key-search">
+        <source>Search</source>
+        <translation>Tìm kiếm</translation>
+    </message>
+    <message id="id-kbd-key-go">
+        <source>Go</source>
+        <translation>Bắt đầu</translation>
+    </message>
+    <message id="id-kbd-key-next">
+        <source>Next</source>
+        <translation>Tiếp theo</translation>
+    </message>
+    <message id="id-kbd-key-done">
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
 </context>
 </TS>

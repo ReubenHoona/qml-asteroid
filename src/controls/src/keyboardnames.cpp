@@ -123,6 +123,39 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-kbd-characters"), "%1 characters" }, // remote_input_hint_with_character_limit
     //% "Acknowledge the warning"
     { QT_TRID_NOOP("id-kbd-acknowledge"), "Acknowledge the warning" }, // fullscreen_toast_confirm_button_desc
+    // R12 C-08: the screen reader's names of the keys that type no character (Gboard's content descriptions)
+    //% "Delete"
+    { QT_TRID_NOOP("id-kbd-key-delete"), "Delete" }, // ime_common_delete
+    //% "Shift"
+    { QT_TRID_NOOP("id-kbd-key-shift"), "Shift" }, // shift_key_content_desc
+    //% "Shift enabled"
+    { QT_TRID_NOOP("id-kbd-key-shift-on"), "Shift enabled" }, // shift_enabled_content_desc
+    //% "Caps lock enabled"
+    { QT_TRID_NOOP("id-kbd-key-caps-lock"), "Caps lock enabled" }, // capslock_enabled_mode_content_desc
+    //% "Space"
+    { QT_TRID_NOOP("id-kbd-key-space"), "Space" }, // space_key_content_desc
+    //% "Use voice typing"
+    { QT_TRID_NOOP("id-kbd-key-voice"), "Use voice typing" }, // voice_input_key_content_desc
+    //% "Voice typing disabled"
+    { QT_TRID_NOOP("id-kbd-key-voice-off"), "Voice typing disabled" }, // voice_input_disabled_key_content_desc
+    //% "Emoji button"
+    { QT_TRID_NOOP("id-kbd-key-emoji"), "Emoji button" }, // emoji_button_content_desc
+    //% "Symbol keyboard"
+    { QT_TRID_NOOP("id-kbd-key-symbols"), "Symbol keyboard" }, // symbol_keyboard_key_content_desc
+    //% "Letter keyboard"
+    { QT_TRID_NOOP("id-kbd-key-letters"), "Letter keyboard" }, // letter_keyboard_key_content_desc
+    //% "Close keyboard"
+    { QT_TRID_NOOP("id-kbd-key-close"), "Close keyboard" }, // close_key_content_desc
+    //% "Send"
+    { QT_TRID_NOOP("id-kbd-key-send"), "Send" }, // send_key_content_desc
+    //% "Search"
+    { QT_TRID_NOOP("id-kbd-key-search"), "Search" }, // ime_common_search
+    //% "Go"
+    { QT_TRID_NOOP("id-kbd-key-go"), "Go" }, // go_key_content_desc
+    //% "Next"
+    { QT_TRID_NOOP("id-kbd-key-next"), "Next" }, // ime_common_next
+    //% "Done"
+    { QT_TRID_NOOP("id-kbd-key-done"), "Done" }, // ime_common_done
 };
 
 // the catalogues (build_translations installs them; tests/run-qemu.sh points a copy of the plugin at a

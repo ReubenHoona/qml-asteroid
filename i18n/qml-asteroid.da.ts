@@ -355,5 +355,65 @@
         <source>Increase</source>
         <translation>Øg</translation>
     </message>
+    <message id="id-kbd-key-delete">
+        <source>Delete</source>
+        <translation>Slet</translation>
+    </message>
+    <message id="id-kbd-key-shift-on">
+        <source>Shift enabled</source>
+        <translation>Shift er aktiveret</translation>
+    </message>
+    <message id="id-kbd-key-caps-lock">
+        <source>Caps lock enabled</source>
+        <translation>Caps lock er aktiveret</translation>
+    </message>
+    <message id="id-kbd-key-space">
+        <source>Space</source>
+        <translation>Mellemrum</translation>
+    </message>
+    <message id="id-kbd-key-voice">
+        <source>Use voice typing</source>
+        <translation>Brug indtaling</translation>
+    </message>
+    <message id="id-kbd-key-voice-off">
+        <source>Voice typing disabled</source>
+        <translation>Indtaling er deaktiveret</translation>
+    </message>
+    <message id="id-kbd-key-emoji">
+        <source>Emoji button</source>
+        <translation>Knap til emojis</translation>
+    </message>
+    <message id="id-kbd-key-symbols">
+        <source>Symbol keyboard</source>
+        <translation>Symboltastatur</translation>
+    </message>
+    <message id="id-kbd-key-letters">
+        <source>Letter keyboard</source>
+        <translation>Bogstavtastatur</translation>
+    </message>
+    <message id="id-kbd-key-close">
+        <source>Close keyboard</source>
+        <translation>Luk tastaturet</translation>
+    </message>
+    <message id="id-kbd-key-send">
+        <source>Send</source>
+        <translation>Send</translation>
+    </message>
+    <message id="id-kbd-key-search">
+        <source>Search</source>
+        <translation>Søg</translation>
+    </message>
+    <message id="id-kbd-key-go">
+        <source>Go</source>
+        <translation>Start</translation>
+    </message>
+    <message id="id-kbd-key-next">
+        <source>Next</source>
+        <translation>Næste</translation>
+    </message>
+    <message id="id-kbd-key-done">
+        <source>Done</source>
+        <translation>Udfør</translation>
+    </message>
 </context>
 </TS>

@@ -498,6 +498,39 @@ FocusScope {
         : actionKey === "next" ? "ios-return-right"
         : "ios-checkmark"
 
+    /* R12 C-08: what the screen reader calls a key that types no character: Gboard's content descriptions, which
+       TalkBack reads (such a key is double-tapped: TalkBack's default typing preference lifts to type letter keys
+       only); "" for a key that types a character (its label is what is read), and for the chevron and the second
+       symbol page key, which keep their look only */
+    function _keyName(k) {
+        if (!k)
+            return ""
+        var L = KeyboardLanguages.systemLocale
+        switch (k.t) {
+        case "back":
+            return KeyboardNames.text("id-kbd-key-delete", L)
+        case "shift":
+            return KeyboardNames.text(shift === 2 ? "id-kbd-key-caps-lock" : shift === 1 ? "id-kbd-key-shift-on" : "id-kbd-key-shift", L)
+        case "space":
+            return KeyboardNames.text("id-kbd-key-space", L)
+        case "mic":
+            return KeyboardNames.text(_dictationAvailable ? "id-kbd-key-voice" : "id-kbd-key-voice-off", L)
+        case "emoji":
+            return KeyboardNames.text("id-kbd-key-emoji", L)
+        case "page":
+            return k.p === 0 ? KeyboardNames.text("id-kbd-key-letters", L) : k.p === 1 ? KeyboardNames.text("id-kbd-key-symbols", L) : ""
+        case "action":
+            if (k.kind === "pad-done")
+                return KeyboardNames.text("id-kbd-key-done", L)
+            if (text.length === 0)
+                return KeyboardNames.text("id-kbd-key-close", L)
+            return KeyboardNames.text(actionKey === "send" ? "id-kbd-key-send" : actionKey === "search" ? "id-kbd-key-search"
+                                      : actionKey === "go" ? "id-kbd-key-go" : actionKey === "next" ? "id-kbd-key-next"
+                                      : "id-kbd-key-done", L)
+        }
+        return ""
+    }
+
     function _press(k) {
         if (!k)
             return
@@ -1299,8 +1332,11 @@ FocusScope {
             model: kb._allKeys
             delegate: Item {
                 id: keyItem
-                // R9 C-08: a key for the screen reader (lifting the finger from it types it, TalkBack's lift to type)
-                property bool eosA11yKey: true
+                // R9 C-08: a key for the screen reader (lifting the finger from it types it, TalkBack's lift to type);
+                // R12: only a key that types a character (TalkBack's default typing preference), the others are
+                // buttons named as Gboard names them (a11yName, the item at the end), double-tapped
+                property bool eosA11yKey: k.t === "c"
+                readonly property string a11yName: kb._keyName(k)
                 required property var modelData
                 required property int index
                 readonly property var k: modelData
@@ -1331,6 +1367,8 @@ FocusScope {
                     height: keyLabel.implicitHeight
                     Text {
                         id: keyLabel
+                        // a named key reads its name (below), not its label ("?123")
+                        Accessible.ignored: keyItem.a11yName !== ""
                         text: keyItem.k.t === "c" || keyItem.k.t === "page" ? kb._label(keyItem.k) : ""
                         color: kb._c.label
                         font.pixelSize: Math.round(Theme.sp(16))
@@ -1410,11 +1448,20 @@ FocusScope {
                 Text {
                     visible: keyItem.k.t === "space" && kb._multiLanguage
                     anchors.centerIn: fill
+                    Accessible.ignored: true
                     text: kb._languageCode
                     color: kb._c.label
                     font.pixelSize: Math.round(Theme.sp(16))
                     font.family: Theme.fontFamily
                     font.weight: Font.Medium
+                }
+                // R12 C-08: a key that types no character, for the screen reader: a button with Gboard's name
+                // (a double tap is a tap at its middle; nothing drawn)
+                Item {
+                    anchors.fill: parent
+                    visible: keyItem.a11yName !== ""
+                    Accessible.role: Accessible.Button
+                    Accessible.name: keyItem.a11yName
                 }
             }
         }
