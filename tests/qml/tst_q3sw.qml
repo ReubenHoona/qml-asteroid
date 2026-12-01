@@ -46,6 +46,39 @@ Item {
         function make(src) {
             return Qt.createQmlObject('import QtQuick; import org.asteroid.controls; ' + src, host)
         }
+        // R13: a spring's motion read in its own time (as tst_controls.qml). A WearSpring with nothing to move,
+        // started in the same turn as the switch's spring and before it, is advanced first in every frame from
+        // the same start: its value (1 - (1 + t) e^-t) gives the switch's spring time in a frame of it, however
+        // late a loaded host draws the frames (a wait of the wall clock overran the motion there)
+        WearSpring { id: motionClock; stiffness: 1; dampingRatio: 1; visibilityThreshold: 1e-9 }
+        function motionMs() {
+            var v = motionClock.value, lo = 0, hi = 60
+            for (var i = 0; i < 80; i++) {
+                var t = (lo + hi) / 2
+                if (1 - (1 + t) * Math.exp(-t) < v) lo = t; else hi = t
+            }
+            return Math.round((lo + hi) / 2 * 1000)
+        }
+        // the switch's progress in every frame after start() until it is end, with the spring's ms; tried again
+        // (5 times at most) when no frame came between the start and the rest
+        function progressFrames(sw, start, end) {
+            var frames = []
+            for (var attempt = 0; attempt < 5 && frames.length < 2; attempt++) {
+                sw.checked = end !== 1
+                tryCompare(sw, "progress", 1 - end, 5000)
+                frames = []
+                var rec = function () { frames.push({ ms: motionMs(), v: sw.progress }) }
+                sw.progressChanged.connect(rec)
+                motionClock.snapTo(0)
+                motionClock.animateTo(1, 0)
+                start()
+                tryCompare(sw, "progress", end, 5000, "at rest")
+                sw.progressChanged.disconnect(rec)
+            }
+            verify(frames.length > 1, "a frame on the way (5 tries): " + JSON.stringify(frames))
+            return frames
+        }
+
         // a 344 x 104 chip at x 20 with the switch 28 px from its end, as stock
         function chipWithSwitch(fill, checked) {
             return make('Rectangle { x: 20; y: 124; width: 344; height: 104; radius: 52; color: "' + fill + '";'
@@ -70,10 +103,19 @@ Item {
             compare(sw._thumb.y, -4, "4 px over the track above")
             compare(sw._track.y, 4, "track centred in the 28 px slot")
             compare(sw.thumbCenter, 14, "off centre 7 dp")
-            sw.checked = true
-            wait(90)
-            verify(sw.progress > 0.3 && sw.progress < 1, "moving at 90 ms: " + sw.progress)
-            wait(200)
+            // R13: at 90 and at 290 ms of the spring itself (fixed waits of the wall clock overran it under load:
+            // "done after 177 ms" failed); each frame on the fast effects spring (1.0/1400) at its own time
+            var fr = progressFrames(sw, function () { sw.checked = true }, 1)
+            var w = Math.sqrt(1400) / 1000
+            for (var i = 0; i < fr.length; i++) {
+                var f = fr[i], at = 1 - (1 + w * f.ms) * Math.exp(-w * f.ms)
+                if (i < fr.length - 1) {
+                    verify(f.ms > 0, "moved in a frame, not at the start: " + f.v)
+                    near(f.v, at, 1e-6, "on the fast effects spring at " + f.ms + " ms")
+                    verify(f.ms < 90 || (f.v > 0.3 && f.v < 1), "moving at 90 ms: " + f.v + " at " + f.ms + " ms")
+                }
+                verify(f.ms < 290 || f.v === 1, "done after 177 ms: " + f.v + " at " + f.ms + " ms")
+            }
             compare(sw.progress, 1, "done after 177 ms")
             compare(sw._thumb.x, 20, "on thumb box x 20-47 (ink 21-46)")
             compare(sw.thumbCenter, 34, "on centre 17 dp")
@@ -87,7 +129,9 @@ Item {
             sameColor(sw.thumbColor, "#8B8B8F", "off thumb")
             sameColor(sw.trackColor, Qt.tint("#2F3036", Qt.rgba(0xE8 / 255, 0xE7 / 255, 0xEE / 255, 0.38)), "off track onSurface 38 % over surfaceContainer")
             sw.checked = true
-            wait(300)
+            // R13: the colours of the switch at rest (a fixed 300 ms of the wall clock caught the spring short of
+            // it under load: "on thumb tertiary")
+            tryCompare(sw, "progress", 1, 5000, "on, at rest")
             sameColor(sw.thumbColor, "#D4C7FF", "on thumb tertiary")
             sameColor(sw.trackColor, Qt.tint("#2F3036", Qt.rgba(0xD4 / 255, 0xC7 / 255, 1, 0.38)), "on track tertiary 38 %")
             sw.containerColor = "transparent"
@@ -105,7 +149,7 @@ Item {
             var t = sw.trackColor
             near(Math.round(t.r * 255), 0x8B, 1, "off track R"); near(Math.round(t.g * 255), 0x8C, 1, "off track G"); near(Math.round(t.b * 255), 0x8D, 1, "off track B")
             sw.checked = true
-            wait(300)
+            tryCompare(sw, "progress", 1, 5000, "on, at rest")   // R13: at rest, not a fixed 300 ms
             sameColor(sw.thumbColor, "#FDE293", "on thumb secondary")
             t = sw.trackColor
             near(Math.round(t.r * 255), 0x8A, 1, "on track R"); near(Math.round(t.g * 255), 0x81, 1, "on track G"); near(Math.round(t.b * 255), 0x64, 1, "on track B")
@@ -127,7 +171,7 @@ Item {
             pixelNear(img, 301, 164, "#8B8B8F", 3, "thumb 4 px over the track")
             verify(img.pixel(301, 190).r * 255 < 0x2F - 4, "the shadow under the thumb: " + img.pixel(301, 190))
             c.sw.checked = true
-            wait(300)
+            tryCompare(c.sw, "progress", 1, 5000, "on, at rest")   // R13: at rest, not a fixed 300 ms
             waitForRendering(c)
             img = grabImage(top)
             img.save("shots/sw-m3-on.png")
@@ -145,7 +189,7 @@ Item {
             pixelNear(img, 321, 176, "#FDE293", 3, "M2 on thumb")
             pixelNear(img, 298, 176, "#8A8164", 3, "M2 on track")
             c.sw.checked = false
-            wait(300)
+            tryCompare(c.sw, "progress", 0, 5000, "off, at rest")   // R13: at rest, not a fixed 300 ms
             waitForRendering(c)
             img = grabImage(top)
             img.save("shots/sw-m2-off.png")

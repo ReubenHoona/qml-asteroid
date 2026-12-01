@@ -23,10 +23,20 @@ Item {
         name: "Q3row"
         when: windowShown
 
+        function colorClose(a, b) {
+            var A = Qt.color(a), B = Qt.color(b)
+            return Math.abs(A.r - B.r) < 0.004 && Math.abs(A.g - B.g) < 0.004 && Math.abs(A.b - B.b) < 0.004
+                   && Math.abs(A.a - B.a) < 0.004
+        }
         function sameColor(a, b, msg) {
             var A = Qt.color(a), B = Qt.color(b)
-            verify(Math.abs(A.r - B.r) < 0.004 && Math.abs(A.g - B.g) < 0.004 && Math.abs(A.b - B.b) < 0.004
-                   && Math.abs(A.a - B.a) < 0.004, msg + ": " + A + " != " + B + " (a " + A.a + " / " + B.a + ")")
+            verify(colorClose(A, B), msg + ": " + A + " != " + B + " (a " + A.a + " / " + B.a + ")")
+        }
+        // R13: the colour where its tween (slow effects, 412 ms) ends, waited for (5 s at most) instead of a fixed
+        // wait of the wall clock, which a loaded host overruns; then the same check
+        function settledColor(item, prop, b, msg) {
+            tryVerify(function () { return colorClose(item[prop], b) }, 5000)
+            sameColor(item[prop], b, msg)
         }
         function pixelNear(img, x, y, hex, tol, msg) {
             var p = img.pixel(x, y), c = Qt.color(hex)
@@ -41,6 +51,18 @@ Item {
         }
         function make(src) {
             return Qt.createQmlObject('import QtQuick; import org.asteroid.controls; ' + src, host)
+        }
+        // R13: a spring's motion in its own time (as tst_controls.qml): a WearSpring with nothing to move, started
+        // in the same turn as the motion and before it, is advanced first in every frame from the same start; its
+        // value (1 - (1 + t) e^-t) gives the motion's elapsed ms in a frame of it
+        WearSpring { id: motionClock; stiffness: 1; dampingRatio: 1; visibilityThreshold: 1e-9 }
+        function motionMs() {
+            var v = motionClock.value, lo = 0, hi = 60
+            for (var i = 0; i < 80; i++) {
+                var t = (lo + hi) / 2
+                if (1 - (1 + t) * Math.exp(-t) < v) lo = t; else hi = t
+            }
+            return Math.round((lo + hi) / 2 * 1000)
         }
 
         function test_1_tokens() {
@@ -81,15 +103,41 @@ Item {
             sameColor(r.containerColor, "#2F3036", "off surfaceContainer")
             sameColor(r.contentColor, "#E8E7EE", "label onSurface")
             sameColor(r.secondaryContentColor, "#DBE2F9", "second line primary")
-            r.checked = true
             // N61-07: the gradient runs on a WearSpring (slow effects 1.0/260): 99 % at
             // 412 ms, at rest (its 0.001 visibility threshold) at about 573 ms of spring
             // time, which lags the wall clock under a loaded qemu (r2gh: 0.258 at 200 ms,
             // short of 1 at 600 ms, 3 runs of 21 on e43d1cb and this tree): seen moving,
-            // then at rest, each within a bound
-            tryVerify(function() { return r.checkedGradient > 0.3 && r.checkedGradient < 1 }, 600,
-                      "gradient on the slow spring, part way: " + r.checkedGradient)
-            tryCompare(r, "checkedGradient", 1, 1500, "on: full gradient at rest")
+            // then at rest, each within a bound. R13: the bounds in the spring's own time
+            // (a 600 ms bound of the wall clock still missed it at load 40: "part way: 0"):
+            // every frame on the 1.0/260 spring at its time, part way within 600 ms of it,
+            // at rest by 1500 ms of it; a run with no frame part way again (5 tries at most)
+            var fr = [], k = Motion.standard.slowEffects.stiffness
+            var partWay = function (f) { return f.ms < 600 && f.v > 0.3 && f.v < 1 }
+            compare(k, 260, "slow effects 1.0/260")
+            for (var attempt = 0; attempt < 5; attempt++) {
+                r.checked = false
+                tryCompare(r, "checkedGradient", 0, 5000, "off at rest")
+                fr = []
+                var rec = function () { fr.push({ ms: motionMs(), v: r.checkedGradient }) }
+                r.checkedGradientChanged.connect(rec)
+                motionClock.snapTo(0)
+                motionClock.animateTo(1, 0)
+                r.checked = true
+                tryCompare(r, "checkedGradient", 1, 5000, "on: full gradient at rest")
+                r.checkedGradientChanged.disconnect(rec)
+                if (fr.some(partWay))
+                    break
+            }
+            verify(fr.some(partWay), "gradient on the slow spring, part way within 600 ms of it (5 tries): "
+                   + JSON.stringify(fr))
+            for (var i = 0; i < fr.length; i++) {
+                var wt = Math.sqrt(k) * fr[i].ms / 1000, at = 1 - (1 + wt) * Math.exp(-wt)
+                if (fr[i].v < 1)
+                    verify(fr[i].ms > 0 && Math.abs(fr[i].v - at) < 1e-6,
+                           "on the 1.0/260 spring at " + fr[i].ms + " ms: " + fr[i].v + " != " + at)
+                else
+                    verify(fr[i].ms <= 1500 && 1 - at < 0.001, "at rest within 0.001 by 1500 ms: at " + fr[i].ms + " ms")
+            }
             sameColor(r.containerColor, "#2F3036", "checked keeps surfaceContainer")
             sameColor(r.contentColor, "#E8E7EE", "checked label onSurface (S21)")
             sameColor(r.secondaryContentColor, "#DBE2F9", "checked second line primary")
@@ -99,9 +147,9 @@ Item {
             r.enabled = false
             wait(500)
             sameColor(r.containerColor, "#2F3036", "disabled container stays")
-            sameColor(r.contentColor, "#80868B", "disabled label #80868B")
-            sameColor(r.secondaryContentColor, "#80868B", "disabled second line #80868B")
-            sameColor(r.iconColor, "#80868B", "disabled icon #80868B")
+            settledColor(r, "contentColor", "#80868B", "disabled label #80868B")
+            settledColor(r, "secondaryContentColor", "#80868B", "disabled second line #80868B")
+            settledColor(r, "iconColor", "#80868B", "disabled icon #80868B")
         }
 
         // rendered against S21: the same chip box, sampled where stock has no text
@@ -114,7 +162,10 @@ Item {
             pixelNear(img, 30, 174, "#2F3036", 1, "unchecked flat at x 30")
             pixelNear(img, 355, 174, "#2F3036", 1, "unchecked flat at x 355")
             r.checked = true
-            wait(600)
+            // R13: the gradient's slow effects spring (1.0/260) rests at about 573 ms of its own time: waited for,
+            // not a fixed 600 ms of the wall clock (30 ms to spare, overrun under load); the switch's faster spring,
+            // started in the same frame, rests first
+            tryCompare(r, "checkedGradient", 1, 5000, "on: full gradient at rest")
             waitForRendering(r)
             img = grabImage(top)
             img.save("shots/row-on.png")
@@ -161,28 +212,30 @@ Item {
             sameColor(r.containerColor, "#404759", "M3 radio selected primaryContainer")
             compare(c.checkedGradient, 0, "M3 checkbox: no gradient")
             Theme.materialVersion = 2
-            wait(600)
-            sameColor(c.containerColor, "#303133", "M2 checkbox surface")
-            sameColor(c.contentColor, "#FFFFFF", "M2 checkbox label")
-            sameColor(c.secondaryContentColor, "#FFFFFF", "M2 checkbox second line")
-            sameColor(c.iconColor, "#FFFFFF", "M2 checkbox icon")
+            // R13: the gradients' slow effects springs (1.0/260) rest at about 573 ms of their own time and the
+            // colour tweens end at 412 ms: waited for (5 s at most), not a fixed 600 ms of the wall clock, which a
+            // loaded host overran ("M2 checkbox gradient")
+            tryCompare(c, "checkedGradient", 1, 5000, "M2 checkbox gradient")
+            tryCompare(r, "checkedGradient", 1, 5000, "M2 radio gradient")
+            settledColor(c, "containerColor", "#303133", "M2 checkbox surface")
+            settledColor(c, "contentColor", "#FFFFFF", "M2 checkbox label")
+            settledColor(c, "secondaryContentColor", "#FFFFFF", "M2 checkbox second line")
+            settledColor(c, "iconColor", "#FFFFFF", "M2 checkbox icon")
             compare(c.checkedGradient, 1, "M2 checkbox gradient")
-            sameColor(c.boxColor, "#FDE293", "M2 box secondary")
-            sameColor(c.checkColor, "#303133", "M2 check onSecondary")
-            sameColor(r.containerColor, "#303133", "M2 radio surface")
-            sameColor(r.secondaryContentColor, "#FFFFFF", "M2 radio second line")
-            sameColor(r.iconColor, "#FFFFFF", "M2 radio icon")
-            sameColor(r.controlColor, "#FDE293", "M2 radio secondary")
+            settledColor(c, "boxColor", "#FDE293", "M2 box secondary")
+            settledColor(c, "checkColor", "#303133", "M2 check onSecondary")
+            settledColor(r, "containerColor", "#303133", "M2 radio surface")
+            settledColor(r, "secondaryContentColor", "#FFFFFF", "M2 radio second line")
+            settledColor(r, "iconColor", "#FFFFFF", "M2 radio icon")
+            settledColor(r, "controlColor", "#FDE293", "M2 radio secondary")
             compare(r.checkedGradient, 1, "M2 radio gradient")
             c.checked = false
             r.checked = false
-            wait(600)
-            compare(c.checkedGradient, 0, "M2 unchecked: no gradient")
-            sameColor(c.boxColor, Qt.rgba(1, 1, 1, 0.6), "M2 unchecked box onSurface 60 %")
-            sameColor(r.controlColor, Qt.rgba(1, 1, 1, 0.6), "M2 unselected ring onSurface 60 %")
+            tryCompare(c, "checkedGradient", 0, 5000, "M2 unchecked: no gradient")
+            settledColor(c, "boxColor", Qt.rgba(1, 1, 1, 0.6), "M2 unchecked box onSurface 60 %")
+            settledColor(r, "controlColor", Qt.rgba(1, 1, 1, 0.6), "M2 unselected ring onSurface 60 %")
             c.enabled = false
-            wait(500)
-            sameColor(c.contentColor, "#80868B", "M2 disabled #80868B")
+            settledColor(c, "contentColor", "#80868B", "M2 disabled #80868B")
         }
 
         // a transparent row (the face editor's toggles, WearChipButtonTransparent):
@@ -211,8 +264,8 @@ Item {
             wait(600)
             compare(r.checkedGradient, 1, "enabled: full")
             r.enabled = false
-            wait(600)
-            compare(r.checkedGradient, 0.38, "disabled: 38 %")
+            // R13: the slow effects spring at rest (about 573 ms of its own time), waited for, not a fixed 600 ms
+            tryCompare(r, "checkedGradient", 0.38, 5000, "disabled: 38 %")
             waitForRendering(r)
             var img = grabImage(top)
             img.save("shots/row-disabled-on.png")
@@ -221,13 +274,12 @@ Item {
             var tt = (x * 344 + y * 104) / (344 * 344 + 104 * 104) * 0.325 * 0.38
             var e = Qt.tint("#2F3036", Qt.rgba(0xDB / 255, 0xE2 / 255, 0xF9 / 255, tt))
             pixelNear(img, 355, 174, Qt.rgba(e.r, e.g, e.b, 1).toString(), 3, "38 % gradient end")
+            // R13: the slow effects spring at rest (about 573 ms of its own time), waited for, not a fixed 600 ms
             r.checked = false
-            wait(600)
-            compare(r.checkedGradient, 0, "disabled unchecked: none")
+            tryCompare(r, "checkedGradient", 0, 5000, "disabled unchecked: none")
             r.enabled = true
             r.checked = true
-            wait(600)
-            compare(r.checkedGradient, 1, "enabled again: full")
+            tryCompare(r, "checkedGradient", 1, 5000, "enabled again: full")
             Theme.materialVersion = 2
             var c = make('CheckboxButton { y: 240; width: 344; text: "Mon"; checked: true; enabled: false }')
             var d = make('RadioButton { y: 240; width: 344; text: "One"; checked: true; enabled: false }')

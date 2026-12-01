@@ -17,10 +17,14 @@ TestCase {
     function near(a, b, tol, msg) {
         verify(Math.abs(a - b) <= tol, msg + ": " + a + " != " + b + " (tol " + tol + ")")
     }
+    function colorClose(a, b) {
+        var A = Qt.color(a), B = Qt.color(b)
+        return Math.abs(A.r - B.r) < 0.004 && Math.abs(A.g - B.g) < 0.004 && Math.abs(A.b - B.b) < 0.004
+               && Math.abs(A.a - B.a) < 0.004
+    }
     function sameColor(a, b, msg) {
         var A = Qt.color(a), B = Qt.color(b)
-        verify(Math.abs(A.r - B.r) < 0.004 && Math.abs(A.g - B.g) < 0.004 && Math.abs(A.b - B.b) < 0.004
-               && Math.abs(A.a - B.a) < 0.004, msg + ": " + A + " != " + B + " (a " + A.a + " / " + B.a + ")")
+        verify(colorClose(A, B), msg + ": " + A + " != " + B + " (a " + A.a + " / " + B.a + ")")
     }
     function rgba(hex, a) { var c = Qt.color(hex); return Qt.rgba(c.r, c.g, c.b, a) }
     function cleanup() { mouseRelease(tc, 1, 1) }
@@ -30,6 +34,94 @@ TestCase {
         while (h.parent !== tc) h = h.parent
         for (var i = 0; i < tc.children.length; i++)
             tc.children[i].visible = tc.children[i] === h
+    }
+
+    // ---- R13: a spring's motion read in its own time ----
+    // A WearSpring with nothing to move runs on the Qt animation timer of the controls' springs. Started in the
+    // same turn as a motion and before it, it starts from the same frame and is advanced first in every frame, so
+    // its value read in a frame of the motion gives the motion's own elapsed ms (its closed form 1 - (1 + t) e^-t
+    // inverted). A check "at 250 ms" then holds at 250 ms of the spring, however late a loaded host draws the
+    // frames: a wait of the wall clock lands anywhere from 50 ms ahead (Qt starts a new animation at the last
+    // frame when that was under 50 ms ago) to hundreds of ms behind (frames that come late).
+    WearSpring { id: motionClock; stiffness: 1; dampingRatio: 1; visibilityThreshold: 1e-9 }
+    // the same for QML animations: a linear NumberAnimation on the QML animation timer (ms since qmlClock.restart())
+    property real clockMs: 0
+    NumberAnimation { id: qmlClock; target: tc; property: "clockMs"; from: 0; to: 600000; duration: 600000 }
+    // a cubic bezier easing [x1, y1, x2, y2] at time fraction x (the curve's y where its x is x)
+    function bezierAt(c, x) {
+        if (x <= 0)
+            return 0
+        if (x >= 1)
+            return 1
+        var lo = 0, hi = 1, u = 0.5
+        for (var i = 0; i < 50; i++) {
+            u = (lo + hi) / 2
+            var bx = 3 * (1 - u) * (1 - u) * u * c[0] + 3 * (1 - u) * u * u * c[2] + u * u * u
+            if (bx < x)
+                lo = u
+            else
+                hi = u
+        }
+        return 3 * (1 - u) * (1 - u) * u * c[1] + 3 * (1 - u) * u * u * c[3] + u * u * u
+    }
+    function motionMs() {
+        var v = motionClock.value, lo = 0, hi = 60
+        for (var i = 0; i < 80; i++) {
+            var t = (lo + hi) / 2
+            if (1 - (1 + t) * Math.exp(-t) < v) lo = t; else hi = t
+        }
+        return Math.round((lo + hi) / 2 * 1000)
+    }
+    // a critically damped spring of stiffness k released at rest: the part of the way covered after ms
+    function springAt(k, ms) { var wt = Math.sqrt(k) * ms / 1000; return 1 - (1 + wt) * Math.exp(-wt) }
+    // every value item[prop] takes after start() until it is end, with the motion's ms: [{ ms, v }]. reset()
+    // puts it at rest where it starts. Tried again (5 times at most) when a loaded host drew no frame between
+    // the start and the rest.
+    function springFrames(item, prop, reset, start, end) {
+        var frames = []
+        for (var attempt = 0; attempt < 5 && frames.length < 2; attempt++) {
+            reset()
+            frames = []
+            var rec = function () { frames.push({ ms: motionMs(), v: item[prop] }) }
+            item[prop + "Changed"].connect(rec)
+            motionClock.snapTo(0)
+            motionClock.animateTo(1, 0)
+            start()
+            tryCompare(item, prop, end, 5000, prop + " at rest at " + end)
+            item[prop + "Changed"].disconnect(rec)
+        }
+        return frames
+    }
+    // every frame of a spring's motion after start() until item[prop] is within tol of end (5 s at most): each one
+    // from ms of the motion's own time on is there (a spring at rest by ms)
+    function restsBy(item, prop, start, end, ms, tol, what) {
+        var frames = []
+        var rec = function () { frames.push({ ms: motionMs(), v: item[prop] }) }
+        item[prop + "Changed"].connect(rec)
+        motionClock.snapTo(0)
+        motionClock.animateTo(1, 0)
+        start()
+        tryVerify(function () { return Math.abs(item[prop] - end) <= tol }, 5000, what + ": " + item[prop])
+        item[prop + "Changed"].disconnect(rec)
+        for (var i = 0; i < frames.length; i++)
+            verify(frames[i].ms < ms || Math.abs(frames[i].v - end) <= tol,
+                   what + " by " + ms + " ms: " + frames[i].v + " at " + frames[i].ms + " ms")
+    }
+    // each frame on the way lies on the 1.0/k spring from rest (from -> to) at its own ms; the last one is the
+    // rest, the spring within its visibility threshold thr of the end
+    function checkSpring(frames, k, thr, from, to, what) {
+        verify(frames.length > 1, what + ": a frame on the way (5 tries): " + JSON.stringify(frames))
+        for (var i = 0; i < frames.length; i++) {
+            var f = frames[i], s = springAt(k, f.ms)
+            if (i < frames.length - 1) {
+                verify(f.ms > 0, what + ": moved in a frame, not at the start: " + f.v)
+                near(f.v, from + (to - from) * s, 1e-6, what + " at " + f.ms + " ms of the 1.0/" + k + " spring")
+            } else {
+                compare(f.v, to, what + ": the last frame at rest")
+                verify(Math.abs(to - from) * (1 - s) < thr, what + ": at rest within " + thr + " of the end at "
+                       + f.ms + " ms: " + s)
+            }
+        }
     }
 
     // ---- density ----
@@ -50,21 +142,56 @@ TestCase {
         compare(ripple.growDuration, 450, "grow 450 ms")
         compare(ripple.fadeDuration, 375, "fade 375 ms")
         verify(!ripple.visible, "nothing drawn at rest")
-        mousePress(rippleArea, 20, 30)
-        verify(ripple.visible, "drawn while pressed")
-        near(ripple._cx, 20, 0.5, "ripple centred on the press x")
-        near(ripple._cy, 30, 0.5, "ripple centred on the press y")
-        near(ripple.coverRadius, Math.sqrt(180 * 180 + 74 * 74), 0.5, "grows to the farthest corner")
-        wait(225)
-        verify(ripple.circleRadius > 0.5 * ripple.coverRadius && ripple.circleRadius < ripple.coverRadius,
-               "half way through (0.4,0,0.2,1) at 225 ms: " + ripple.circleRadius)
-        wait(300)
-        near(ripple.circleRadius, ripple.coverRadius, 0.5, "covers the control after 450 ms")
-        compare(ripple.fade, 1, "full while held")
-        mouseRelease(rippleArea, 20, 30)
-        wait(190)
-        near(ripple.fade, 0.5, 0.15, "linear fade, half at 187 ms")
-        wait(260)
+        // R13: the grow and the fade in their own time (qmlClock, restarted in the turn of the press / release,
+        // before the tween starts): every frame on its curve, half way through at 225 ms, covering from 450 ms,
+        // half faded at 187 ms, gone from 375 ms. Waits of the wall clock looked before or after the frames a
+        // loaded host drew ("linear fade, half at 187 ms: 0.66"). A run with no frame inside the grow or the fade
+        // is run again (5 tries at most)
+        var grow = [], fade = [], c = 0
+        var growing = function (g) { return g.r > 0 && g.r < c - 0.5 }
+        var fading = function (f) { return f.f > 0 && f.f < 1 }
+        for (var attempt = 0; attempt < 5; attempt++) {
+            if (attempt > 0)
+                console.log("R13 test_ripple: no frame inside the grow or the fade, again")
+            grow = []
+            fade = []
+            var rg = function () { grow.push({ ms: tc.clockMs, r: ripple.circleRadius }) }
+            ripple.circleRadiusChanged.connect(rg)
+            qmlClock.restart()
+            mousePress(rippleArea, 20, 30)
+            verify(ripple.visible, "drawn while pressed")
+            near(ripple._cx, 20, 0.5, "ripple centred on the press x")
+            near(ripple._cy, 30, 0.5, "ripple centred on the press y")
+            near(ripple.coverRadius, Math.sqrt(180 * 180 + 74 * 74), 0.5, "grows to the farthest corner")
+            c = ripple.coverRadius
+            tryVerify(function () { return Math.abs(ripple.circleRadius - c) <= 0.5 }, 5000, "the grow ends")
+            ripple.circleRadiusChanged.disconnect(rg)
+            compare(ripple.fade, 1, "full while held")
+            var rf = function () { fade.push({ ms: tc.clockMs, f: ripple.fade }) }
+            ripple.fadeChanged.connect(rf)
+            qmlClock.restart()
+            mouseRelease(rippleArea, 20, 30)
+            tryVerify(function () { return !ripple.running }, 5000, "the fade ends")
+            ripple.fadeChanged.disconnect(rf)
+            if (grow.some(growing) && fade.some(fading))
+                break
+        }
+        verify(grow.some(growing), "a frame of the grow on the way (5 tries): " + JSON.stringify(grow))
+        verify(fade.some(fading), "a frame of the fade on the way (5 tries): " + JSON.stringify(fade))
+        for (var i = 0; i < grow.length; i++) {
+            var g = grow[i]
+            near(g.r, c * bezierAt(Motion.easing.legacy, g.ms / 450), 0.5,
+                 "the grow at " + g.ms + " ms on (0.4,0,0.2,1) over 450 ms (half way through at 225 ms)")
+            if (g.ms >= 450)
+                near(g.r, c, 0.5, "covers the control after 450 ms")
+        }
+        for (var j = 0; j < fade.length; j++) {
+            var f = fade[j]
+            verify(f.ms > 0, "the fade moves in frames, not at the release: " + f.f)
+            near(f.f, Math.max(0, 1 - f.ms / 375), 0.01, "linear fade at " + f.ms + " ms (half at 187 ms)")
+            if (f.ms >= 375)
+                compare(f.f, 0, "gone after 375 ms")
+        }
         compare(ripple.fade, 0, "gone after 375 ms")
         verify(!ripple.visible && !ripple.running, "invisible and idle after the fade")
     }
@@ -168,11 +295,15 @@ TestCase {
         sameColor(sw.trackColor, Qt.tint("#2F3036", rgba("#E8E7EE", 0.38)), "off track onSurface 38 % over surfaceContainer")
         sameColor(sw.thumbColor, "#8B8B8F", "off thumb #8B8B8F")
         compare(Motion.springDuration(Motion.standard.fastEffects.stiffness), 177, "one 177 ms transition")
-        sw.checked = true
-        wait(90)
-        verify(sw.progress > 0.3 && sw.progress < 1, "moving at 90 ms: " + sw.progress)
         // motion G5 G6 (eea477a): a WearSpring (fast effects 1.0/1400), not a 177 ms
-        // tween: 99 % at 177 ms, at rest (its 0.001 visibility threshold) at about 250 ms
+        // tween: 99 % at 177 ms, at rest (its 0.001 visibility threshold) at about 250 ms.
+        // R13: every frame in the spring's own time (a wait of the wall clock overran it under load)
+        compare(Motion.standard.fastEffects.stiffness, 1400, "fast effects 1.0/1400")
+        var fr = springFrames(sw, "progress", function () { sw.checked = false; tryCompare(sw, "progress", 0, 5000) },
+                              function () { sw.checked = true }, 1)
+        checkSpring(fr, 1400, 0.001, 0, 1, "the thumb")
+        for (var i = 0; i < fr.length; i++)
+            verify(fr[i].ms < 90 || fr[i].v > 0.3, "moving at 90 ms: " + fr[i].v + " at " + fr[i].ms + " ms")
         tryCompare(sw, "progress", 1, 1000, "at rest on the fast effects spring")
         compare(sw.thumbSize, 28, "on thumb 14 dp")
         compare(sw.thumbCenter, 34, "on thumb centre 17 dp")
@@ -220,35 +351,45 @@ TestCase {
         compare(Theme.size.radioStroke, 4, "ring stroke 2 dp")
         compare(Theme.size.radioDot, 20, "dot 10 dp")
         radio.checked = false
-        wait(250)
-        compare(radio.dotScale, 0, "no dot unselected")
+        tryCompare(radio, "dotScale", 0, 5000, "no dot unselected")
         sameColor(radio.controlColor, "#A5A5AC", "ring outline unselected")
-        mouseClick(radio)
-        compare(radio.checked, true, "tap selects")
-        mouseClick(radio)
-        compare(radio.checked, true, "a second tap does not unselect")
         // motion G5 G6 (eea477a): the dot grows on a WearSpring (fast effects 1.0/1400),
         // not a 177 ms tween: 99 % at 177 ms, at rest (its 0.001 visibility
-        // threshold) at about 250 ms
-        wait(250)
-        verify(radio.dotScale > 0.99, "dot grown: " + radio.dotScale)
+        // threshold) at about 250 ms. R13: every frame in the spring's own time (a 250 ms
+        // wait of the wall clock overran it under load)
+        var fr = springFrames(radio, "dotScale",
+                              function () { radio.checked = false; tryCompare(radio, "dotScale", 0, 5000) },
+                              function () {
+                                  mouseClick(radio)
+                                  compare(radio.checked, true, "tap selects")
+                                  mouseClick(radio)
+                                  compare(radio.checked, true, "a second tap does not unselect")
+                              }, 1)
+        checkSpring(fr, 1400, 0.001, 0, 1, "the dot")
+        for (var i = 0; i < fr.length; i++)
+            verify(fr[i].ms < 250 || fr[i].v > 0.99, "dot grown by 250 ms: " + fr[i].v + " at " + fr[i].ms + " ms")
         tryCompare(radio, "dotScale", 1, 1000, "at rest on the fast effects spring")
         sameColor(radio.controlColor, "#DBE2F9", "ring primary selected")
-        wait(300)
+        // the row's colour tween (slow effects, 412 ms) ends where it is checked: waited for, not a fixed 550 ms
+        // after the tap (R13)
+        tryVerify(function () { return colorClose(radio.containerColor, "#404759") }, 5000)
         sameColor(radio.containerColor, "#404759", "selected row primaryContainer")
     }
     function test_checkboxRow() {
         only(check)
         check.checked = false
-        wait(250)
+        tryCompare(check, "progress", 0, 5000, "unchecked at rest")
         sameColor(check.boxColor, "#A5A5AC", "unchecked outline")
-        mouseClick(check)
-        compare(check.checked, true, "tap checks")
         // motion G5 G6 (eea477a): the tick runs on a WearSpring (fast effects 1.0/1400),
         // not a 177 ms tween: 99 % at 177 ms, at rest (its 0.001 visibility
-        // threshold) at about 250 ms
-        wait(250)
-        verify(check.progress > 0.99, "tick drawn: " + check.progress)
+        // threshold) at about 250 ms. R13: every frame in the spring's own time (a 250 ms
+        // wait of the wall clock overran it under load: "tick drawn: 0.96")
+        var fr = springFrames(check, "progress",
+                              function () { check.checked = false; tryCompare(check, "progress", 0, 5000) },
+                              function () { mouseClick(check); compare(check.checked, true, "tap checks") }, 1)
+        checkSpring(fr, 1400, 0.001, 0, 1, "the tick")
+        for (var i = 0; i < fr.length; i++)
+            verify(fr[i].ms < 250 || fr[i].v > 0.99, "tick drawn by 250 ms: " + fr[i].v + " at " + fr[i].ms + " ms")
         tryCompare(check, "progress", 1, 1000, "at rest on the fast effects spring")
         sameColor(check.boxColor, "#DBE2F9", "checked box primary")
         sameColor(check.checkColor, "#404759", "check mark primaryContainer")
@@ -416,11 +557,12 @@ TestCase {
         only(ib)
         var box = ib.children[0]
         compare(box.radius, 52, "circle at rest")
-        mousePress(ib, 52, 52)
-        wait(150)
+        // R13: by 150 and 900 ms of the springs' own time (waits of the wall clock overran them under load:
+        // "pressed: small corners (spring 12600): 52 != 16")
+        restsBy(box, "radius", function () { mousePress(ib, 52, 52) }, Theme.shape.small, 150, 1,
+                "pressed: small corners (spring 12600)")
         near(box.radius, Theme.shape.small, 1, "pressed: small corners (spring 12600)")
-        mouseRelease(ib, 52, 52)
-        wait(900)
+        restsBy(box, "radius", function () { mouseRelease(ib, 52, 52) }, 52, 900, 0.5, "back to a circle (spring 260)")
         near(box.radius, 52, 0.5, "back to a circle (spring 260)")
     }
 
@@ -458,14 +600,17 @@ TestCase {
         near(gs.ellipseHeight, 0.5 * (58 * 2 + 1.42 * (46 - 92)) + 0.5 * 46, 0.01, "ellipse lerps to the height")
         compare(edge.anchors.bottomMargin, 6, "3 dp above the edge")
         // reveal: held back by the scroll left
-        edgeList.contentY = 0
-        wait(400)
+        // R13: each at rest by 400 ms of the spring's own time (stiffness 400 settles in 332 ms), not after 400 ms of
+        // the wall clock, which a loaded host overran ("grows as the end nears (112 - 50): 24.4 != 62")
+        restsBy(edge, "shownHeight", function () { edgeList.contentY = 0 }, 0, 400, 0, "hidden far from the end")
         compare(edge.shownHeight, 0, "hidden far from the end")
-        edgeList.contentY = edgeList.contentHeight + edgeList.bottomMargin - edgeList.height - 50
-        wait(400)
+        restsBy(edge, "shownHeight", function () {
+            edgeList.contentY = edgeList.contentHeight + edgeList.bottomMargin - edgeList.height - 50 }, 62, 400, 0.5,
+            "grows as the end nears (112 - 50)")
         near(edge.shownHeight, 62, 0.5, "grows as the end nears (112 - 50)")
-        edgeList.contentY = edgeList.contentHeight + edgeList.bottomMargin - edgeList.height
-        wait(400)
+        restsBy(edge, "shownHeight", function () {
+            edgeList.contentY = edgeList.contentHeight + edgeList.bottomMargin - edgeList.height }, 112, 400, 0,
+            "full at the end")
         compare(edge.shownHeight, 112, "full at the end")
         compare(Motion.springDuration(400), 332, "settles with stiffness 400")
     }
