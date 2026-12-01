@@ -33,6 +33,8 @@ class DeviceSpecs : public QObject
     Q_PROPERTY(bool needsBurnInProtection READ needsBurnInProtection CONSTANT)
     Q_PROPERTY(bool hasWlan READ hasWlan CONSTANT)
     Q_PROPERTY(bool hasSpeaker READ hasSpeaker CONSTANT)
+    // a mobile (LTE) modem: Capabilities/HAS_CELLULAR of machine.conf, false when not set
+    Q_PROPERTY(bool hasCellular READ hasCellular CONSTANT)
     Q_PROPERTY(QString hostname READ hostname CONSTANT)
     Q_PROPERTY(QString machineName READ machineName CONSTANT)
     Q_PROPERTY(QString buildID READ buildID CONSTANT)
@@ -51,6 +53,7 @@ public:
     bool needsBurnInProtection();
     bool hasWlan();
     bool hasSpeaker();
+    bool hasCellular();
     QString hostname() const;
     QString machineName() const;
     QString buildID() const;

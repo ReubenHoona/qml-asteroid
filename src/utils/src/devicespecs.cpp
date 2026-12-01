@@ -87,6 +87,11 @@ bool DeviceSpecs::hasSpeaker()
     return m_settings.value("Capabilities/HAS_SPEAKER", false).toBool();
 }
 
+bool DeviceSpecs::hasCellular()
+{
+    return m_settings.value("Capabilities/HAS_CELLULAR", false).toBool();
+}
+
 QString DeviceSpecs::hostname() const
 {
     return m_hostname;
