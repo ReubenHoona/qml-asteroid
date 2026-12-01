@@ -448,5 +448,13 @@
             <numerusform>‏‫%n ثانية</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>يُرجى الانتقال للأسفل لضبط الوقت</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>يُرجى الانتقال للأسفل لضبط التاريخ</translation>
+    </message>
 </context>
 </TS>

@@ -436,5 +436,13 @@
             <numerusform>%n సెకన్లు</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>సమయాన్ని సెట్ చేయడానికి స్క్రోల్ చేయండి</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>తేదీని సెట్ చేయడానికి స్క్రోల్ చేయండి</translation>
+    </message>
 </context>
 </TS>

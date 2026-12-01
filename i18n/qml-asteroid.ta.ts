@@ -436,5 +436,13 @@
             <numerusform>%n வினாடிகள்</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>நேரத்தை அமைக்க ஸ்க்ரோல் செய்யவும்</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>தேதியை அமைக்க ஸ்க்ரோல் செய்யவும்</translation>
+    </message>
 </context>
 </TS>

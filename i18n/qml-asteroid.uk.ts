@@ -439,5 +439,13 @@
             <numerusform>%n секунд</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Прокрутіть, щоб вибрати час</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Прокрутіть, щоб вибрати дату</translation>
+    </message>
 </context>
 </TS>

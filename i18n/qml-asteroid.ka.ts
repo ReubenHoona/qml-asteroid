@@ -436,5 +436,13 @@
             <numerusform>%n წამი</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>დროის დასაყენებლად გადაადგილდით</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>თარიღის დასაყენებლად გადაადგილდით</translation>
+    </message>
 </context>
 </TS>

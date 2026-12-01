@@ -433,5 +433,13 @@
             <numerusform>%n Saniye</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Saati ayarlamak için kaydırın</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Tarihi ayarlamak için kaydırın</translation>
+    </message>
 </context>
 </TS>

@@ -436,5 +436,13 @@
             <numerusform>%n ວິນາທີ</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>ເລື່ອນເພື່ອຕັ້ງຄ່າເວລາ</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>ເລື່ອນເພື່ອຕັ້ງຄ່າວັນທີ</translation>
+    </message>
 </context>
 </TS>

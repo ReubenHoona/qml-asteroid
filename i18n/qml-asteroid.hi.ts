@@ -436,5 +436,13 @@
             <numerusform>%n सेकंड</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>समय सेट करने के लिए स्क्रोल करें</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>तारीख सेट करने के लिए स्क्रोल करें</translation>
+    </message>
 </context>
 </TS>

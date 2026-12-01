@@ -433,5 +433,13 @@
             <numerusform>%n 秒</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>滚动即可设置时间</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>滚动即可设置日期</translation>
+    </message>
 </context>
 </TS>

@@ -436,5 +436,13 @@
             <numerusform>%n δευτερόλεπτα</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Κάντε κύλιση για να ορίσετε την ώρα</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Κάντε κύλιση για να ορίσετε την ημερομηνία</translation>
+    </message>
 </context>
 </TS>

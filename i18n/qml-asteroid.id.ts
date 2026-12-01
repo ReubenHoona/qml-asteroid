@@ -433,5 +433,13 @@
             <numerusform>%n Detik</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Scroll untuk menyetel waktu</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Scroll untuk menyetel tanggal</translation>
+    </message>
 </context>
 </TS>

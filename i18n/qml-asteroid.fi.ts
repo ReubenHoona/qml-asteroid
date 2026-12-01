@@ -436,5 +436,13 @@
             <numerusform>%n sekuntia</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Aseta aika vierittämällä</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Aseta päivä vierittämällä</translation>
+    </message>
 </context>
 </TS>

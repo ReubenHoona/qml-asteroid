@@ -436,5 +436,13 @@
             <numerusform>%n saniyə</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Vaxt təyin etmək üçün sürüşdürün</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Tarix təyin etmək üçün sürüşdürün</translation>
+    </message>
 </context>
 </TS>

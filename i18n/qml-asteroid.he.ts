@@ -436,5 +436,13 @@
             <numerusform>‏‫%n שניות</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>צריך לגלול כדי להגדיר שעה</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>צריך לגלול כדי להגדיר תאריך</translation>
+    </message>
 </context>
 </TS>

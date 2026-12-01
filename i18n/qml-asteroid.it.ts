@@ -436,5 +436,13 @@
             <numerusform>%n secondi</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Scorri per impostare l&apos;ora</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Scorri per impostare la data</translation>
+    </message>
 </context>
 </TS>

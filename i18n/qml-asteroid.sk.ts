@@ -439,5 +439,13 @@
             <numerusform>%n sekúnd</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Nastavte čas posunutím</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Nastavte dátum posunutím</translation>
+    </message>
 </context>
 </TS>

@@ -433,5 +433,13 @@
             <numerusform>%n másodperc</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Görgessen az idő beállításához</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Görgessen a dátum beállításához</translation>
+    </message>
 </context>
 </TS>

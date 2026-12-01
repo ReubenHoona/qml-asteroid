@@ -433,5 +433,13 @@
             <numerusform>%n 秒</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>時刻を設定するにはスクロールします</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>日付を設定するにはスクロールします</translation>
+    </message>
 </context>
 </TS>

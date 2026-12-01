@@ -436,5 +436,13 @@
             <numerusform>%n sekunder</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Rull for å angi klokkeslett</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Rull for å angi dato</translation>
+    </message>
 </context>
 </TS>

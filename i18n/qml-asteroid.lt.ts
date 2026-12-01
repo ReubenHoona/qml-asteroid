@@ -439,5 +439,13 @@
             <numerusform>%n sekundžių</numerusform>
         </translation>
     </message>
+    <message id="id-ctl-time-picker-heading">
+        <source>Scroll to set time</source>
+        <translation>Slinkite, kad nustatytumėte laiką</translation>
+    </message>
+    <message id="id-ctl-date-picker-heading">
+        <source>Scroll to set date</source>
+        <translation>Slinkite, kad nustatytumėte datą</translation>
+    </message>
 </context>
 </TS>
