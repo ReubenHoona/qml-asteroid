@@ -69,6 +69,11 @@ Item {
         id: sb
         property string iconName
         property bool atLimit: false
+        // R12: what the screen reader calls it (the glyph alone said nothing: a silent stop); the Material 3
+        // controls' words for the + and - of a value (wear_m3c_slider_*_content_description)
+        property string a11yName
+        Accessible.role: Accessible.Button
+        Accessible.name: a11yName
         width: Theme.dp(60)
         height: Theme.dp(48)
         anchors.horizontalCenter: parent.horizontalCenter
@@ -99,6 +104,7 @@ Item {
     StepButton {
         id: increase
         iconName: "ios-add"
+        a11yName: qsTrId("id-ctl-slider-increase")
         atLimit: stepper.value >= stepper.to
         anchors.top: parent.top
         anchors.topMargin: Theme.margin.scaffoldVertical
@@ -107,6 +113,7 @@ Item {
     StepButton {
         id: decrease
         iconName: "ios-remove"
+        a11yName: qsTrId("id-ctl-slider-decrease")
         atLimit: stepper.value <= stepper.from
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.margin.scaffoldVertical

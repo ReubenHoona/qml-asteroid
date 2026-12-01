@@ -258,6 +258,19 @@ Item {
         }
     }
 
+    // R12: a Stepper (its + and - buttons)
+    Component {
+        id: stepperComp
+        Item {
+            id: stRoot
+            width: 384; height: 384
+            property alias agent: agent
+            property alias stepper: stepper
+            Stepper { id: stepper; anchors.fill: parent; from: 0; to: 10; value: 5 }
+            ScreenReaderAgent { id: agent; root: stRoot }
+        }
+    }
+
     // R12: a card in a SwipeToReveal (its Clear as a custom action), an item with click labels
     Component {
         id: actionsComp
@@ -737,6 +750,23 @@ Item {
             var ns = names(s.agent.nodes())
             verify(ns.indexOf("Decrease") >= 0, JSON.stringify(ns))
             verify(ns.indexOf("Increase") >= 0, JSON.stringify(ns))
+        }
+
+        // R12: the Stepper's buttons say what they do (the Material 3 controls' Increase / Decrease) and step it
+        function test_19b_stepper_buttons() {
+            var s = createTemporaryObject(stepperComp, top)
+            waitForRendering(s)
+            var ns = s.agent.nodes()
+            var inc = null
+            for (var i = 0; i < ns.length; i++)
+                if (ns[i].name === "Increase")
+                    inc = ns[i]
+            verify(inc !== null, JSON.stringify(names(ns)))
+            compare(inc.role, "button")
+            verify(names(ns).indexOf("Decrease") >= 0, JSON.stringify(names(ns)))
+            s.agent.at(inc.x + inc.width / 2, inc.y + inc.height / 2)
+            verify(s.agent.activate())
+            compare(s.stepper.value, 6)
         }
 
         // R12: custom actions (SwipeToReveal's Clear, run by the agent, not a click) and click labels
