@@ -415,5 +415,26 @@
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n Stunde</numerusform>
+            <numerusform>%n Stunden</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n Minute</numerusform>
+            <numerusform>%n Minuten</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n Sekunde</numerusform>
+            <numerusform>%n Sekunden</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

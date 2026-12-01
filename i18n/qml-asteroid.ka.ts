@@ -415,5 +415,26 @@
         <source>Done</source>
         <translation>მზადაა</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n საათი</numerusform>
+            <numerusform>%n საათი</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n წუთი</numerusform>
+            <numerusform>%n წუთი</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n წამი</numerusform>
+            <numerusform>%n წამი</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

@@ -125,10 +125,14 @@ PickerGroup {
             hour: twelveHour
                 ? { label: qsTrId("id-ctl-time-picker-hour"), count: 12, repeat: true, width: function() { return self.digitsWidth(2) },
                     text: function(o) { var v = o + 1; return v < 10 ? "0" + v : String(v) },
+                    spoken: function(o) { return self.spokenHours(o + 1) },
                     initial: function() { return self._options(self.hour, self.minute, self.second).hour } }
-                : twoDigitColumn(qsTrId("id-ctl-time-picker-hour"), 24, function() { return self._options(self.hour, 0, 0).hour }),
-            minute: twoDigitColumn(qsTrId("id-ctl-time-picker-minute"), 60, function() { return self.minute }),
-            second: twoDigitColumn(qsTrId("id-ctl-time-picker-second"), 60, function() { return self.second }),
+                : self._spoken(twoDigitColumn(qsTrId("id-ctl-time-picker-hour"), 24, function() { return self._options(self.hour, 0, 0).hour }),
+                               function(o) { return self.spokenHours(o) }),
+            minute: self._spoken(twoDigitColumn(qsTrId("id-ctl-time-picker-minute"), 60, function() { return self.minute }),
+                                 function(o) { return self.spokenMinutes(o) }),
+            second: self._spoken(twoDigitColumn(qsTrId("id-ctl-time-picker-second"), 60, function() { return self.second }),
+                                 function(o) { return self.spokenSeconds(o) }),
             period: { label: qsTrId("id-ctl-time-picker-period"), count: 2, repeat: false,
                       width: function() { return self.textsWidth(self._periodTexts) },
                       text: function(o) { return self._periodTexts[o] },
@@ -144,6 +148,18 @@ PickerGroup {
             out.push(c)
         }
         return out
+    }
+
+    /* R13: what the screen reader says for a column (stock's Material 3 TimePicker, createDescription: with a column
+       selected each column's content description is its value with its plural, wear_m3c_time_picker_*_content_
+       description: "7 Hours", "1 Minute"; the 12 hour column says 1 .. 12, its option + 1). The AM/PM column keeps
+       its label and the text it shows. */
+    function spokenHours(n) { return qsTrId("id-ctl-time-picker-hours-value", n) }
+    function spokenMinutes(n) { return qsTrId("id-ctl-time-picker-minutes-value", n) }
+    function spokenSeconds(n) { return qsTrId("id-ctl-time-picker-seconds-value", n) }
+    function _spoken(column, f) {
+        column.spoken = f
+        return column
     }
 
     property bool _done: false

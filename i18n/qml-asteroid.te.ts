@@ -415,5 +415,26 @@
         <source>Done</source>
         <translation>పూర్తయింది</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n గంట</numerusform>
+            <numerusform>%n గంటలు</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n నిమిషం</numerusform>
+            <numerusform>%n నిమిషాలు</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n సెకను</numerusform>
+            <numerusform>%n సెకన్లు</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

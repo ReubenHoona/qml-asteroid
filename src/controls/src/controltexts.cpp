@@ -19,9 +19,10 @@ namespace {
 /*
  * The controls' texts: the id, stock's English (the //% text lupdate reads, and the English built in) and,
  * in the comment, the stock string it is (the matcher fills i18n/qml-asteroid.<locale>.ts with that
- * string's translations: tools of pkg/R11-ui).
+ * string's translations: tools of pkg/R11-ui). A plural (QT_TRID_N_NOOP, qsTrId(id, n)) has its English
+ * "other" form and its "one" form (English: n == 1), as stock's plurals resource.
  */
-struct Text { const char *id; const char *english; };
+struct Text { const char *id; const char *english; const char *englishOne = nullptr; };
 const Text TEXTS[] = {
     // the Material 3 pickers (androidx.wear.compose.material3, in every stock app that has one)
     //% "Hour"
@@ -32,6 +33,14 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-ctl-time-picker-second"), "Second" }, // wear_m3c_time_picker_second
     //% "Period"
     { QT_TRID_NOOP("id-ctl-time-picker-period"), "Period" }, // wear_m3c_time_picker_period
+    // R13: a time picker's column as stock's Material 3 TimePicker says it (TimePicker createDescription: once a
+    // column is selected, each column's content description is its value with its plural, "7 Hours")
+    //% "%n Hours"
+    { QT_TRID_N_NOOP("id-ctl-time-picker-hours-value"), "%n Hours", "%n Hour" }, // wear_m3c_time_picker_hours_content_description
+    //% "%n Minutes"
+    { QT_TRID_N_NOOP("id-ctl-time-picker-minutes-value"), "%n Minutes", "%n Minute" }, // wear_m3c_time_picker_minutes_content_description
+    //% "%n Seconds"
+    { QT_TRID_N_NOOP("id-ctl-time-picker-seconds-value"), "%n Seconds", "%n Second" }, // wear_m3c_time_picker_seconds_content_description
     //% "Day"
     { QT_TRID_NOOP("id-ctl-date-picker-day"), "Day" }, // wear_m3c_date_picker_day
     //% "Month"
@@ -160,23 +169,22 @@ public:
                       int n = -1) const override
     {
         Q_UNUSED(disambiguation)
-        Q_UNUSED(n)
         if ((context && *context) || !sourceText)
             return QString();
-        return ControlTexts::english(sourceText);
+        return ControlTexts::english(sourceText, n);
     }
     bool isEmpty() const override { return false; }
 };
 
 } // namespace
 
-QString ControlTexts::english(const char *id)
+QString ControlTexts::english(const char *id, int n)
 {
     if (!id || std::strncmp(id, PREFIX, sizeof(PREFIX) - 1) != 0)
         return QString();
     for (const Text &t : TEXTS) {
         if (std::strcmp(id, t.id) == 0)
-            return QString::fromUtf8(t.english);
+            return QString::fromUtf8(t.englishOne && n == 1 ? t.englishOne : t.english);
     }
     return QString();
 }

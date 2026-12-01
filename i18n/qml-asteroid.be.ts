@@ -415,5 +415,29 @@
         <source>Done</source>
         <translation>Гатова</translation>
     </message>
+    <message id="id-ctl-time-picker-hours-value" numerus="yes">
+        <source>%n Hours</source>
+        <translation>
+            <numerusform>%n гадзіна</numerusform>
+            <numerusform>%n гадзіны</numerusform>
+            <numerusform>%n гадзін</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-minutes-value" numerus="yes">
+        <source>%n Minutes</source>
+        <translation>
+            <numerusform>%n хвіліна</numerusform>
+            <numerusform>%n хвіліны</numerusform>
+            <numerusform>%n хвілін</numerusform>
+        </translation>
+    </message>
+    <message id="id-ctl-time-picker-seconds-value" numerus="yes">
+        <source>%n Seconds</source>
+        <translation>
+            <numerusform>%n секунда</numerusform>
+            <numerusform>%n секунды</numerusform>
+            <numerusform>%n секунд</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>

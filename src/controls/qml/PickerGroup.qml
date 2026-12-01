@@ -74,8 +74,10 @@ import org.asteroid.controls
 
     \l columns is a list of column descriptions:
     \c{{ label, count, repeat, width, text: function(option),
-    invalid: function(option), initial: function(), separatorBefore }}; \c count and \c width may be functions (read in
-    the column's own bindings, so a change does not rebuild the row). Between two columns
+    invalid: function(option), initial: function(), separatorBefore, spoken: function(option) }}; \c count and
+    \c width may be functions (read in
+    the column's own bindings, so a change does not rebuild the row); \c spoken is what the screen reader says for the
+    column at an option (TimePicker: "7 Hours"), else its label and the value it shows. Between two columns
     sits \l separatorText (":") \l separatorWidth wide with
     \l separatorPadding on each side, or with no separator text a
     \l columnSpacing gap.
@@ -377,7 +379,11 @@ Item {
                         neighbourXScale: group.neighbourXScale
                         neighbourYScale: group.neighbourYScale
                         centerOffset: group.centerOffset
-                        Accessible.name: _col.modelData.label
+                        // the screen reader: the column's label ("Hour") and the value it shows ("07"); a column that
+                        // says its value itself (R13: the TimePicker's, stock's "7 Hours") says only that
+                        readonly property var _spokenFor: _col.modelData.spoken || null
+                        Accessible.name: _spokenFor ? String(_spokenFor(selectedOption)) : _col.modelData.label
+                        Accessible.description: _spokenFor ? "" : _shownText
                         Component.onCompleted: {
                             if (_col.modelData.initial)
                                 selectedOption = _col.modelData.initial()

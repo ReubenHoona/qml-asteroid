@@ -52,8 +52,9 @@ public:
     static void install();
     static ControlTexts *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
 
-    /* the English built in for a control text id; a null string for any other id */
-    static QString english(const char *id);
+    /* the English built in for a control text id (a plural's form for n: English "one" is n == 1); a null string
+       for any other id */
+    static QString english(const char *id, int n = -1);
     /* the folder of the catalogues (tests; the image's is /usr/share/translations/) */
     static void setDirectory(const QString &directory);
 
