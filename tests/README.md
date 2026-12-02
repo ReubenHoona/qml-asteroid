@@ -1,8 +1,9 @@
 # qml-asteroid tests
 
 The tests that pin down how the controls (`org.asteroid.controls`) look and behave: QML tests in
-`tests/qml`, run with `qmltestrunner`, and three C++ tests (`tests/crownspeed`, `tests/flatmesh`,
-`tests/dateformat`, the last one of org.asteroid.utils' DateFormat). They run without a watch, under
+`tests/qml`, run with `qmltestrunner`, and C++ tests (`tests/crownspeed`, `tests/flatmesh`,
+`tests/asteroidapp`, `tests/controltexts`; `tests/dateformat`, `tests/wallclock` and `tests/btstatus` of
+org.asteroid.utils' DateFormat, WallClock and BluetoothStatus). They run without a watch, under
 qemu-aarch64 against a copy of an image rootfs, with the controls plugin cross-built from this
 checkout.
 
@@ -75,6 +76,8 @@ cmake -S tests/flatmesh -B build/flatmesh && cmake --build build/flatmesh && \
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software build/flatmesh/tst_flatmesh
 cmake -S tests/crownspeed -B build/crownspeed && cmake --build build/crownspeed && build/crownspeed/tst_crownspeed
 cmake -S tests/dateformat -B build/dateformat && cmake --build build/dateformat && build/dateformat/tst_dateformat
+cmake -S tests/wallclock -B build/wallclock && cmake --build build/wallclock && build/wallclock/tst_wallclock
+cmake -S tests/btstatus -B build/btstatus && cmake --build build/btstatus && build/btstatus/tst_btstatus
 ```
 
 ## What each file covers
@@ -118,9 +121,15 @@ independent checks. Stock numbers in the tests are measured on the Wear OS 6 emu
 | `tst_fpq1.qml` | no dictation during a call, the "Cannot record audio while in a call" toast, SetInUse("mic") around recording, Icon alpha after a dim colour (mocks, icons) |
 | `tst_fpq2.qml` | RotaryInput's crown-speed mode on ListViews: free scroll, snap to the nearest item, StrictlyEnforceRange, a finger takes over |
 | `tst_r5fu.qml` | R5 B-10: the voice screen asks ngfd for `dictation_start` when the microphone is ready and `ui_mic` at the end (event names only, Haptics.played; nothing is played) (mocks) |
-| `crownspeed/` | CrownSpeed, the crown-speed state machine: px scroll, ticks per 42 px, limits, the 80 ms snap, a crown event during a snap, reset (counted as checks) |
+| `tst_r23crown.qml` | R23-D WO-M5: the stock snap between two snaps on a picker column and an opted-in snapping list: the crown creeps the content towards the next item (a third of a resisting distance), a step snaps as before, 100 ms after the last crown event the content goes back over 100 ms (FastOutSlowIn); the user's crown on other lists is unchanged |
+| `tst_r23motion.qml` | R23-D WO-M6: RadioButton, CheckboxButton and SwitchButton colours on the slow effects spring (1.0/260) through Oklab (Motion.mixColor), keeping their speed when reversed; the failure confirmation's shake (-8 px, -15 px at 150 ms, back on 0.5/350) |
+| `tst_r23small.qml` | R23-D: TimePicker "auto" keeps the 12/24 hour format it opened with (U2) and PickerGroup.values follows the columns; RemorseTimer opaque (O1); the Material Symbols arrows, send, undo, log in/out and backspace mirror right to left, transport and volume do not (WO-12) |
+| `tst_r23kbd.qml` | R23-D WO-23: Gboard's symbol pages of Arabic, Persian, Urdu and Hebrew (the ?123 punctuation ، ؟ ۔, the 7/7/5 =\< page with mirrored brackets and the language's currency); English and German unchanged |
+| `crownspeed/` | CrownSpeed, the crown-speed state machine: px scroll, ticks per 42 px, limits, the 80 ms snap, a crown event during a snap, reset; SnapSpeed; SnapCreep, the stock snap's creep and its FastOutSlowIn snap back (counted as checks) |
 | `flatmesh/` | FlatMesh: still by default, "input" glides for the idle timeout, "always" while visible; visibility, window, animated and reduce-motion stops; dconf motion and glide keys and their overrides |
 | `asteroidapp/` | R5 C-03: AsteroidApp::installTranslators replaces its catalogues for a new language; LocaleFollower takes localed's Locale (LANG), sets the default locale and LANG, installs the catalogues again and retranslates the QML of the app's windows; invented catalogues in `asteroidapp/i18n` |
+| `wallclock/` | R23-D U1b: WallClock's ticks on the second, the minute and midnight (local time steered by POSIX TZ strings, a spring-forward just before midnight), enabled and the frequency, timed's settings_changed (a new zone: the time at once, the next tick from it); about 40 s of real time; no bus |
+| `btstatus/` | R23-D (R19-B L2): BluetoothStatus's powered, connected and the turning states from Adapter1.PowerState (from the object tree and from PropertiesChanged at once), an older BlueZ without it, two adapters, BlueZ gone; invented paths, no bus |
 | `dateformat/` | DateFormat.formatRange: the wall times Qt shows, under zone names and hand-written POSIX TZ strings (invented names) with and without DST rules, a DST change inside the range; one instant reads as format(); the zone field of a POSIX string is its offset |
 
 Fixtures: `qml/ref/WearEdge.js` (the launcher's edge model that EdgeLayout must match),
