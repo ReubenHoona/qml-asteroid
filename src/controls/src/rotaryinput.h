@@ -163,6 +163,11 @@ private:
     static bool scrollsHorizontally(QQuickItem *item);
     void scrollFree(qreal forward);
     void stepSnap(int steps);
+    void creepSnap(qreal px, int steps, qreal threshold, bool fresh, bool pager);
+    void snapClosest();
+    void endCreep(bool toRest);
+    bool snapBusy() const;
+    qreal closestRest(qreal pos) const;
     void scrollSpeed(qreal forward);
     void snapSpeed();
     void speedSettled();
@@ -211,6 +216,22 @@ private:
      * px/s */
     qreal m_pending = 0;
     qreal m_snapVelocity = 0;
+
+    /* stock snap between two snaps (SnapCreep, crownspeed.h): the resisting distance the crown has moved,
+     * the content position the creep started from (the item it rests on), whether the glide running is
+     * the creep's (the smoothing spring) rather than a step's, the snap to the closest item 100 ms after
+     * the last crown event that stepped nothing (one shot) and its tween, and until when a highlight
+     * range view moves to the item a step chose (its highlightMoveDuration) */
+    qreal m_creep = 0;
+    qreal m_creepRest = 0;
+    bool m_creeping = false;
+    bool m_creepGlide = false;
+    QTimer m_closestTimer;
+    bool m_closest = false;
+    qreal m_closestFrom = 0;
+    qreal m_closestTo = 0;
+    qreal m_closestElapsed = 0;
+    qint64 m_snapBusyUntil = -1;
 
     /* crown-speed mode: its state, the snap 80 ms after the last crown
      * event (one shot), and the item the snap goes to */

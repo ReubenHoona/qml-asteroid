@@ -115,6 +115,23 @@ double SnapSpeed::threshold(double velocity, double itemSize, double minDivider,
     return t < 1 ? 1 : t;
 }
 
+double SnapCreep::creep(double distance, double px, double threshold)
+{
+    const double x = std::fabs(distance) / (threshold < 1 ? 1 : threshold);
+    /* compose CubicBezierEasing: the fraction itself at 0 and from 1 on */
+    const double eased = x > 0 && x < 1 ? cubicBezier(0, 0, 0.5, 1, x) : x;
+    return distance + px * (1 - eased);
+}
+
+double SnapCreep::fastOutSlowIn(double t)
+{
+    if (t <= 0)
+        return 0;
+    if (t >= 1)
+        return 1;
+    return cubicBezier(0.4, 0, 0.2, 1, t);
+}
+
 SnapStep SnapSpeed::step(double pending, double velocity, double px, double speedPx, long long gapMs, bool fresh,
                          double itemSize, double minDivider, double maxDivider)
 {

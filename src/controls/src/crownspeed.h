@@ -105,4 +105,27 @@ struct SnapSpeed {
     static double threshold(double velocity, double itemSize, double minDivider, double maxDivider);
 };
 
+/*
+ * Between two snaps of the stock rotary snap (R23-D, p-motion WO-M5, motion row D12;
+ * HighResSnapRotaryScrollableBehavior.java:84-86, 108-121): while no snap runs, every crown event moves a
+ * distance that resists as it nears the threshold, distance += px * (1 - CubicBezier(0, 0, 0.5, 1)(
+ * |distance| / threshold)) (scrollProximityEasing, PickerKt.java:317; the easing gives x itself outside
+ * 0..1, as compose's CubicBezierEasing), and the content follows distance / Resistance from the item it
+ * rests on (scrollDistanceDivider: RotarySnapSensitivity resistanceFactor, 3 Default = lerp(3, 5, 0),
+ * PickerKt.java:264, 306; 5 High, the pagers). A snap sets the distance back to 0. DelayMs after the last
+ * crown event that snapped nothing (snapDelay, PickerKt.java:310) the content goes to the closest item:
+ * a tween of DurationMs, FastOutSlowIn (RotarySnapHandler$snapToClosestItem$2.java:74).
+ * Plain C++: tests/crownspeed drives it.
+ */
+struct SnapCreep {
+    static constexpr double Resistance = 3;
+    static constexpr double PagerResistance = 5;
+    static constexpr long long DelayMs = 100;
+    static constexpr double DurationMs = 100;
+    /* the distance after one more crown event of px (signed) at this threshold */
+    static double creep(double distance, double px, double threshold);
+    /* FastOutSlowIn, CubicBezier(0.4, 0, 0.2, 1), at t in 0..1 */
+    static double fastOutSlowIn(double t);
+};
+
 #endif // CROWNSPEED_H

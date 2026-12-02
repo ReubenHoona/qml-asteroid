@@ -166,6 +166,12 @@ RotaryInput::RotaryInput(QObject *parent) : QObject(parent),
     m_speedTimer.setSingleShot(true);
     m_speedTimer.setInterval(int(CrownSpeed::IdleMs));
     connect(&m_speedTimer, &QTimer::timeout, this, &RotaryInput::snapSpeed);
+    /* the stock snap back to the closest item, 100 ms after the last crown event that stepped nothing:
+     * never early (a coarse timer may fire 5 % early) */
+    m_closestTimer.setSingleShot(true);
+    m_closestTimer.setTimerType(Qt::PreciseTimer);
+    m_closestTimer.setInterval(int(SnapCreep::DelayMs));
+    connect(&m_closestTimer, &QTimer::timeout, this, &RotaryInput::snapClosest);
 }
 
 bool RotaryInput::gliding() const
@@ -293,7 +299,9 @@ void RotaryInput::notePress(QQuickWindow *window, const QPointF &pos)
     m_pressWindow = window;
     m_pressPos = pos;
     m_pressTime.start();
-    /* a finger takes over from a crown scroll still gliding or flinging */
+    /* a finger takes over from a crown scroll still gliding or flinging, and from the stock snap's creep
+     * or its snap back (the view's own snapping settles it when the finger lifts) */
+    endCreep(false);
     m_frame->stop();
     m_flinging = false;
     m_flingTimer.stop();
@@ -557,6 +565,8 @@ bool RotaryInput::handleWheel(QQuickWindow *window, QWheelEvent *event)
             return false;
         }
         if (m_target != t || m_kind != kind) {
+            /* a view left in the middle of the stock snap's creep goes back to its item */
+            endCreep(true);
             m_frame->stop();
             m_flinging = false;
             m_flingTimer.stop();
@@ -645,8 +655,16 @@ bool RotaryInput::handleWheel(QQuickWindow *window, QWheelEvent *event)
                                                pager ? PAGER_DIVIDER_MAX : SNAP_DIVIDER_MAX);
             m_pending = s.pending;
             m_snapVelocity = s.velocity;
-            if (s.steps != 0)
+            if (m_kind == Snap) {
+                /* between two snaps the content creeps and comes back (SnapCreep, crownspeed.h) */
+                const bool fresh = gapMs < 0 || gapMs > SnapSpeed::BreakMs || newGesture;
+                creepSnap(px, s.steps,
+                          SnapSpeed::threshold(s.velocity, size, pager ? PAGER_DIVIDER_MIN : SNAP_DIVIDER_MIN,
+                                               pager ? PAGER_DIVIDER_MAX : SNAP_DIVIDER_MAX),
+                          fresh, pager);
+            } else if (s.steps != 0) {
                 stepSnap(s.steps);
+            }
         }
         break;
     default:
@@ -845,6 +863,19 @@ void RotaryInput::animate(qreal dt)
         m_flinging = false;
         return;
     }
+    if (m_closest) {
+        /* the stock snap back to the closest item: 100 ms, FastOutSlowIn */
+        m_closestElapsed += dt;
+        const qreal t = qMin<qreal>(1, m_closestElapsed / SnapCreep::DurationMs);
+        f->setProperty(posName(m_horizontal), t >= 1 ? m_closestTo
+                       : m_closestFrom + (m_closestTo - m_closestFrom) * SnapCreep::fastOutSlowIn(t));
+        if (t >= 1) {
+            m_closest = false;
+            m_glideVelocity = 0;
+            m_frame->stop();
+        }
+        return;
+    }
     if (m_flinging) {
         /* the crown fling moves the goal along the AOSP spline; the
          * smoothing spring follows it */
@@ -856,7 +887,9 @@ void RotaryInput::animate(qreal dt)
             m_flinging = false;
     }
     const qreal current = f->property(posName(m_horizontal)).toReal();
-    const qreal stiffness = !m_fast && m_kind == Snap ? SNAP_STIFFNESS : SMOOTHING_STIFFNESS;
+    /* the stock snap's creep follows the crown on the smoothing spring (RotaryScrollHandler), its steps on
+     * the snap spring */
+    const qreal stiffness = !m_creepGlide && !m_fast && m_kind == Snap ? SNAP_STIFFNESS : SMOOTHING_STIFFNESS;
     qreal x, v;
     SpringMath::step(stiffness, SMOOTHING_DAMPING, current - m_goal, m_glideVelocity,
                      dt / 1000.0, &x, &v);
@@ -869,8 +902,10 @@ void RotaryInput::animate(qreal dt)
     f->setProperty(posName(m_horizontal), next);
     if (done) {
         m_frame->stop();
-        if (m_kind == Snap)
+        /* after a step the snap distance starts again; a creep keeps it until the snap back */
+        if (m_kind == Snap && !m_creepGlide)
             m_pending = 0;
+        m_creepGlide = false;
         if (m_kind == Speed)
             speedSettled();
     }
@@ -1017,8 +1052,15 @@ void RotaryInput::speedSettled()
 void RotaryInput::stepSnap(int steps)
 {
     QQuickItem *v = m_target;
+    m_closestTimer.stop();
     if (m_kind == Path || v->property("highlightRangeMode").toInt() == 2) {
-        /* the view follows its current item: step it */
+        /* the view follows its current item: step it (its highlight move takes over from a creep or a
+         * snap back) */
+        if (m_creepGlide || m_closest)
+            m_frame->stop();
+        m_creeping = false;
+        m_creepGlide = false;
+        m_closest = false;
         const int before = v->property("currentIndex").toInt();
         const char *method = steps > 0 ? "incrementCurrentIndex" : "decrementCurrentIndex";
         for (int i = 0; i < qAbs(steps); i++)
@@ -1026,6 +1068,13 @@ void RotaryInput::stepSnap(int steps)
         const int after = v->property("currentIndex").toInt();
         if (after != before) {
             m_limitArmed = true;
+            /* the stock snap's creep waits while the view moves to the item */
+            int moveMs = v->property("highlightMoveDuration").toInt();
+            if (moveMs < 0) {
+                const qreal speed = v->property("highlightMoveVelocity").toReal();
+                moveMs = speed > 0 ? int(qAbs(after - before) * itemSize() / speed * 1000) : 0;
+            }
+            m_snapBusyUntil = m_clock.elapsed() + moveMs;
             Haptics::instance()->scrollFocus();
         } else {
             playLimit(after);
@@ -1034,9 +1083,16 @@ void RotaryInput::stepSnap(int steps)
     }
 
     /* SnapToItem / SnapOneItem without a highlight range: glide to the
-     * start of the item `steps` away from the one at the start of the view */
+     * start of the item `steps` away from the one at the start of the view
+     * (from a creep: the item it rests on; a snap back gives way) */
     const bool horizontal = m_horizontal;
-    const qreal pos = gliding() ? m_goal : v->property(posName(horizontal)).toReal();
+    if (m_closest) {
+        m_closest = false;
+        m_frame->stop();
+    }
+    const qreal pos = m_creeping ? m_creepRest : gliding() ? m_goal : v->property(posName(horizontal)).toReal();
+    m_creeping = false;
+    m_creepGlide = false;
     const qreal probeX = horizontal ? pos + 1 : v->property("contentX").toReal() + v->width() / 2;
     const qreal probeY = horizontal ? v->property("contentY").toReal() + v->height() / 2 : pos + 1;
     int index = -1;
@@ -1067,6 +1123,140 @@ void RotaryInput::stepSnap(int steps)
     if (!gliding()) {
         startGlide();
     }
+}
+
+/* The stock snap between two snaps (R23-D, p-motion WO-M5, motion row D12; SnapCreep, crownspeed.h): while
+ * no snap runs, the crown moves the content part of the way to the next item, resisting as it nears the
+ * threshold; a step snaps as before; 100 ms after the last crown event that stepped nothing the content goes
+ * to the closest item (snapClosest) */
+void RotaryInput::creepSnap(qreal px, int steps, qreal threshold, bool fresh, bool pager)
+{
+    QQuickItem *v = m_target;
+    /* every crown event cancels the snap back still waiting (stock: collectLatest) */
+    m_closestTimer.stop();
+    if (fresh)
+        m_creep = 0;
+    const bool busy = snapBusy();
+    if (!busy)
+        m_creep = SnapCreep::creep(m_creep, px, threshold);
+    if (steps != 0) {
+        m_creep = 0;
+        stepSnap(steps);
+        return;
+    }
+    /* a snap (or the snap back) runs: the creep waits */
+    if (busy)
+        return;
+    if (!m_creeping) {
+        m_creepRest = closestRest(v->property(posName(m_horizontal)).toReal());
+        m_creeping = true;
+    }
+    qreal lo, hi;
+    speedBounds(&lo, &hi);
+    const qreal goal = qBound(lo, m_creepRest + m_creep / (pager ? SnapCreep::PagerResistance
+                                                                 : SnapCreep::Resistance), hi);
+    if (!gliding())
+        QMetaObject::invokeMethod(v, "cancelFlick");
+    m_goal = goal;
+    m_creepGlide = true;
+    startGlide();
+    m_closestTimer.start();
+}
+
+/* 100 ms after the last crown event that stepped nothing: the content goes to the closest item over 100 ms,
+ * FastOutSlowIn (RotarySnapHandler$snapToClosestItem$2.java:74); the snap distance starts again
+ * (HighResSnapRotaryScrollableBehavior.java:130-134) */
+void RotaryInput::snapClosest()
+{
+    QQuickItem *v = m_target;
+    if (!v || m_kind != Snap || !m_creeping)
+        return;
+    m_pending = 0;
+    m_creep = 0;
+    m_creeping = false;
+    m_creepGlide = false;
+    const qreal from = v->property(posName(m_horizontal)).toReal();
+    const qreal to = closestRest(from);
+    m_frame->stop();
+    if (qAbs(to - from) < 0.5) {
+        v->setProperty(posName(m_horizontal), to);
+        return;
+    }
+    m_closest = true;
+    m_closestFrom = from;
+    m_closestTo = to;
+    m_closestElapsed = 0;
+    m_goal = to;
+    startGlide();
+}
+
+/* Leave the stock snap's creep: back on its item at once (toRest), or where it is (a finger took over) */
+void RotaryInput::endCreep(bool toRest)
+{
+    m_closestTimer.stop();
+    QQuickItem *v = m_target;
+    if (toRest && v && (m_creeping || m_closest))
+        v->setProperty(posName(m_horizontal), m_closest ? m_closestTo : m_creepRest);
+    if (m_creepGlide || m_closest)
+        m_frame->stop();
+    m_creep = 0;
+    m_creeping = false;
+    m_creepGlide = false;
+    m_closest = false;
+}
+
+/* A stock snap runs (HighResSnapRotaryScrollableBehavior snapJob): a step's glide, a highlight range view
+ * moving to the item a step chose, or the snap back */
+bool RotaryInput::snapBusy() const
+{
+    if (m_closest)
+        return true;
+    QQuickItem *v = m_target;
+    if (v && v->property("highlightRangeMode").toInt() == 2)
+        return m_snapBusyUntil >= 0 && m_clock.elapsed() < m_snapBusyUntil;
+    return gliding() && !m_creepGlide;
+}
+
+/* Where the content rests on the item closest to pos: a highlight range view on its current item, another
+ * snapping list on the nearest of the items around pos (or its ends) */
+qreal RotaryInput::closestRest(qreal pos) const
+{
+    QQuickItem *v = m_target;
+    if (v->property("highlightRangeMode").toInt() == 2) {
+        QQuickItem *cur = qvariant_cast<QQuickItem *>(v->property("currentItem"));
+        return cur ? speedSnapPos(cur) : pos;
+    }
+    const qreal across = m_horizontal ? v->property("contentY").toReal() + v->height() / 2
+                                      : v->property("contentX").toReal() + v->width() / 2;
+    int index = -1;
+    /* the item at pos, or past the spacing before it */
+    const qreal spacing = qMax<qreal>(0, v->property("spacing").toReal());
+    for (const qreal along : {pos + 1, pos + 1 + spacing}) {
+        QMetaObject::invokeMethod(v, "indexAt", Q_RETURN_ARG(int, index),
+                                  Q_ARG(qreal, m_horizontal ? along : across),
+                                  Q_ARG(qreal, m_horizontal ? across : along));
+        if (index >= 0)
+            break;
+    }
+    if (index < 0)
+        index = v->property("currentIndex").toInt();
+    qreal lo, hi;
+    speedBounds(&lo, &hi);
+    qreal best = qBound(lo, pos, hi);
+    qreal bestDistance = -1;
+    const int count = v->property("count").toInt();
+    for (int i = qMax(0, index - 1); i <= qMin(count - 1, index + 1); i++) {
+        QQuickItem *item = nullptr;
+        QMetaObject::invokeMethod(v, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, item), Q_ARG(int, i));
+        if (!item)
+            continue;
+        const qreal p = speedSnapPos(item);
+        if (bestDistance < 0 || qAbs(p - pos) < bestDistance) {
+            best = p;
+            bestDistance = qAbs(p - pos);
+        }
+    }
+    return best;
 }
 
 /* Any item of the window that QML made: its engine and context */
