@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>برای تنظیم تاریخ، پیمایش کنید</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>اوه، نه! به‌نظر می‌رسد میکروفون مشکلی داشته باشد. به‌جای آن، با پاسخ نوشتاری ادامه دهید.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>از ورودی گفتاری برای %1 پشتیبانی نمی‌شود</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>از ورودی گفتاری برای %1 پشتیبانی نمی‌شود</translation>
+    </message>
 </context>
 </TS>

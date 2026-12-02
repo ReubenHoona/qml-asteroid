@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>తేదీని సెట్ చేయడానికి స్క్రోల్ చేయండి</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>అయ్యో! మైక్రోఫోన్‌తో సమస్య ఉన్నట్లు కనిపిస్తోంది. బదులుగా టెక్స్ట్ రిప్లయితో కొనసాగండి.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>వాయిస్ ఇన్‌పుట్ %1లో పని చేయదు</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>వాయిస్ ఇన్‌పుట్ %1లో పని చేయదు</translation>
+    </message>
 </context>
 </TS>

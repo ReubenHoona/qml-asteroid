@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Slinkite, kad nustatytumėte datą</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>O ne! Panašu, kad iškilo problema dėl mikrofono. Tęskite naudodami tekstinį atsakymą.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Įvestis balsu nepalaikoma %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Įvestis balsu nepalaikoma %1</translation>
+    </message>
 </context>
 </TS>

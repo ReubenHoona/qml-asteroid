@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>เลื่อนเพื่อตั้งค่าวันที่</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>ขออภัย ดูเหมือนจะมีปัญหาเกี่ยวกับไมโครโฟน ดำเนินการต่อด้วยการส่ง SMS ตอบกลับแทน</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>ไม่รองรับการป้อนข้อมูลด้วยเสียงสำหรับภาษา%1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>ไม่รองรับการป้อนข้อมูลด้วยเสียงสำหรับภาษา%1</translation>
+    </message>
 </context>
 </TS>

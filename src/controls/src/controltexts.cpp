@@ -118,6 +118,12 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-ctl-voice-unavailable"), "Voice input is unavailable, please use keyboard to input text instead." }, // voice_input_unavailable_title
     //% "Cannot record audio while in a call"
     { QT_TRID_NOOP("id-ctl-voice-in-call"), "Cannot record audio while in a call" }, // audio_unavailable_error_title
+    // R21 (p-voice WO-9): the microphone failed (Gboard cje.java:270-280: RECOGNITION_AUDIO_ERROR)
+    //% "Oh no! There seems to be a issue with microphone. Continue with text reply instead."
+    { QT_TRID_NOOP("id-ctl-voice-mic-error"), "Oh no! There seems to be a issue with microphone. Continue with text reply instead." }, // audio_input_error_title
+    // R21 (p-voice WO-2): voice typing does not take the keyboard's language (Gboard xe.java:102-104)
+    //% "Voice input not supported for %1"
+    { QT_TRID_NOOP("id-ctl-voice-language"), "Voice input not supported for %1" }, // voice_input_unavailable_for_language_title
     //% "Stop voice dictation"
     { QT_TRID_NOOP("id-ctl-voice-stop"), "Stop voice dictation" }, // voiceime_stop_circle_desc
     //% "Restart voice dictation"

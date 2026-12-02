@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>Desplázate para establecer la fecha</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>¡Vaya! Parece que hay un problema con el micrófono. Es mejor que escribas tu respuesta.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>No se puede dictar en %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>No se puede dictar en %1</translation>
+    </message>
 </context>
 </TS>

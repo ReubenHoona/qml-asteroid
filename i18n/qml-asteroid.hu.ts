@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>Görgessen a dátum beállításához</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Jaj, ne! Úgy tűnik, valami gond van a mikrofonnal. Válaszoljon inkább szöveges üzenetben.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>A hangbevitel nem engedélyezett %1 nyelven</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>A hangbevitel nem engedélyezett %1 nyelven</translation>
+    </message>
 </context>
 </TS>

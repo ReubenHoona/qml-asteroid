@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>Rull for å angi dato</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Å nei! Det ser ut til at det er et problem med mikrofonen. Fortsett med tekstsvar i stedet.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Taleinndata støttes ikke for %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Taleinndata støttes ikke for %1</translation>
+    </message>
 </context>
 </TS>

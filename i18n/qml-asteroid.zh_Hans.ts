@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>滚动即可设置日期</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>糟糕！麦克风似乎出了点问题。如要继续，请改用输入文字的方式回复。</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>%1不支持语音输入</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>%1不支持语音输入</translation>
+    </message>
 </context>
 </TS>

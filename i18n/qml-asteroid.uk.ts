@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Прокрутіть, щоб вибрати дату</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Помилка. Схоже, виникла проблема з мікрофоном. Надішліть відповідь текстовим повідомленням.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Голосовий ввід не підтримується такою мовою: %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Голосовий ввід не підтримується такою мовою: %1</translation>
+    </message>
 </context>
 </TS>

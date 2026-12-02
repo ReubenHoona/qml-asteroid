@@ -412,6 +412,12 @@ FocusScope {
                         found = true
                 }
                 kb._dictationAvailable = found
+                // the languages, when the assistant runs anyway: the microphone key's look before a press
+                if (found && kb._voiceChecksLanguage && KeyboardLanguages.voiceSupports(kb.language) === undefined)
+                    dbusDaemon.typedCall("NameHasOwner", [{ "type": "s", "value": "org.asteroidos.assistant" }], function (has) {
+                        if (has === true && !kb._voiceLanguagesAsked)
+                            kb._askVoiceLanguages(null)
+                    })
             })
         _awakeTimer.restart()
         if (startPage === "emoji")
@@ -514,7 +520,7 @@ FocusScope {
         case "space":
             return KeyboardNames.text("id-kbd-key-space", L)
         case "mic":
-            return KeyboardNames.text(_dictationAvailable ? "id-kbd-key-voice" : "id-kbd-key-voice-off", L)
+            return KeyboardNames.text(_voiceKeyOn ? "id-kbd-key-voice" : "id-kbd-key-voice-off", L)
         case "emoji":
             return KeyboardNames.text("id-kbd-key-emoji", L)
         case "page":
@@ -805,6 +811,46 @@ FocusScope {
 
     // ---- dictation: the voice screen (VoiceInput) ----
     property bool _dictationAvailable: false
+    /* R21 (p-voice WO-2): voice typing follows the keyboard language (Gboard cro.java:650-659): where the watch's
+       recogniser listens (the assistant; btsyncd with Settings > Voice recognition on the watch) a language it does
+       not take draws the microphone off ("Voice typing disabled") once that is known, and the key shows stock's
+       notice "Voice input not supported for %1" (xe.java:102-104) instead of the voice screen. The languages are
+       asteroid-assistant's Languages(), asked once in the program: at the first press, or when the keyboard opens
+       while the assistant runs anyway (no start of it just for this) */
+    ConfigurationValue {
+        id: voiceRecognitionSetting
+        key: "/org/asteroidos/voice/recognition"
+        defaultValue: "watch"
+    }
+    /*! Settings > Voice recognition: "watch", "auto" or "phone" (btsyncd's voice replies: with "watch" the watch's
+        recogniser, the assistant's) */
+    property string voiceRecognition: voiceRecognitionSetting.value
+    readonly property bool _voiceChecksLanguage: voiceEngine === "assistant"
+        || (voiceEngine === "btsyncd" && voiceRecognition !== "auto" && voiceRecognition !== "phone")
+    readonly property bool _voiceLanguageOk: !_voiceChecksLanguage || KeyboardLanguages.voiceSupports(language) !== false
+    readonly property bool _voiceKeyOn: _dictationAvailable && _voiceLanguageOk
+    readonly property string voiceLanguageText: KeyboardNames.text("id-kbd-voice-unsupported", KeyboardLanguages.systemLocale)
+                                                .arg(KeyboardLanguages.name(language))
+    property bool _voiceLanguagesAsked: false
+    DBusInterface {
+        id: assistantLanguages
+        bus: DBus.SessionBus
+        service: "org.asteroidos.assistant"
+        path: "/org/asteroidos/assistant"
+        iface: "org.asteroidos.assistant"
+    }
+    // Languages() once (then KeyboardLanguages keeps them); then() after the answer, or none
+    function _askVoiceLanguages(then) {
+        _voiceLanguagesAsked = true
+        assistantLanguages.typedCall("Languages", [], function (list) {
+            KeyboardLanguages.setVoiceLanguages(list)
+            if (then)
+                then()
+        }, function () {
+            if (then)
+                then()
+        })
+    }
     property bool _voiceOpen: false
     property bool _emojiOpen: false
 
@@ -839,6 +885,18 @@ FocusScope {
             _touched()
             _showNotice(inCallText, "ios-mic-off")
             return
+        }
+        if (_voiceChecksLanguage) {
+            var ok = KeyboardLanguages.voiceSupports(language)
+            if (ok === false) {
+                _touched()
+                _showNotice(voiceLanguageText, "ios-mic-off")
+                return
+            }
+            if (ok === undefined && !_voiceLanguagesAsked) {
+                _askVoiceLanguages(function () { kb.showVoice() })
+                return
+            }
         }
         _emojiOpen = false
         _voiceOpen = true
@@ -1385,7 +1443,7 @@ FocusScope {
                     readonly property string iconName: {
                         switch (keyItem.k.t) {
                         case "back": return "ios-backspace-outline"
-                        case "mic": return kb._dictationAvailable ? "ios-mic-outline" : "ios-mic-off-outline"
+                        case "mic": return kb._voiceKeyOn ? "ios-mic-outline" : "ios-mic-off-outline"
                         case "emoji": return "ios-happy-outline"
                         case "chevron": return kb._headerMode === "features" ? "ios-arrow-forward" : "ios-arrow-back"
                         case "action": return keyItem.kind === "pad-done" ? "ios-checkmark" : kb._actionIcon
@@ -1898,6 +1956,8 @@ FocusScope {
             cursor: kb.cursor
             engine: kb.voiceEngine
             notificationId: kb.voiceNotificationId
+            language: kb.language
+            recognition: kb.voiceRecognition
             displayOn: kb.displayOn
             onAccepted: (full, insertion) => { kb._voiceOpen = false; kb.insert(insertion); kb._activate() }
             onKeyboardRequested: (full, insertion) => { kb._voiceOpen = false; kb.insert(insertion) }
