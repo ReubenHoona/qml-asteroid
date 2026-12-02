@@ -27,6 +27,8 @@
 #                  in this checkout; git ignores build/)
 #   QMLTESTRUNNER  default $XSYSROOT/usr/bin/qmltestrunner
 #   CONTACTS       an org.asteroid.contacts tree for tst_q4contacts.qml (skipped without it)
+#   XU             a build dir with libasteroidutilsplugin.so of this checkout (cross-built), used instead of the
+#                  rootfs's org.asteroid.utils plugin; tests that say "utils" are skipped without it
 #   ICONS=1        the rootfs icons for every test (a test asks for them with "// run-qemu: icons")
 #   SHOTS          a folder for the pictures tests save (default: the run folder, removed at the end)
 #   TMO            seconds per file (default 900)      KEEP=1  keep the run folder
@@ -38,6 +40,7 @@
 #             qemu -L does not redirect for it)
 #   contacts  the contacts tree beside the test as ../org.asteroid.contacts, its QML as the module
 #             org.asteroid.contacts with its ContactStore double, and its test mocks
+#   utils     needs org.asteroid.utils of this checkout (types the rootfs plugin may not have yet): XU=
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 C=$(cd "$here/.." && pwd)
@@ -167,7 +170,9 @@ overlay() {
 	for uf in "$R"/usr/lib/qml/org/asteroid/utils/*; do
 		un=$(basename "$uf")
 		case $un in
-		*.so) plug "$uf" "$1/org/asteroid/utils/$un" ;;
+		*.so)
+			if [ -n "${XU:-}" ] && [ -f "$XU/$un" ]; then plug "$XU/$un" "$1/org/asteroid/utils/$un"
+			else plug "$uf" "$1/org/asteroid/utils/$un"; fi ;;
 		qmldir) grep -v "^prefer " "$uf" > "$1/org/asteroid/utils/qmldir" ;;
 		*) cp -r "$uf" "$1/org/asteroid/utils/$un" ;;
 		esac
@@ -241,6 +246,13 @@ for f in $QMLS; do
 	case $words in *" icons "*) ov=$T/qml-icons ;; esac
 	[ -n "${ICONS:-}" ] && ov=$T/qml-icons
 	case $words in *" mocks "*) extra="$extra -import $T/t/mocks" ;; esac
+	case $words in *" utils "*)
+		if [ -z "${XU:-}" ]; then
+			echo "$name: skipped (needs XU= org.asteroid.utils of this checkout)"
+			SKIPPED="$SKIPPED $name"
+			continue
+		fi ;;
+	esac
 	case $words in *" contacts "*)
 		if [ -z "${CONTACTS:-}" ] || [ ! -f "$CONTACTS/tests/qml/mocks/ContactStore.qml" ]; then
 			echo "$name: skipped (needs CONTACTS= an org.asteroid.contacts tree)"

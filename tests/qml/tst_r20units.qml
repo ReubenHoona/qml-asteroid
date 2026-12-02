@@ -8,6 +8,7 @@
 // Needs org.asteroid.utils of this checkout (the harness's UTILS=checkout) and the rootfs zone.tab. The zones are
 // neutral examples; the inputs are replaced through the singleton's own properties (nothing is written to dconf)
 // and put back after each test.
+// run-qemu: utils
 import QtQuick
 import QtTest
 import org.asteroid.controls
