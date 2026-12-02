@@ -2,6 +2,7 @@
 // crown-speed mode (free scroll by crown px, tick every 42 px, one limit bump
 // per end, the snap 80 ms after the last crown event, to the nearest item).
 // R6 K-08: SnapSpeed, the stock rotary snap (speed-dependent threshold, at most 2 steps an event).
+// R23-D (WO-M5): SnapCreep, the stock snap between two snaps (the resisting creep, the 100 ms snap back).
 // Build: tests/crownspeed/CMakeLists.txt (host), or tests/run-qemu.sh crownspeed (aarch64, qemu).
 #include "crownspeed.h"
 
@@ -185,8 +186,45 @@ static void snapSpeedSteps()
     CHECK(b.velocity > 3000, "the speed past 3000 px/s");
 }
 
+// R23-D (p-motion WO-M5, D12): between two snaps the content creeps towards the next item, resisting as the
+// distance nears the threshold (HighResSnapRotaryScrollableBehavior.java:84-86, scrollProximityEasing
+// CubicBezier(0, 0, 0.5, 1), PickerKt.java:317), and follows distance / 3 (PickerKt.java:264, 306); the snap
+// to the closest item waits 100 ms (PickerKt.java:310) and takes 100 ms, FastOutSlowIn
+// (RotarySnapHandler$snapToClosestItem$2.java:74).
+static void snapCreep()
+{
+    const double T = 80;
+    CHECK(near(SnapCreep::creep(0, 40, T), 40), "from rest: the whole event (the easing is 0 at 0)");
+    CHECK(near(SnapCreep::creep(40, 40, T), 51.1226, 1e-3), "half way: 40 more px add 40 x (1 - 0.722)");
+    CHECK(near(SnapCreep::creep(-40, -40, T), -51.1226, 1e-3), "the same backwards");
+    CHECK(near(SnapCreep::creep(40, -10, T), 37.2193, 1e-3), "turning back resists as much as going on");
+    CHECK(near(SnapCreep::creep(100, 10, T), 97.5), "past the threshold (it fell as the crown sped up): pulled back");
+    double d = 0;
+    for (int i = 0; i < 100; i++)
+        d = SnapCreep::creep(d, 10, T);
+    CHECK(d > 70 && d < T, "a slow turn creeps towards the threshold but never past it");
+    CHECK(near(SnapCreep::creep(0, 40, 0.2), 40), "a tiny threshold counts as 1 px");
+    CHECK(near(SnapCreep::Resistance, 3) && near(SnapCreep::PagerResistance, 5), "the content follows a third (pagers a fifth)");
+    CHECK(near(40 / SnapCreep::Resistance, 13.3333, 1e-3), "half a detent on a picker: 13.3 px");
+    CHECK(SnapCreep::DelayMs == 100 && near(SnapCreep::DurationMs, 100), "100 ms of wait, a 100 ms snap back");
+    CHECK(near(SnapCreep::fastOutSlowIn(0), 0) && near(SnapCreep::fastOutSlowIn(1), 1), "the tween's ends");
+    CHECK(near(SnapCreep::fastOutSlowIn(-1), 0) && near(SnapCreep::fastOutSlowIn(2), 1), "clamped");
+    CHECK(near(SnapCreep::fastOutSlowIn(0.5), 0.7756, 1e-3), "FastOutSlowIn at half time: 0.776");
+    CHECK(near(SnapCreep::fastOutSlowIn(0.1), 0.0259, 1e-3), "slow out of the start");
+    CHECK(near(SnapCreep::fastOutSlowIn(0.9), 0.9944, 1e-3), "slow into the end");
+    double last = 0;
+    bool rising = true;
+    for (int i = 1; i <= 100; i++) {
+        const double v = SnapCreep::fastOutSlowIn(i / 100.0);
+        rising = rising && v >= last;
+        last = v;
+    }
+    CHECK(rising, "never goes back");
+}
+
 int main()
 {
+    snapCreep();
     snapSpeedSteps();
     freeScrollAndTicks();
     tickRemainder();
