@@ -4,6 +4,7 @@
  */
 
 import QtQuick
+import Nemo.Configuration
 import Nemo.DBus
 import Nemo.KeepAlive
 import org.asteroid.controls
@@ -46,6 +47,17 @@ import org.asteroid.controls
     watch's recogniser and falls back to the phone's; for voice replies) or
     "none" (the owner sets \l phase, \l partialText, \l level and \l errorCode
     and answers \l restartRequested and \l stopRequested).
+
+    The dictation is in \l language, the keyboard's (R21, p-voice WO-2: Gboard's
+    voice input follows the keyboard language). Where the watch's recogniser
+    listens (engine "assistant"; "btsyncd" with Settings > Voice recognition on
+    the watch) the screen asks asteroid-assistant's Languages() once in the
+    program (KeyboardLanguages.voiceLanguages) and, for a language it does not
+    take, never recognises another language into the field: the failed layout
+    with stock's "Voice input not supported for %1" (Gboard
+    voice_input_unavailable_for_language_title). A microphone that fails (the
+    assistant's "mic", btsyncd's "source") shows stock's audio_input_error_title
+    (R21, p-voice WO-9).
 
     The screen holds the display on while it is shown and listens (and draws
     its animations) only then; it stops the engine when it is dismissed or
@@ -92,6 +104,8 @@ FocusScope {
     property string engine: "assistant"
     /*! btsyncd's Start(): the notification being answered */
     property int notificationId: 0
+    /*! The language of the dictation, a keyboard language tag ("en-GB"): the keyboard's in use; "" no check */
+    property string language: KeyboardLanguages.current
     /*! Start the engine when the screen is created */
     property bool autoStart: true
     /*! Hold the display on while shown (stock keepScreenOn) */
@@ -194,6 +208,8 @@ FocusScope {
     readonly property string restartText: qsTrId("id-ctl-voice-restart-text")
     readonly property string unavailableText: qsTrId("id-ctl-voice-unavailable")
     readonly property string inCallText: qsTrId("id-ctl-voice-in-call")
+    readonly property string micErrorText: qsTrId("id-ctl-voice-mic-error")
+    readonly property string languageText: qsTrId("id-ctl-voice-language").arg(KeyboardLanguages.name(language))
     readonly property string stopDescription: qsTrId("id-ctl-voice-stop")
     readonly property string restartDescription: qsTrId("id-ctl-voice-restart")
     readonly property string clearAndRestartDescription: qsTrId("id-ctl-voice-clear-restart")
@@ -209,6 +225,8 @@ FocusScope {
         case "ready": return speakNowText
         case "listening": return listeningText
         case "failed": return errorCode === "in-call" ? inCallText
+                              : errorCode === "unsupported-language" ? languageText
+                              : _micCode(errorCode) ? micErrorText
                               : _unavailableCode(errorCode) ? unavailableText : restartText
         default: return ""
         }
@@ -228,9 +246,25 @@ FocusScope {
 
     function _unavailableCode(code) {
         return code === "no-phone" || code === "disconnected" || code === "no-recognizer"
-               || code === "language" || code === "permission" || code === "source"
-               || code === "unavailable"
+               || code === "language" || code === "permission" || code === "unavailable"
     }
+    // the microphone failed: the assistant's "mic", btsyncd's "source" (its audio source)
+    function _micCode(code) {
+        return code === "mic" || code === "source"
+    }
+
+    // Settings > Voice recognition (btsyncd's watch/auto/phone): with "watch" a voice reply is the watch's recogniser
+    property QtObject _recognition: ConfigurationValue {
+        key: "/org/asteroidos/voice/recognition"
+        defaultValue: "watch"
+    }
+    /*! Settings > Voice recognition: "watch", "auto" or "phone" (where btsyncd's voice replies are recognised) */
+    property string recognition: _recognition.value
+    // the watch's recogniser listens: its languages decide
+    readonly property bool _watchRecognises: engine === "assistant"
+        || (engine === "btsyncd" && recognition !== "auto" && recognition !== "phone")
+    // Languages() asked in this screen (an answer that says nothing is not asked again)
+    property bool _languagesAsked: false
 
     // ---- phase machine ----
     property var _segments: []
@@ -289,6 +323,28 @@ FocusScope {
         if (callState > 0) {
             _fail("in-call")
             return
+        }
+        // the keyboard's language, where the watch's recogniser listens (R21, p-voice WO-2)
+        if (language !== "" && _watchRecognises) {
+            var ok = KeyboardLanguages.voiceSupports(language)
+            if (ok === false) {
+                _fail("unsupported-language")
+                return
+            }
+            if (ok === undefined && !_languagesAsked) {
+                _languagesAsked = true
+                var token = _starts
+                assistantIface.typedCall("Languages", [], function (list) {
+                    KeyboardLanguages.setVoiceLanguages(list)
+                    if (token === voice._starts)
+                        voice._startEngine()
+                }, function () {
+                    // an assistant without Languages(): as before
+                    if (token === voice._starts)
+                        voice._startEngine()
+                })
+                return
+            }
         }
         _active = true
         if (engine === "assistant") {

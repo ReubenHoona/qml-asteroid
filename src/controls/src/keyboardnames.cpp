@@ -138,6 +138,10 @@ const Text TEXTS[] = {
     { QT_TRID_NOOP("id-kbd-key-voice"), "Use voice typing" }, // voice_input_key_content_desc
     //% "Voice typing disabled"
     { QT_TRID_NOOP("id-kbd-key-voice-off"), "Voice typing disabled" }, // voice_input_disabled_key_content_desc
+    // R21 (p-voice WO-2): the microphone key with a language voice typing does not take (Gboard cro.java:650-659,
+    // xe.java:102-104: the notice, and the key drawn off with voice_input_disabled_key_content_desc)
+    //% "Voice input not supported for %1"
+    { QT_TRID_NOOP("id-kbd-voice-unsupported"), "Voice input not supported for %1" }, // voice_input_unavailable_for_language_title
     //% "Emoji button"
     { QT_TRID_NOOP("id-kbd-key-emoji"), "Emoji button" }, // emoji_button_content_desc
     //% "Symbol keyboard"

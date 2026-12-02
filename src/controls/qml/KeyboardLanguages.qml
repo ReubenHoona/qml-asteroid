@@ -197,6 +197,34 @@ QtObject {
         return KeyboardNames.displayName(tag, systemLocale)
     }
 
+    /*! R21 (p-voice WO-2): the languages voice typing takes (asteroid-assistant's Languages(), the watch
+        recogniser's: ["en"]); null until a keyboard or a voice screen asked (once in a program) */
+    property var voiceLanguages: null
+    /*! Whether voice typing takes the keyboard language \a tag ("en-GB" with "en"): true, false, or undefined
+        while \l voiceLanguages is not known (Gboard's check before its voice input, cro.java:650-659) */
+    function voiceSupports(tag) {
+        var list = voiceLanguages
+        if (!list || typeof list.length !== "number")
+            return undefined
+        var t = String(tag || "").toLowerCase().replace(/_/g, "-")
+        for (var i = 0; i < list.length; i++) {
+            var l = String(list[i]).toLowerCase().replace(/_/g, "-")
+            if (l !== "" && (t === l || t.indexOf(l + "-") === 0))
+                return true
+        }
+        return false
+    }
+    /*! Keeps Languages()' answer (an array-like list of tags; Nemo.DBus hands a string list over as one);
+        anything else leaves it unknown */
+    function setVoiceLanguages(list) {
+        if (!list || typeof list.length !== "number" || typeof list === "string")
+            return
+        var out = []
+        for (var i = 0; i < list.length; i++)
+            out.push(String(list[i]))
+        voiceLanguages = out
+    }
+
     /*! The space bar's label with several languages on: the language's own (stock's
         extra_value_space_label: "Ру", "العربية", "한글"), else its code in capitals ("EN"; "IN" is "ID") */
     function spaceLabel(tag) {
