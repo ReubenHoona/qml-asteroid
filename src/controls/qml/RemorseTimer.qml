@@ -37,7 +37,7 @@ import org.asteroid.utils
     \inqmlmodule org.asteroid.controls
     \brief A full-screen timer component for cancellable actions with a visual countdown.
 
-    This component displays a semi-transparent overlay with a segmented arc countdown,
+    This component displays a full-screen overlay with a segmented arc countdown,
     an action message (e.g., "Powering Off"), and a "Tap to cancel" prompt. It triggers
     a specified action after a set interval unless cancelled by tapping the screen.
     Used for confirming critical actions like power off or reboot.
@@ -73,7 +73,10 @@ import org.asteroid.utils
 Rectangle {
     id: remorseTimer
     anchors.fill: parent
-    color: Qt.rgba(0, 0, 0, 0.8)
+    // R23-D (c-settings O1): opaque black, as stock's full-screen windows over a screen (Dialog: the Wear OS 6
+    // emulator's System > Restart dialog, opaque #000000; the screen under it only shows while it fades); at 80 %
+    // the page's text showed through the countdown
+    color: "#000000"
     visible: opacity > 0
     z: 100
     opacity: 0
