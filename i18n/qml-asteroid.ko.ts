@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>스크롤하여 날짜 설정</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>죄송합니다. 마이크에 문제가 있는 것 같습니다. 답장할 내용을 텍스트로 입력하여 계속하세요.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>%1 음성 입력이 지원되지 않음</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>%1 음성 입력이 지원되지 않음</translation>
+    </message>
 </context>
 </TS>

@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Pomaknite se da biste postavili datum</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>O, ne! Čini se da ima poteškoća s mikrofonom. Umjesto toga nastavite s tekstnim odgovorom.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Nije podržan glasovni unos za %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Nije podržan glasovni unos za %1</translation>
+    </message>
 </context>
 </TS>

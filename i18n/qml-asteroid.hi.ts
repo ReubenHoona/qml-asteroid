@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>तारीख सेट करने के लिए स्क्रोल करें</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>अरे नहीं! ऐसा लगता है कि माइक्रोफ़ोन में कुछ गड़बड़ी है. बोलने के बजाय, टेक्स्ट में जवाब दें.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>बोलकर फ़ोन को निर्देश देने की सुविधा %1 में मौजूद नहीं है</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>बोलकर फ़ोन को निर्देश देने की सुविधा %1 में मौजूद नहीं है</translation>
+    </message>
 </context>
 </TS>

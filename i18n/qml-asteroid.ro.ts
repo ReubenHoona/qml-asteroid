@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Derulează pentru a seta data</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Of, nu! Se pare că există o problemă cu microfonul. Răspunde folosind tastatura.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Intrările vocale nu sunt acceptate pentru %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Intrările vocale nu sunt acceptate pentru %1</translation>
+    </message>
 </context>
 </TS>

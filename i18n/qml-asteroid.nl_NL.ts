@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>Scroll om de datum in te stellen</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Er is een probleem met de microfoon. Ga in plaats daarvan door met een tekstreactie.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Spraakinvoer wordt niet ondersteund voor %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Spraakinvoer wordt niet ondersteund voor %1</translation>
+    </message>
 </context>
 </TS>

@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Posunutím nastavte datum</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Ale ne! Zřejmě došlo k problému s mikrofonem. Budete muset zadat textovou odpověď.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Hlasový vstup v jazyce %1 není podporován</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Hlasový vstup v jazyce %1 není podporován</translation>
+    </message>
 </context>
 </TS>

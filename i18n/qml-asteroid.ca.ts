@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>Desplaça&apos;t per definir la data</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Sembla que hi ha un problema amb el micròfon. Continua amb la resposta de text.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>L&apos;entrada de veu no està disponible en %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>L&apos;entrada de veu no està disponible en %1</translation>
+    </message>
 </context>
 </TS>

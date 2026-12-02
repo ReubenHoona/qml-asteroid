@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>צריך לגלול כדי להגדיר תאריך</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>אויש… נראה שיש בעיה במיקרופון. כדי להמשיך, יש לענות בהודעת טקסט במקום זאת.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>אין תמיכה בקלט קולי ב%1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>אין תמיכה בקלט קולי ב%1</translation>
+    </message>
 </context>
 </TS>

@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>日付を設定するにはスクロールします</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>ご不便をおかけしまして、申し訳ございません。マイクに問題があるようです。代わりにテキストを入力して返信してください。</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>%1の音声入力はサポートされていません</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>%1の音声入力はサポートされていません</translation>
+    </message>
 </context>
 </TS>

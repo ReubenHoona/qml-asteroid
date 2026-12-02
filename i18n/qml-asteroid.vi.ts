@@ -441,5 +441,17 @@
         <source>Scroll to set date</source>
         <translation>Cuộn để đặt ngày</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Rất tiếc! Có vẻ như đã xảy ra vấn đề với micrô. Hãy tiếp tục bằng cách nhắn tin trả lời.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Tính năng nhập bằng giọng nói chưa hỗ trợ %1</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Tính năng nhập bằng giọng nói chưa hỗ trợ %1</translation>
+    </message>
 </context>
 </TS>

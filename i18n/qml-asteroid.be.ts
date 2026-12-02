@@ -447,5 +447,17 @@
         <source>Scroll to set date</source>
         <translation>Каб задаць дату, прагартайце элемент кіравання</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>Памылка! Узнікла праблема з мікрафонам. Увядзіце адказ на клавіятуры.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>Галасавы ўвод не падтрымліваецца для мовы &quot;%1&quot;</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>Галасавы ўвод не падтрымліваецца для мовы &quot;%1&quot;</translation>
+    </message>
 </context>
 </TS>

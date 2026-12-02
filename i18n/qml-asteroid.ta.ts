@@ -444,5 +444,17 @@
         <source>Scroll to set date</source>
         <translation>தேதியை அமைக்க ஸ்க்ரோல் செய்யவும்</translation>
     </message>
+    <message id="id-ctl-voice-mic-error">
+        <source>Oh no! There seems to be a issue with microphone. Continue with text reply instead.</source>
+        <translation>அச்சச்சோ! மைக்ரோஃபோனில் ஏதோ சிக்கல் இருப்பது போல் தெரிகிறது. இதற்குப் பதிலாக டைப் செய்து அனுப்பலாம்.</translation>
+    </message>
+    <message id="id-ctl-voice-language">
+        <source>Voice input not supported for %1</source>
+        <translation>குரல் உள்ளீட்டு அம்சம் %1 மொழிக்குக் கிடைக்கவில்லை</translation>
+    </message>
+    <message id="id-kbd-voice-unsupported">
+        <source>Voice input not supported for %1</source>
+        <translation>குரல் உள்ளீட்டு அம்சம் %1 மொழிக்குக் கிடைக்கவில்லை</translation>
+    </message>
 </context>
 </TS>
