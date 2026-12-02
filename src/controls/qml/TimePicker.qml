@@ -31,7 +31,11 @@ import org.asteroid.controls
     \li \l type "auto" (stock's default): 24 hours when the system format is
         24 h (TimeFormat.use24h, from /org/asteroidos/settings/use-12h-format),
         else hours (01-12), minutes and the period (TimePickerKt.java:445).
-        "24h", "12h", and "hms" (hours, minutes, seconds; the timer) force one.
+        The format is the one the system had when the picker was made: stock
+        reads it in the composable's defaults and a change of the setting
+        composes nothing again, so the picker keeps its columns and the time
+        scrolled to. "24h", "12h", and "hms" (hours, minutes, seconds; the
+        timer) force one.
     \li Hours and minutes repeat; the period (the locale's AM/PM text, or
         "AM"/"PM" when that does not fit) does not, and comes first where the
         locale writes the marker first.
@@ -68,7 +72,12 @@ PickerGroup {
     /*! The locale (period texts, marker position). */
     property var locale: TimeFormat.locale
 
-    readonly property bool twelveHour: type === "12h" || (type === "auto" && !TimeFormat.use24h)
+    // R23-D (c-controls U2): "auto" takes the system's 12/24 hour format once, when the picker is made (stock:
+    // DateFormat.is24HourFormat in TimePicker's defaults, TimePickerKt.java:445; nothing composes it again when the
+    // setting changes). Followed live, a flip while the picker was open rebuilt the columns at the first time given
+    // (the time scrolled to was lost).
+    property bool _use24h: TimeFormat.use24h
+    readonly property bool twelveHour: type === "12h" || (type === "auto" && !_use24h)
     readonly property bool withSeconds: type === "hms"
     readonly property bool periodFirst: twelveHour && TimeFormat.markerFirst
 
@@ -175,7 +184,10 @@ PickerGroup {
     }
 
     property bool _done: false
-    Component.onCompleted: _done = true
+    Component.onCompleted: {
+        _use24h = TimeFormat.use24h
+        _done = true
+    }
     onHourChanged: if (_done) setTime(hour, minute, second)
     onMinuteChanged: if (_done) setTime(hour, minute, second)
     onSecondChanged: if (_done) setTime(hour, minute, second)

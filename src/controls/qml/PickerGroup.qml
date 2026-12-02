@@ -244,8 +244,13 @@ Item {
             focusIndex = columnCount
     }
     function _setValue(i, v) {
+        // the columns now (columnCount may not have followed a new columns yet); a column of the ones being
+        // replaced leaves no value behind (R23-D, c-controls U2)
+        var n = columns ? columns.length : 0
+        if (i >= n)
+            return
         var a = values ? values.slice() : []
-        while (a.length < columnCount) a.push(0)
+        while (a.length < n) a.push(0)
         if (a[i] === v)
             return
         a[i] = v
@@ -253,7 +258,14 @@ Item {
     }
     // R15: the first column, or none while the screen reader is on (startsUnselected)
     function _startIndex() { return startsUnselected && touchExploration ? -1 : 0 }
-    onColumnsChanged: focusIndex = _startIndex()
+    // R23-D (c-controls U2): new columns (a TimePicker's type changed) take the values of their own; a column fewer
+    // leaves no value behind
+    onColumnsChanged: {
+        focusIndex = _startIndex()
+        var n = columns ? columns.length : 0
+        if (values && values.length > n)
+            values = values.slice(0, n)
+    }
     onTouchExplorationChanged: focusIndex = _startIndex()
     ConfigurationValue {
         id: _screenReader
