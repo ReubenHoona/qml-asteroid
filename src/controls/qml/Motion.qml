@@ -129,6 +129,86 @@ QtObject {
         return Math.round(1000 * lo / Math.sqrt(stiffness)) * animationScale
     }
 
+    /* ---- Colours on a spring (R23-D, p-motion WO-M6, motion row G6) ---- */
+
+    function _lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }
+    function _gam(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055 }
+    function _clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v }
+    /*! \a c as Oklab [L, a, b, alpha] (from linear sRGB). */
+    function toOklab(c) {
+        if (typeof c === "string")
+            c = Qt.color(c)
+        var r = _lin(c.r), g = _lin(c.g), b = _lin(c.b)
+        var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+        var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+        var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+        return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+                c.a]
+    }
+    /*! The sRGB colour of Oklab [L, a, b, alpha], clamped. */
+    function fromOklab(v) {
+        var l = v[0] + 0.3963377774 * v[1] + 0.2158037573 * v[2]
+        var m = v[0] - 0.1055613458 * v[1] - 0.0638541728 * v[2]
+        var s = v[0] - 0.0894841775 * v[1] - 1.2914855480 * v[2]
+        l = l * l * l; m = m * m * m; s = s * s * s
+        return Qt.rgba(_clamp(_gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
+                       _clamp(_gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)),
+                       _clamp(_gam(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)),
+                       _clamp(v[3]))
+    }
+    /*!
+        \a a mixed with \a b at \a t through Oklab, as Compose animates a
+        colour (animateColorAsState: ColorVectorConverterKt$ColorToVector$1$1.java:15,
+        L, a, b and alpha each on the spring, back to sRGB clamped); \a a
+        itself at 0 and \a b itself from 1 on. A spring may take \a t past 1
+        (or below 0) for a moment: the colour then goes past \a b.
+    */
+    function mixColor(a, b, t) {
+        if (t === 0)
+            return a
+        if (t === 1)
+            return b
+        var A = toOklab(a), B = toOklab(b)
+        return fromOklab([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t,
+                          A[2] + (B[2] - A[2]) * t, A[3] + (B[3] - A[3]) * t])
+    }
+    /*!
+        Copies of the colours in \a list: a colour read from a property is a
+        reference to it in Qt 6 (it reads the property again when used), so a
+        colour spring keeps copies of where its colours started and go.
+    */
+    function colorList(list) {
+        var out = []
+        for (var i = 0; i < list.length; i++) {
+            var c = typeof list[i] === "string" ? Qt.color(list[i]) : list[i]
+            out.push(Qt.rgba(c.r, c.g, c.b, c.a))
+        }
+        return out
+    }
+    /*!
+        A colour spring whose targets change in the middle (the colours from
+        \a fromColors to \a toColors at \a velocity progress per second, now
+        at \a shownColors, to go to \a newColors): the speed the new run keeps,
+        the old motion projected on the new one in Oklab (Compose keeps each
+        channel's speed); 0 from rest.
+    */
+    function colorRetargetVelocity(fromColors, toColors, shownColors, newColors, velocity) {
+        if (!velocity || !fromColors || !toColors)
+            return 0
+        var dot = 0, len = 0
+        for (var i = 0; i < newColors.length; i++) {
+            var f = toOklab(fromColors[i]), t = toOklab(toColors[i])
+            var s = toOklab(shownColors[i]), n = toOklab(newColors[i])
+            for (var k = 0; k < 4; k++) {
+                dot += (t[k] - f[k]) * velocity * (n[k] - s[k])
+                len += (n[k] - s[k]) * (n[k] - s[k])
+            }
+        }
+        return len > 1e-12 ? dot / len : 0
+    }
+
     /*!
         Shell transitions run their spring on 0..100 and skip to the end at
         98 % (TransitionAnimationController.java:81-95, 246-254).

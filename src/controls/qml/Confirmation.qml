@@ -45,8 +45,9 @@ import org.asteroid.controls
     \li failure: a 206 px container morphing from a circle to 72 px
         (extraLarge) corners in 120 ms, onError #3C0507 at 80 %; our own
         stroked failure glyph 104 px in errorDim, each stroke drawn in
-        267 ms, the second from 100 ms; from 150 ms the content moves
-        -8 px, -15 px, then back to 0 on a bouncy spring (damping 0.5); the
+        267 ms, the second from 100 ms; the container starts 8 px to the
+        left, is 15 px to the left at 150 ms and comes back on a bouncy
+        spring (damping 0.5, stiffness 350); the
         reject haptic; in a Material 2 application
         (\c{Theme.materialVersion} 2), whose onError is #000000 (black on
         the black dialog), the container is error #EE675C with the glyph in
@@ -163,11 +164,12 @@ Dialog {
     }
     function _start() {
         _stopAll()
-        _stroke1 = 0; _stroke2 = 0; _textAlpha = 0; _corner = 0; _shakeX = 0; _ring = 0
+        _stroke1 = 0; _stroke2 = 0; _textAlpha = 0; _corner = 0; _ring = 0
         _endSpatial.snapTo(1)
         _endEffects.snapTo(0)
         _lengthSpring.snapTo(successWidth)
-        _shakeSpring.snapTo(0)
+        // a failure starts 8 px to the left (stock's Animatable starts at -8)
+        _shakeSpring.snapTo(type === "failure" ? -8 : 0)
         open()
         hideTimer.interval = duration
         hideTimer.restart()
@@ -187,14 +189,19 @@ Dialog {
         dampingRatio: 0.55
         visibilityThreshold: 0.1
     }
-    // the failure shake's last step: a bouncy spring back to 0
+    // R23-D (p-motion WO-M6, motion row H4): the failure shake as stock's failure confirmation (SysUI
+    // decomp defpackage: evn.e -> bej.java:381-405, an Animatable of the container's translationX,
+    // epx.java:195-197, starting at -8; evf.java:105-146 waits 150 ms, goes to -15 on spring(0.75, 350,
+    // visibilityThreshold 0) and back to 0 on spring(0.5, 350), evn.java:12-18). The step to -15 has a
+    // threshold of 0 and starts at rest: its duration estimate is 0/0 = NaN, (long) NaN = 0 (acf.java,
+    // the underdamped branch), so it lands at once; the step back is the bouncy spring below.
     WearSpring {
         id: _shakeSpring
         target: confirmation
         property: "_shakeX"
-        stiffness: Motion.standard.fastSpatial.stiffness
+        stiffness: 350
         dampingRatio: 0.5
-        visibilityThreshold: 0.1
+        visibilityThreshold: 0.01
     }
 
     // open on phone, the end phase (OpenOnPhoneDialogKt.java:293-309): the
@@ -256,15 +263,12 @@ Dialog {
         }
         SequentialAnimation {
             PauseAnimation { duration: Motion.duration(confirmation.type === "failure" ? 150 : 0) }
-            NumberAnimation {
-                target: confirmation; property: "_shakeX"; to: confirmation.type === "failure" ? -8 : 0
-                duration: Motion.duration(50); easing.type: Easing.OutCubic
+            ScriptAction {
+                script: if (confirmation.type === "failure") {
+                    _shakeSpring.snapTo(-15)
+                    _shakeSpring.animateTo(0)
+                }
             }
-            NumberAnimation {
-                target: confirmation; property: "_shakeX"; to: confirmation.type === "failure" ? -15 : 0
-                duration: Motion.duration(50); easing.type: Easing.OutCubic
-            }
-            ScriptAction { script: _shakeSpring.animateTo(0) }
         }
         // open on phone: the ring, then the last 500 ms
         SequentialAnimation {
@@ -297,6 +301,8 @@ Dialog {
     readonly property alias ring: _ringShape
     readonly property alias endSpatialSpring: _endSpatial
     readonly property alias endEffectsSpring: _endEffects
+    /*! The failure shake's spring back (for tests): damping 0.5, stiffness 350. */
+    readonly property alias shakeSpring: _shakeSpring
 
     Item {
         id: _group

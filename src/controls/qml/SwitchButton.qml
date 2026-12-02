@@ -65,12 +65,52 @@ Button {
     maximumLineCount: 3
     trailingWidth: Theme.size.switchTrackWidth
 
-    containerColor: Theme.color.surfaceContainer
-    contentColor: !enabled ? Theme.color.disabledContentFlat : Theme.color.onSurface
-    secondaryContentColor: !enabled ? Theme.color.disabledContentFlat
-        : _m2 ? contentColor : Theme.color.primary
-    iconColor: !enabled ? Theme.color.disabledContentFlat
-        : _m2 ? contentColor : Theme.color.primary
+    // container, content, second line, icon
+    readonly property var _colorTargets: {
+        var content = !enabled ? Theme.color.disabledContentFlat : Theme.color.onSurface
+        return [Theme.color.surfaceContainer,
+            content,
+            !enabled ? Theme.color.disabledContentFlat : _m2 ? content : Theme.color.primary,
+            !enabled ? Theme.color.disabledContentFlat : _m2 ? content : Theme.color.primary]
+    }
+    // R23-D (p-motion WO-M6, motion row G6): the row's colours on stock's slow effects spring, 1.0/260
+    // (COLOR_ANIMATION_SPEC = slowEffectsSpec: SwitchButtonKt.java:329-331), through Oklab as Compose's animateColorAsState
+    // (ColorVectorConverterKt$ColorToVector$1$1.java:15); a change in the middle goes on from the colours
+    // shown, keeping their speed (Motion.colorRetargetVelocity). _colorTargets: the colours to go to.
+    /*! The colours' spring (slow effects: stiffness 260, damping 1). */
+    readonly property alias colorSpring: _colorSpring
+    property var _colorFrom: null
+    property var _colorTo: null
+    property real _colorT: 1
+    WearSpring {
+        id: _colorSpring
+        target: row
+        property: "_colorT"
+        stiffness: Motion.standard.slowEffects.stiffness
+        dampingRatio: Motion.standard.slowEffects.dampingRatio
+        visibilityThreshold: 0.001
+    }
+    function _shownColor(i) {
+        return _colorTo ? Motion.mixColor(_colorFrom[i], _colorTo[i], _colorT) : _colorTargets[i]
+    }
+    on_ColorTargetsChanged: {
+        if (!_colorTo)
+            return
+        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor])
+        var v = Motion.colorRetargetVelocity(_colorFrom, _colorTo, shown, _colorTargets, _colorSpring.velocity)
+        _colorFrom = shown
+        _colorTo = Motion.colorList(_colorTargets)
+        _colorSpring.snapTo(0)
+        _colorSpring.animateTo(1, v)
+    }
+    Component.onCompleted: {
+        _colorFrom = Motion.colorList(_colorTargets)
+        _colorTo = _colorFrom
+    }
+    containerColor: _shownColor(0)
+    contentColor: _shownColor(1)
+    secondaryContentColor: _shownColor(2)
+    iconColor: _shownColor(3)
 
     // the gradient on the slow effects spring (stiffness 260, about 412 ms);
     // a disabled checked row at 38 %, as Wear Material 2 dims a disabled chip
@@ -87,8 +127,6 @@ Button {
 
     // the slow effects spring: stiffness 260, about 412 ms
     readonly property int colorDuration: Motion.springDuration(Motion.standard.slowEffects.stiffness)
-    Behavior on contentColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
-    Behavior on secondaryContentColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
 
     Accessible.role: Accessible.Switch
     Accessible.checkable: true

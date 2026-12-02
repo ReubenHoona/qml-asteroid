@@ -65,17 +65,59 @@ Button {
     maximumLineCount: 3
     trailingWidth: Theme.dp(32)
 
-    containerColor: _m2 ? Theme.color.surfaceContainer
-        : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContainer)
-        : checked ? Theme.color.primaryContainer : Theme.color.surfaceContainer
-    contentColor: _m2 ? (enabled ? Theme.color.onSurface : Theme.color.disabledContentFlat)
-        : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
-        : checked ? Theme.color.onPrimaryContainer : Theme.color.onSurface
-    secondaryContentColor: _m2 ? contentColor
-        : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
-        : checked ? _a(Theme.color.onPrimaryContainer, Theme.alpha.secondaryOnChecked) : Theme.color.onSurfaceVariant
-    iconColor: _m2 ? contentColor
-        : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary
+    // container, content, second line, icon
+    readonly property var _colorTargets: {
+        var content = _m2 ? (enabled ? Theme.color.onSurface : Theme.color.disabledContentFlat)
+            : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
+            : checked ? Theme.color.onPrimaryContainer : Theme.color.onSurface
+        return [_m2 ? Theme.color.surfaceContainer
+                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContainer)
+                : checked ? Theme.color.primaryContainer : Theme.color.surfaceContainer,
+            content,
+            _m2 ? content
+                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
+                : checked ? _a(Theme.color.onPrimaryContainer, Theme.alpha.secondaryOnChecked) : Theme.color.onSurfaceVariant,
+            _m2 ? content
+                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary]
+    }
+    // R23-D (p-motion WO-M6, motion row G6): the row's colours on stock's slow effects spring, 1.0/260
+    // (COLOR_ANIMATION_SPEC = slowEffectsSpec: CheckboxButtonKt, as RadioButtonKt.java:443-445), through Oklab as Compose's animateColorAsState
+    // (ColorVectorConverterKt$ColorToVector$1$1.java:15); a change in the middle goes on from the colours
+    // shown, keeping their speed (Motion.colorRetargetVelocity). _colorTargets: the colours to go to.
+    /*! The colours' spring (slow effects: stiffness 260, damping 1). */
+    readonly property alias colorSpring: _colorSpring
+    property var _colorFrom: null
+    property var _colorTo: null
+    property real _colorT: 1
+    WearSpring {
+        id: _colorSpring
+        target: row
+        property: "_colorT"
+        stiffness: Motion.standard.slowEffects.stiffness
+        dampingRatio: Motion.standard.slowEffects.dampingRatio
+        visibilityThreshold: 0.001
+    }
+    function _shownColor(i) {
+        return _colorTo ? Motion.mixColor(_colorFrom[i], _colorTo[i], _colorT) : _colorTargets[i]
+    }
+    on_ColorTargetsChanged: {
+        if (!_colorTo)
+            return
+        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor])
+        var v = Motion.colorRetargetVelocity(_colorFrom, _colorTo, shown, _colorTargets, _colorSpring.velocity)
+        _colorFrom = shown
+        _colorTo = Motion.colorList(_colorTargets)
+        _colorSpring.snapTo(0)
+        _colorSpring.animateTo(1, v)
+    }
+    Component.onCompleted: {
+        _colorFrom = Motion.colorList(_colorTargets)
+        _colorTo = _colorFrom
+    }
+    containerColor: _shownColor(0)
+    contentColor: _shownColor(1)
+    secondaryContentColor: _shownColor(2)
+    iconColor: _shownColor(3)
     // Material 2: the checked gradient on the slow effects spring, as SwitchButton
     // (38 % when disabled)
     WearSpring {
@@ -96,8 +138,6 @@ Button {
         : _m2 ? Theme.color.onSecondary : Theme.color.primaryContainer
 
     readonly property int colorDuration: Motion.springDuration(Motion.standard.slowEffects.stiffness)
-    Behavior on containerColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
-    Behavior on contentColor { ColorAnimation { duration: row.colorDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.springEasing } }
 
     Accessible.role: Accessible.CheckBox
     Accessible.checkable: true
