@@ -15,8 +15,11 @@
  *   left out.
  * languages: { tag (BCP 47, Gboard's), kb, cap (capitals at the start of a sentence), space (the
  *   space bar's label with several languages, else the language code), digits (the ?123 page's
- *   1-9 and 0 when not 1234567890), engine ("hangul": jamo compose into syllables), rtl (written
- *   right to left) }.
+ *   1-9 and 0 when not 1234567890), punct (the ?123 page's four punctuation keys when not English's
+ *   , ! ? .), sym (its =\< page in symbolBoards when it has its own), engine ("hangul": jamo
+ *   compose into syllables), rtl (written right to left) }.
+ * symbolBoards: name -> the rows of a =\< page of its own (wear_keyboard_symbol2: 7, 7 and 4 keys
+ *   after the 1234 key), keys as above (a label when the key types its mirror: "(" types ")").
  */
 .pragma library
 
@@ -315,23 +318,41 @@ var keyboards = {
     ], bottom: "shift" }  // wear_keyboard_qwerty_body
 }
 
+var symbolBoards = {
+    "ar": [
+        ["*", "@", ["$", "", ["¢", "£", "€", "¥", "₱", "₹"]], "_", "&", "-", "+"],
+        ["%", ["=", "", ["≠", "≈", "∞"]], ["\"", "", ["„", "“", "”", "«", "»"]], ["'", "", ["‚", "‘", "’", "`", "‹", "›"]], "/", [")", "", [")", "}"], [], ["(", "{"], "("], ["(", "", ["(", "{"], [], [")", "}"], ")"]],
+        [["]", "", [], [], [], "["], ["[", "", [], [], [], "]"], [">", "", ["≥", "›"], [], ["≤", "‹"], "<"], ["<", "", ["‹", "≤"], [], ["›", "≥"], ">"]]
+    ],
+    "fa": [
+        ["*", "@", ["﷼", "", ["$", "¢", "€", "£", "¥", "₱", "₹"]], "_", "&", "-", "+"],
+        ["%", ["=", "", ["≠", "≈", "∞"]], ["\"", "", ["„", "“", "”", "«", "»"]], ["'", "", ["‚", "‘", "’", "`", "‹", "›"]], "/", [")", "", [")", "}"], [], ["(", "{"], "("], ["(", "", ["(", "{"], [], [")", "}"], ")"]],
+        [["]", "", [], [], [], "["], ["[", "", [], [], [], "]"], [">", "", ["≥", "›"], [], ["≤", "‹"], "<"], ["<", "", ["‹", "≤"], [], ["›", "≥"], ">"]]
+    ],
+    "iw": [
+        ["*", "@", ["₪", "", ["$", "¢", "€", "£", "¥", "₱", "₹"]], "_", "&", "-", "+"],
+        ["%", ["=", "", ["≠", "≈", "∞"]], ["\"", "", ["„", "“", "”", "«", "»"]], ["'", "", ["‚", "‘", "’", "`", "‹", "›"]], "/", [")", "", [")", "}"], [], ["(", "{"], "("], ["(", "", ["(", "{"], [], [")", "}"], ")"]],
+        [["]", "", [], [], [], "["], ["[", "", [], [], [], "]"], [">", "", ["≥", "›"], [], ["≤", "‹"], "<"], ["<", "", ["‹", "≤"], [], ["›", "≥"], ">"]]
+    ]
+}
+
 var languages = [
     {"tag": "af", "kb": "af", "cap": true},
     {"tag": "am", "kb": "am", "cap": false, "space": "አማርኛ", "digits": "፩፪፫፬፭፮፯፰፱፲"},
-    {"tag": "ar", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-AE", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-BH", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-DZ", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-IQ", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-LY", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-MA", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-MR", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-OM", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-SA", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-SD", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-TD", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-TN", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ar-YE", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
+    {"tag": "ar", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-AE", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-BH", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-DZ", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-IQ", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-LY", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-MA", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-MR", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-OM", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-SA", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-SD", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-TD", "kb": "ar", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-TN", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
+    {"tag": "ar-YE", "kb": "ar2", "cap": false, "space": "العربية", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "ar", "rtl": true},
     {"tag": "az-AZ", "kb": "az_az", "cap": true},
     {"tag": "be-BY", "kb": "be_by", "cap": true},
     {"tag": "bg", "kb": "bg", "cap": true},
@@ -348,7 +369,7 @@ var languages = [
     {"tag": "es-US", "kb": "es", "cap": true},
     {"tag": "et-EE", "kb": "et_ee", "cap": true},
     {"tag": "eu-ES", "kb": "es", "cap": true},
-    {"tag": "fa", "kb": "fa", "cap": false, "space": "فارسی", "digits": "۱۲۳۴۵۶۷۸۹۰", "rtl": true},
+    {"tag": "fa", "kb": "fa", "cap": false, "space": "فارسی", "digits": "۱۲۳۴۵۶۷۸۹۰", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], "."], "sym": "fa", "rtl": true},
     {"tag": "fi", "kb": "fi", "cap": true},
     {"tag": "fr-FR", "kb": "fr", "cap": true},
     {"tag": "fr-CA", "kb": "fr_ca", "cap": true},
@@ -358,7 +379,7 @@ var languages = [
     {"tag": "in", "kb": "in", "cap": true},
     {"tag": "is", "kb": "is", "cap": true},
     {"tag": "it-IT", "kb": "it", "cap": true},
-    {"tag": "iw", "kb": "iw", "cap": false, "space": "עברית", "rtl": true},
+    {"tag": "iw", "kb": "iw", "cap": false, "space": "עברית", "sym": "iw", "rtl": true},
     {"tag": "ka", "kb": "ka_qwerty", "cap": true},
     {"tag": "kk", "kb": "kk", "cap": true},
     {"tag": "km-KH", "kb": "km_kh", "cap": false},
@@ -391,8 +412,8 @@ var languages = [
     {"tag": "tl", "kb": "es", "cap": true},
     {"tag": "tr", "kb": "tr", "cap": true},
     {"tag": "uk", "kb": "uk", "cap": true},
-    {"tag": "ur-IN", "kb": "ur_in", "cap": false, "space": "اردو", "digits": "١٢٣٤٥٦٧٨٩٠", "rtl": true},
-    {"tag": "ur-PK", "kb": "ur_pk", "cap": false, "space": "اردو", "rtl": true},
+    {"tag": "ur-IN", "kb": "ur_in", "cap": false, "space": "اردو", "digits": "١٢٣٤٥٦٧٨٩٠", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], ["۔", "", ["."]]], "sym": "ar", "rtl": true},
+    {"tag": "ur-PK", "kb": "ur_pk", "cap": false, "space": "اردو", "punct": [["،", "", [","]], ["!", "", ["¡"]], ["؟", "", ["?"]], ["۔", "", ["."]]], "sym": "ar", "rtl": true},
     {"tag": "uz", "kb": "uz", "cap": true},
     {"tag": "vi", "kb": "vi", "cap": true},
     {"tag": "zu", "kb": "zu", "cap": true}

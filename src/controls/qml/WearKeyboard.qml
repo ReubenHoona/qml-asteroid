@@ -192,7 +192,8 @@ FocusScope {
     property string language: KeyboardLanguages.current
     // the language's entry (keys, capitals, space label, digits, engine, direction) and keyboard
     readonly property var _lang: KeyboardLanguages.entry(language)
-    readonly property var _kbd: ({ "board": _lang.kb, "digits": _lang.digits || "" })
+    readonly property var _kbd: ({ "board": _lang.kb, "digits": _lang.digits || "", "punct": _lang.punct || null,
+                                   "sym": _lang.sym || "" })
     readonly property bool _english: String(_lang.tag).indexOf("en") === 0
     readonly property bool _hangul: _lang.engine === "hangul"
     // the text runs right to left: its first strong letter is Hebrew or Arabic script (as Qt lays out a

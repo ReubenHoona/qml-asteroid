@@ -130,8 +130,10 @@ function shifted(k) {
 
 /*
  * The key rows of a page with the keyboard kbd = {board: a keyboard's
- * name, digits: the ?123 page's ten digits} (English (UK) and 1234567890
- * when left out). The letter page of a password field is always the
+ * name, digits: the ?123 page's ten digits, punct: its four punctuation
+ * keys, sym: the language's own =\< page in KL.symbolBoards} (English (UK),
+ * 1234567890, , ! ? . and the common =\< page when left out).
+ * The letter page of a password field is always the
  * Latin QWERTY one (stock's password keyboard, wear_ime_password /
  * use_ascii_password_keyboard).
  */
@@ -149,7 +151,12 @@ function bodyRowCount(page, password, kbd) {
  * ?123 (digits): 5/5/5 with the =\< key at 33 %; =\< (symbols): 10/10/7 with
  * the 1234 key at 33 % (keyboard_5_5_5_input_area.xml,
  * keyboard_10_10_7_symbol_input_area.xml); the third key of the first
- * symbol row is the locale currency. The bottom row of the letters:
+ * symbol row is the locale currency. Arabic, Persian and Urdu have their
+ * own ?123 punctuation (Arabic comma and question mark, Urdu full stop; the
+ * Latin marks on a long press) and with Hebrew their own =\< page, 7/7/5
+ * (keyboard_7_7_5_symbol_input_area.xml, wear_keyboard_symbol2: a key
+ * showing ( types ), which text written right to left shows as "("; R23-D,
+ * p-voice WO-23). The bottom row of the letters:
  * shift, space, delete; for Arabic, Persian, Hebrew and Urdu a symbol key
  * in the place of shift (keyboard_function_bottom_row_with_symbol); for
  * Amharic space and delete (keyboard_function_bottom_row).
@@ -163,9 +170,17 @@ function pageRows(page, password, currency, kbd) {
                        { t: "back", hmul: 1.66, bordered: true }]
     if (page === 1) {
         var dg = kbd && kbd.digits && kbd.digits.length === 10 ? kbd.digits : "1234567890"
+        var punct = kbd && kbd.punct && kbd.punct.length === 4 ? kbd.punct.map(dataKey) : chars(",!?.")
         return [chars(dg.substring(0, 5)),
                 chars(dg.substring(5)),
-                [{ t: "page", c: "=\\<", p: 2, pct: 0.33 }].concat(chars(",!?.")),
+                [{ t: "page", c: "=\\<", p: 2, pct: 0.33 }].concat(punct),
+                bottomPlain]
+    }
+    var own = page === 2 && kbd && kbd.sym ? KL.symbolBoards[kbd.sym] : null
+    if (own) {
+        return [own[0].map(dataKey),
+                own[1].map(dataKey),
+                [{ t: "page", c: "1234", p: 1, pct: 0.33 }].concat(own[2].map(dataKey)),
                 bottomPlain]
     }
     if (page === 2) {
