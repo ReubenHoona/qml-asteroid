@@ -22,6 +22,7 @@
 #include "devicespecs.h"
 #include "fileinfo.h"
 #include "wallclock.h"
+#include "zoneinfo.h"
 
 UtilsPlugin::UtilsPlugin(QObject *parent) : QQmlExtensionPlugin(parent)
 {
@@ -36,5 +37,6 @@ void UtilsPlugin::registerTypes(const char *uri)
     qmlRegisterType<BluetoothStatus>(uri, 1, 0, "BluetoothStatus");
     qmlRegisterType<WallClock>(uri, 1, 0, "WallClock");
     qmlRegisterSingletonType<DateFormat>(uri, 1, 0, "DateFormat", &DateFormat::qmlInstance);
+    qmlRegisterSingletonType<ZoneInfo>(uri, 1, 0, "ZoneInfo", &ZoneInfo::qmlInstance);
 }
 

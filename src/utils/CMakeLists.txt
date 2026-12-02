@@ -4,14 +4,16 @@ set(SRC
 	src/fileinfo.cpp
 	src/bluetoothstatus.cpp
 	src/wallclock.cpp
-	src/dateformat.cpp)
+	src/dateformat.cpp
+	src/zoneinfo.cpp)
 set(HEADERS
 	src/utils_plugin.h
 	src/devicespecs.h
 	src/fileinfo.h
 	src/bluetoothstatus.h
 	src/wallclock.h
-	src/dateformat.h)
+	src/dateformat.h
+	src/zoneinfo.h)
 
 add_library(asteroidutilsplugin ${SRC} ${HEADERS})
 
