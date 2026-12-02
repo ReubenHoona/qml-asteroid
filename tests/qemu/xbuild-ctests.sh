@@ -11,17 +11,19 @@
 #   tst_controltexts tests/controltexts (Qt Test) with the real src/controls/src/controltexts.cpp (the controls'
 #                   texts following the program's language) and the invented catalogue of tests/controltexts/i18n,
 #                   made into $B/ctests/controltexts/i18n
+#   tst_wallclock   tests/wallclock (Qt Test) with the real src/utils/src/wallclock.cpp (Qt DBus for timed's signal)
+#   tst_btstatus    tests/btstatus (Qt Test) with the real src/utils/src/bluetoothstatus.cpp (Qt DBus)
 # The CMakeLists.txt in those folders build the same for the host.
-# usage: B=<build dir> XSYSROOT=<sysroot> SYSROOTS=<sysroots-components> [SRCTREE=<tree>] sh tests/qemu/xbuild-ctests.sh [crownspeed] [flatmesh] [dateformat] [asteroidapp] [controltexts]
+# usage: B=<build dir> XSYSROOT=<sysroot> SYSROOTS=<sysroots-components> [SRCTREE=<tree>] sh tests/qemu/xbuild-ctests.sh [crownspeed] [flatmesh] [dateformat] [asteroidapp] [controltexts] [wallclock] [btstatus]
 # Output: $B/ctests/tst_crownspeed, $B/ctests/tst_flatmesh, $B/ctests/tst_dateformat, $B/ctests/tst_asteroidapp,
-#         $B/ctests/tst_controltexts.
+#         $B/ctests/tst_controltexts, $B/ctests/tst_wallclock, $B/ctests/tst_btstatus.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 C=${SRCTREE:-$(cd "$here/../.." && pwd)}
 . "$here/toolchain.sh"
 SRC=$C/src/controls/src
 O=$B/ctests
-want=${*:-crownspeed flatmesh dateformat asteroidapp controltexts}
+want=${*:-crownspeed flatmesh dateformat asteroidapp controltexts wallclock btstatus}
 for t in $want; do
 	case $t in
 	crownspeed)
@@ -123,6 +125,44 @@ for t in $want; do
 		done
 		$CXX --sysroot="$X" -o "$O/tst_controltexts" $ALL -L"$X/usr/lib" -lQt6Test -lQt6Qml -lQt6QmlMeta -lQt6Core 			-Wl,--allow-shlib-undefined
 		echo "built $O/tst_controltexts" ;;
+	wallclock)
+		F=$C/tests/wallclock; U=$C/src/utils/src; D=$O/wallclock; mkdir -p "$D"
+		INC="-I$U -I$D $QTINC"
+		DEF="-DQT_NO_DEBUG -DQT_SHARED -DQT_TESTLIB_LIB -DQT_DBUS_LIB -DQT_CORE_LIB"
+		FL="--sysroot=$X -std=gnu++17 -O2 -fPIC -Wall -Wno-unused-parameter $DEF $INC"
+		$CXX $FL -dM -E -x c++ /dev/null > "$D/moc_predefs.h.new"
+		putf "$D/moc_predefs.h.new" "$D/moc_predefs.h"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/tst_wallclock.moc.new" "$F/tst_wallclock.cpp"
+		putf "$D/tst_wallclock.moc.new" "$D/tst_wallclock.moc"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/moc_wallclock.cpp.new" "$U/wallclock.h"
+		putf "$D/moc_wallclock.cpp.new" "$D/moc_wallclock.cpp"
+		ALL=""
+		for f in "$F/tst_wallclock.cpp" "$U/wallclock.cpp" "$D/moc_wallclock.cpp"; do
+			o=$D/$(basename "$f").o
+			cxx "$o" "$f" $FL
+			ALL="$ALL $o"
+		done
+		$CXX --sysroot="$X" -o "$O/tst_wallclock" $ALL -L"$X/usr/lib" -lQt6Test -lQt6DBus -lQt6Core 			-Wl,--allow-shlib-undefined
+		echo "built $O/tst_wallclock" ;;
+	btstatus)
+		F=$C/tests/btstatus; U=$C/src/utils/src; D=$O/btstatus; mkdir -p "$D"
+		INC="-I$U -I$D $QTINC"
+		DEF="-DQT_NO_DEBUG -DQT_SHARED -DQT_TESTLIB_LIB -DQT_DBUS_LIB -DQT_CORE_LIB"
+		FL="--sysroot=$X -std=gnu++17 -O2 -fPIC -Wall -Wno-unused-parameter $DEF $INC"
+		$CXX $FL -dM -E -x c++ /dev/null > "$D/moc_predefs.h.new"
+		putf "$D/moc_predefs.h.new" "$D/moc_predefs.h"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/tst_btstatus.moc.new" "$F/tst_btstatus.cpp"
+		putf "$D/tst_btstatus.moc.new" "$D/tst_btstatus.moc"
+		$MOC --include "$D/moc_predefs.h" $DEF $INC -o "$D/moc_btstatus.cpp.new" "$U/bluetoothstatus.h"
+		putf "$D/moc_btstatus.cpp.new" "$D/moc_btstatus.cpp"
+		ALL=""
+		for f in "$F/tst_btstatus.cpp" "$U/bluetoothstatus.cpp" "$D/moc_btstatus.cpp"; do
+			o=$D/$(basename "$f").o
+			cxx "$o" "$f" $FL
+			ALL="$ALL $o"
+		done
+		$CXX --sysroot="$X" -o "$O/tst_btstatus" $ALL -L"$X/usr/lib" -lQt6Test -lQt6DBus -lQt6Core 			-Wl,--allow-shlib-undefined
+		echo "built $O/tst_btstatus" ;;
 	*)
 		echo "xbuild-ctests.sh: no C++ test $t" >&2; exit 2 ;;
 	esac
