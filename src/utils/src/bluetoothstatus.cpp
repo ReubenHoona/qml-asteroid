@@ -27,6 +27,9 @@
 
 #include <QDBusMetaType>
 
+static const char ADAPTER[] = "org.bluez.Adapter1";
+static const char DEVICE[] = "org.bluez.Device1";
+
 BluetoothStatus::BluetoothStatus(QObject *parent) : QObject(parent), mBus(QDBusConnection::systemBus())
 {
     mPowered = false;
@@ -54,10 +57,8 @@ void BluetoothStatus::serviceRegistered(const QString& name)
 
 void BluetoothStatus::serviceUnregistered(const QString& name)
 {
-    if(mPowered) {
-        mPowered = false;
-        emit poweredChanged();
-    }
+    m_adapters.clear();
+    update();
 
     if(mConnected) {
         mConnected = false;
@@ -79,8 +80,7 @@ void BluetoothStatus::refresh()
 
 void BluetoothStatus::handleManagedObjects(const QDBusMessage &reply)
 {
-    bool powered = false;
-    bool connected = false;
+    QMap<QString, InterfaceList> objects;
 
     if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
         const QDBusArgument argument = reply.arguments().at(0).value<QDBusArgument>();
@@ -94,22 +94,56 @@ void BluetoothStatus::handleManagedObjects(const QDBusMessage &reply)
                     argument >> key >> value;
                     argument.endMapEntry();
 
-                    if (value.contains("org.bluez.Adapter1")) {
+                    if (value.contains(ADAPTER))
+                         mBus.connect("org.bluez", key, "org.freedesktop.DBus.Properties", "PropertiesChanged", this, SLOT(adapterPropertiesChanged(QString, QVariantMap, QStringList, QDBusMessage)));
+                    else if (value.contains(DEVICE))
                          mBus.connect("org.bluez", key, "org.freedesktop.DBus.Properties", "PropertiesChanged", this, SLOT(PropertiesChanged(QString, QMap<QString, QVariant>, QStringList)));
-                         QMap<QString, QVariant> properties = value.value("org.bluez.Adapter1");
-                         if(properties.contains("Powered"))
-                            powered |= properties.value("Powered").toBool();
-                    }
-
-                    if (value.contains("org.bluez.Device1")) {
-                         mBus.connect("org.bluez", key, "org.freedesktop.DBus.Properties", "PropertiesChanged", this, SLOT(PropertiesChanged(QString, QMap<QString, QVariant>, QStringList)));
-                         QMap<QString, QVariant> properties = value.value("org.bluez.Device1");
-                         if(properties.contains("Connected"))
-                            connected |= properties.value("Connected").toBool();
-                    }
+                    objects.insert(key, value);
             }
             argument.endMap();
         }
+    }
+
+    applyObjects(objects);
+}
+
+void BluetoothStatus::applyObjects(const QMap<QString, InterfaceList> &objects)
+{
+    bool connected = false;
+    m_adapters.clear();
+    for (auto it = objects.constBegin(); it != objects.constEnd(); ++it) {
+        const InterfaceList &value = it.value();
+        if (value.contains(ADAPTER)) {
+            const QMap<QString, QVariant> properties = value.value(ADAPTER);
+            Adapter a;
+            a.powered = properties.value("Powered").toBool();
+            a.powerState = properties.value("PowerState").toString();
+            m_adapters.insert(it.key(), a);
+        }
+        if (value.contains(DEVICE)) {
+            const QMap<QString, QVariant> properties = value.value(DEVICE);
+            connected |= properties.value("Connected").toBool();
+        }
+    }
+
+    update();
+
+    if(connected != mConnected) {
+        mConnected = connected;
+        emit connectedChanged();
+    }
+}
+
+void BluetoothStatus::update()
+{
+    bool powered = false;
+    for (const Adapter &a : std::as_const(m_adapters))
+        powered |= a.powered;
+    // the first adapter (hci0 sorts first), as setPowered drives hci0
+    QString state;
+    if (!m_adapters.isEmpty()) {
+        const Adapter &a = m_adapters.first();
+        state = !a.powerState.isEmpty() ? a.powerState : QString::fromLatin1(a.powered ? "on" : "off");
     }
 
     if(powered != mPowered) {
@@ -117,10 +151,25 @@ void BluetoothStatus::handleManagedObjects(const QDBusMessage &reply)
         emit poweredChanged();
     }
 
-    if(connected != mConnected) {
-        mConnected = connected;
-        emit connectedChanged();
+    if (state != mPowerState) {
+        mPowerState = state;
+        emit powerStateChanged();
     }
+}
+
+void BluetoothStatus::adapterPropertiesChanged(const QString &interface, const QVariantMap &changed,
+                                               const QStringList &invalidated, const QDBusMessage &message)
+{
+    const QString path = message.path();
+    if (interface == QLatin1String(ADAPTER) && m_adapters.contains(path)) {
+        Adapter &a = m_adapters[path];
+        if (changed.contains("Powered"))
+            a.powered = changed.value("Powered").toBool();
+        if (changed.contains("PowerState"))
+            a.powerState = changed.value("PowerState").toString();
+        update();
+    }
+    refresh();
 }
 
 void BluetoothStatus::InterfacesAdded(QDBusObjectPath, InterfaceList)
@@ -146,6 +195,21 @@ bool BluetoothStatus::getPowered()
 bool BluetoothStatus::getConnected()
 {
     return mConnected;
+}
+
+QString BluetoothStatus::powerState() const
+{
+    return mPowerState;
+}
+
+bool BluetoothStatus::turningOn() const
+{
+    return mPowerState == QLatin1String("off-enabling");
+}
+
+bool BluetoothStatus::turningOff() const
+{
+    return mPowerState == QLatin1String("on-disabling");
 }
 
 void BluetoothStatus::setPowered(bool powered)
