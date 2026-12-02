@@ -119,9 +119,13 @@ void Icon::paint(QPainter *painter)
 /*
  * The pictures that point somewhere: the arrows and chevrons, send, return,
  * undo and redo, exit, log in and out, backspace (stock's autoMirrored vector
- * drawables). Not mirrored: media transport (play, skip, rewind, fast
- * forward: the transport keeps its left-to-right order in every language),
- * clocks, trending arrows and the "round" up and down arrows.
+ * drawables), in the Ionicons and the Material Symbols (ms-) sets (R23-D,
+ * p-l10n WO-12: Settings' PIN backspace ic_backspace_new.xml and
+ * ic_backspace_pressed.xml, Gboard's quantum_gm_ic_send_vd_theme_24.xml and
+ * ic_undo_auto_mirrored.xml are autoMirrored). Not mirrored: media transport
+ * (play, skip, rewind, fast forward: the transport keeps its left-to-right
+ * order in every language), clocks, trending arrows and the "round" up and
+ * down arrows.
  */
 bool Icon::isDirectional(const QString &name)
 {
@@ -132,6 +136,9 @@ bool Icon::isDirectional(const QString &name)
         "ios-undo", "ios-undo-outline", "ios-redo", "ios-redo-outline",
         "ios-exit", "ios-exit-outline", "ios-log-in", "ios-log-out",
         "ios-backspace", "ios-backspace-outline",
+        "ms-arrow_back", "ms-arrow_forward", "ms-arrow_left", "ms-arrow_right",
+        "ms-send", "ms-send-fill", "ms-undo", "ms-undo-fill", "ms-redo", "ms-redo-fill",
+        "ms-login", "ms-logout", "ms-backspace", "ms-backspace-fill",
     };
     for (const char *n : names) {
         if (name == QLatin1String(n))
@@ -176,6 +183,15 @@ void Icon::itemChange(ItemChange change, const ItemChangeData &value)
     // the parents decide the layout direction: look when this icon is placed
     if (change == ItemParentHasChanged || change == ItemSceneChange)
         refreshMirroring();
+}
+
+/* R23-D (p-l10n WO-12): an icon made with its parents is placed before their LayoutMirroring bindings are set, so
+ * mirrored read false in a right-to-left application (the picture itself, drawn later, was mirrored); look again
+ * once the bindings are in */
+void Icon::componentComplete()
+{
+    QQuickPaintedItem::componentComplete();
+    refreshMirroring();
 }
 
 

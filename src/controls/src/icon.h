@@ -69,6 +69,7 @@ public:
     void paint(QPainter *painter) override;
     void geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry) override;
     void itemChange(ItemChange change, const ItemChangeData &value) override;
+    void componentComplete() override;
 
 signals:
     void nameChanged();
