@@ -33,7 +33,30 @@
 
 #include "wallclock.h"
 
+#include <QDBusConnection>
+#include <QSocketNotifier>
 #include <QTime>
+
+#include <climits>
+
+#ifdef Q_OS_LINUX
+#include <errno.h>
+#include <stdint.h>
+#include <sys/timerfd.h>
+#include <time.h>
+#include <unistd.h>
+#endif
+
+#ifdef Q_OS_LINUX
+// CLOCK_REALTIME - CLOCK_BOOTTIME in ms: constant across a suspend (both count it), moved by a time set
+static qint64 realMinusBoot()
+{
+    struct timespec r, b;
+    clock_gettime(CLOCK_REALTIME, &r);
+    clock_gettime(CLOCK_BOOTTIME, &b);
+    return (qint64(r.tv_sec) - qint64(b.tv_sec)) * 1000 + (r.tv_nsec - b.tv_nsec) / 1000000;
+}
+#endif
 
 WallClock::WallClock(QObject *parent)
     : QObject(parent), m_updateFrequency(Second), m_enabled(true)
@@ -44,7 +67,29 @@ WallClock::WallClock(QObject *parent)
         emit timeChanged();
         scheduleTick();
     });
+#ifdef Q_OS_LINUX
+    m_fd = timerfd_create(CLOCK_REALTIME, TFD_NONBLOCK | TFD_CLOEXEC);
+    if (m_fd >= 0) {
+        m_notifier = new QSocketNotifier(m_fd, QSocketNotifier::Read, this);
+        connect(m_notifier, &QSocketNotifier::activated, this, &WallClock::timerFdReady);
+    }
+#endif
+    // timed (com.nokia.time) sends settings_changed when the time zone or the time is set
+    QDBusConnection::systemBus().connect(QStringLiteral("com.nokia.time"), QStringLiteral("/com/nokia/time"),
+                                         QStringLiteral("com.nokia.time"), QStringLiteral("settings_changed"),
+                                         this, SLOT(timeSettingsChanged()));
     scheduleTick();
+}
+
+WallClock::~WallClock()
+{
+#ifdef Q_OS_LINUX
+    if (m_fd >= 0) {
+        delete m_notifier;
+        m_notifier = nullptr;
+        ::close(m_fd);
+    }
+#endif
 }
 
 bool WallClock::enabled() const
@@ -84,28 +129,84 @@ void WallClock::setUpdateFrequency(UpdateFrequency frequency)
     emit updateFrequencyChanged();
 }
 
+qint64 WallClock::nextBoundary(const QDateTime &now, UpdateFrequency frequency)
+{
+    const qint64 ms = now.toMSecsSinceEpoch();
+    const QTime t = now.time();
+    qint64 next = 0;
+    switch (frequency) {
+    case Day:
+        // the next local midnight as an instant: 23 or 25 hours away on the days the clocks change
+        next = QDateTime(now.date().addDays(1), QTime(0, 0)).toMSecsSinceEpoch();
+        break;
+    case Minute:
+        // the local minute (a zone's offset may have seconds)
+        next = ms - (t.second() * 1000 + t.msec()) + 60000;
+        break;
+    case Second:
+        next = ms - t.msec() + 1000;
+        break;
+    }
+    return next > ms ? next : ms + 1;
+}
+
 void WallClock::scheduleTick()
 {
-    if (!m_enabled) {
-        m_timer.stop();
+    m_timer.stop();
+#ifdef Q_OS_LINUX
+    if (m_fd >= 0) {
+        struct itimerspec off = {};
+        timerfd_settime(m_fd, 0, &off, nullptr);
+    }
+#endif
+    if (!m_enabled)
+        return;
+
+    const QDateTime now = QDateTime::currentDateTime();
+    m_deadline = nextBoundary(now, m_updateFrequency);
+#ifdef Q_OS_LINUX
+    if (m_fd >= 0) {
+        struct itimerspec at = {};
+        at.it_value.tv_sec = time_t(m_deadline / 1000);
+        at.it_value.tv_nsec = long(m_deadline % 1000) * 1000000L;
+        m_realMinusBoot = realMinusBoot();
+        if (timerfd_settime(m_fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &at, nullptr) == 0)
+            return;
+    }
+#endif
+    // no timerfd: wait for the boundary on the monotonic clock
+    const qint64 wait = m_deadline - now.toMSecsSinceEpoch();
+    m_timer.start(int(wait < 1 ? 1 : wait > INT_MAX ? INT_MAX : wait));
+}
+
+void WallClock::timerFdReady()
+{
+#ifdef Q_OS_LINUX
+    uint64_t expirations = 0;
+    const ssize_t r = ::read(m_fd, &expirations, sizeof expirations);
+    if (r < 0 && errno == EAGAIN)
+        return;
+    if (!m_enabled)
+        return;
+    if (r < 0 && errno == ECANCELED) {
+        // the wall clock moved against the monotonic one: a time set, or a resume from suspend. Armed again
+        // from now; the time at once when it was set, or when the boundary passed while asleep.
+        const bool set = qAbs(realMinusBoot() - m_realMinusBoot) > 500;
+        const bool due = QDateTime::currentMSecsSinceEpoch() >= m_deadline;
+        scheduleTick();
+        if (set || due)
+            emit timeChanged();
         return;
     }
+    emit timeChanged();
+    scheduleTick();
+#endif
+}
 
-    // Arm the timer for the remainder of the current second/minute/day so
-    // ticks land right on the boundary rather than drifting.
-    QTime now = QTime::currentTime();
-    int delay = 0;
-    switch (m_updateFrequency) {
-    case Day:
-        delay += (23 - now.hour()) * 3600 * 1000;
-        delay += (59 - now.minute()) * 60 * 1000;
-        // fall through
-    case Minute:
-        delay += (59 - now.second()) * 1000;
-        // fall through
-    case Second:
-        delay += 1000 - now.msec();
-    }
-
-    m_timer.start(delay);
+void WallClock::timeSettingsChanged()
+{
+    if (!m_enabled)
+        return;
+    scheduleTick();
+    emit timeChanged();
 }

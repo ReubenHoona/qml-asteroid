@@ -38,8 +38,22 @@
 #include <QObject>
 #include <QTimer>
 
-// A ticking clock that emits timeChanged() aligned to the next second,
-// minute or day boundary.
+class QSocketNotifier;
+
+// A ticking clock that emits timeChanged() on the next second, minute or
+// day boundary of the local time, as stock's watch face engine updates on
+// TIME_TICK and DATE_CHANGED and at once on TIME_SET and TIMEZONE_CHANGED
+// (R23-D, c-controls U1b; tests/wallclock):
+// - the boundaries are instants of the wall clock (a day the clocks go
+//   forward has 23 hours), armed on a CLOCK_REALTIME timerfd, so a tick that
+//   came due while the system slept comes at the resume (a timer of the
+//   monotonic clock waits the time asleep over again);
+// - when the system time is set the time comes at once and the tick is
+//   armed again from the new time (TFD_TIMER_CANCEL_ON_SET; a resume also
+//   cancels the timer: then it is armed again and only a tick that came due
+//   is sent);
+// - timed's settings_changed (time zone, manual time) does the same.
+// Without a timerfd (not Linux) a QTimer waits for the boundary.
 class WallClock : public QObject
 {
     Q_OBJECT
@@ -53,6 +67,7 @@ public:
     Q_ENUM(UpdateFrequency)
 
     explicit WallClock(QObject *parent = nullptr);
+    ~WallClock() override;
 
     bool enabled() const;
     void setEnabled(bool enabled);
@@ -67,12 +82,23 @@ signals:
     void timeChanged();
     void updateFrequencyChanged();
 
+private slots:
+    // timed's settings_changed on the system bus: the zone or the time changed
+    void timeSettingsChanged();
+
 private:
     void scheduleTick();
+    void timerFdReady();
+    // the next boundary after now, in ms since the epoch
+    static qint64 nextBoundary(const QDateTime &now, UpdateFrequency frequency);
 
     QTimer m_timer;
     UpdateFrequency m_updateFrequency;
     bool m_enabled;
+    int m_fd = -1;
+    QSocketNotifier *m_notifier = nullptr;
+    qint64 m_deadline = 0;       // the armed boundary, ms since the epoch
+    qint64 m_realMinusBoot = 0;  // when armed: tells a time set (it moves) from a resume (it does not)
 };
 
 #endif // WALLCLOCK_H
