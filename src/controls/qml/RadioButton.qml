@@ -34,7 +34,9 @@ import org.asteroid.controls
         label.
     \li Ring 20 dp outside, 2 dp stroke: primary when selected, outline when
         not. Dot 10 dp in primary, growing with the fast effects spring
-        (about 177 ms).
+        (about 177 ms); unselected, it shrinks and fades out on that spring.
+        The ring and dot colours change on the row's colour spring (slow
+        effects, about 412 ms), as the row's own colours.
     \li A tap selects (never unselects) and plays the select haptic
         (CONTEXT_CLICK) when the Haptics vocabulary has it.
     \endlist
@@ -71,7 +73,12 @@ Button {
     maximumLineCount: 3
     trailingWidth: Theme.dp(32)
 
-    // container, content, second line, icon
+    // container, content, second line, icon, ring and dot
+    // R26-B (p-motion WO-M6, motion row G6): the ring and the dot are selection colours as well
+    // (RadioButtonKt$$ExternalSyntheticLambda2.java:21: selected/unselected control colour through
+    // animateSelectionColor on COLOR_ANIMATION_SPEC; SelectionControlsKt.java:89-90 and
+    // SelectionControlsKt$$ExternalSyntheticLambda2.java:33,36 draw the ring and the dot with it),
+    // so they go on the row's colour spring. (Before: they changed at once.)
     readonly property var _colorTargets: {
         var content = _m2 ? (enabled ? Theme.color.onSurface : Theme.color.disabledContentFlat)
             : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
@@ -84,7 +91,8 @@ Button {
                 : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
                 : checked ? _a(Theme.color.onPrimaryContainer, Theme.alpha.secondaryOnChecked) : Theme.color.onSurfaceVariant,
             _m2 ? content
-                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary]
+                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary,
+            controlColor]
     }
     // R23-D (p-motion WO-M6, motion row G6): the row's colours on stock's slow effects spring, 1.0/260
     // (COLOR_ANIMATION_SPEC = slowEffectsSpec: RadioButtonKt.java:443-445), through Oklab as Compose's animateColorAsState
@@ -109,7 +117,7 @@ Button {
     on_ColorTargetsChanged: {
         if (!_colorTo)
             return
-        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor])
+        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor, shownControlColor])
         var v = Motion.colorRetargetVelocity(_colorFrom, _colorTo, shown, _colorTargets, _colorSpring.velocity)
         _colorFrom = shown
         _colorTo = Motion.colorList(_colorTargets)
@@ -134,10 +142,16 @@ Button {
         dampingRatio: 1.0
         visibilityThreshold: 0.001
     }
-    /*! Ring and dot colour (Material 2: secondary selected, onSurface 60 % not). */
+    /*! Ring and dot colour of the state (Material 2: secondary selected, onSurface 60 % not). */
     readonly property color controlColor: !enabled ? _a(Theme.color.onSurface, 0.12)
         : checked ? (_m2 ? Theme.color.secondary : Theme.color.primary)
         : _m2 ? _a(Theme.color.onSurface, 0.6) : Theme.color.outline
+    /*! The ring and dot colour now: \l controlColor on the colour spring. */
+    readonly property color shownControlColor: _shownColor(4)
+    /*! The dot's opacity: 1, and the dot scale while it goes out (stock
+        multiplies its alpha by the progress when unselected:
+        SelectionControlsKt.java:92-94 and $$ExternalSyntheticLambda2.java:35-36). */
+    readonly property real dotOpacity: checked ? 1 : dotScale
 
     readonly property int colorDuration: Motion.springDuration(Motion.standard.slowEffects.stiffness)
 
@@ -153,6 +167,10 @@ Button {
         }
     }
 
+    /*! The ring and the dot (for tests). */
+    readonly property Item _ring: ring
+    readonly property Item _dot: dot
+
     Item {
         anchors.centerIn: parent
         width: Theme.dp(32)
@@ -165,7 +183,7 @@ Button {
             radius: width / 2
             color: "transparent"
             border.width: Theme.size.radioStroke
-            border.color: row.controlColor
+            border.color: row.shownControlColor
         }
         Rectangle {
             id: dot
@@ -173,8 +191,9 @@ Button {
             width: Theme.size.radioDot
             height: width
             radius: width / 2
-            color: row.controlColor
+            color: row.shownControlColor
             scale: row.dotScale
+            opacity: row.dotOpacity
             visible: row.dotScale > 0
         }
     }

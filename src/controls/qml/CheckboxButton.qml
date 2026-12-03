@@ -30,6 +30,9 @@ import org.asteroid.controls
     primaryContainer / onPrimaryContainer). Box 18 dp, corner 2 dp, stroke
     2 dp; checked = filled primary with a primaryContainer check mark (drawn
     as the switch tick); unchecked = an outline box. Padding 14/8/14/8 dp.
+    On a change the outline and the filled box cross-fade with the tick's
+    progress (fast effects spring), while the box and check mark colours
+    change on the row's colour spring (slow effects).
 
     In a Material 2 application (\l{Theme}{Theme.materialVersion} 2) the
     row is a Wear Material 2 toggle chip, as \l SwitchButton there: the
@@ -65,7 +68,11 @@ Button {
     maximumLineCount: 3
     trailingWidth: Theme.dp(32)
 
-    // container, content, second line, icon
+    // container, content, second line, icon, box, check mark
+    // R26-B (p-motion WO-M6, motion row G6): the box and the check mark are selection colours as well (stock's
+    // CheckboxButton, TalkBack's copy of androidx.wear.compose.material3: CheckboxButtonKt$$ExternalSyntheticLambda10.java
+    // cases 0 and 2, animateSelectionColor on COLOR_ANIMATION_SPEC; the check mark goes to and from Transparent), so they
+    // go on the row's colour spring. (Before: they changed at once.)
     readonly property var _colorTargets: {
         var content = _m2 ? (enabled ? Theme.color.onSurface : Theme.color.disabledContentFlat)
             : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
@@ -78,7 +85,9 @@ Button {
                 : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent)
                 : checked ? _a(Theme.color.onPrimaryContainer, Theme.alpha.secondaryOnChecked) : Theme.color.onSurfaceVariant,
             _m2 ? content
-                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary]
+                : !enabled ? _a(Theme.color.onSurface, Theme.alpha.disabledContent) : Theme.color.primary,
+            boxColor,
+            checked ? checkColor : Qt.rgba(0, 0, 0, 0)]
     }
     // R23-D (p-motion WO-M6, motion row G6): the row's colours on stock's slow effects spring, 1.0/260
     // (COLOR_ANIMATION_SPEC = slowEffectsSpec: CheckboxButtonKt, as RadioButtonKt.java:443-445), through Oklab as Compose's animateColorAsState
@@ -103,7 +112,8 @@ Button {
     on_ColorTargetsChanged: {
         if (!_colorTo)
             return
-        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor])
+        var shown = Motion.colorList([containerColor, contentColor, secondaryContentColor, iconColor,
+                                      shownBoxColor, shownCheckColor])
         var v = Motion.colorRetargetVelocity(_colorFrom, _colorTo, shown, _colorTargets, _colorSpring.velocity)
         _colorFrom = shown
         _colorTo = Motion.colorList(_colorTargets)
@@ -136,6 +146,11 @@ Button {
     /*! Check mark colour: primaryContainer (Material 2: onSecondary). */
     readonly property color checkColor: !enabled ? _a(Theme.color.onSurface, 0.38)
         : _m2 ? Theme.color.onSecondary : Theme.color.primaryContainer
+    /*! The box colour now: \l boxColor on the colour spring. */
+    readonly property color shownBoxColor: _shownColor(4)
+    /*! The check mark colour now: \l checkColor on the colour spring, from
+        and to transparent (stock's unchecked check mark colour). */
+    readonly property color shownCheckColor: _shownColor(5)
 
     readonly property int colorDuration: Motion.springDuration(Motion.standard.slowEffects.stiffness)
 
@@ -150,21 +165,41 @@ Button {
         toggled(checked)
     }
 
+    /*! The box's outline, its fill and the check mark (for tests). */
+    readonly property Item _boxOutline: boxOutline
+    readonly property Item _boxFill: boxFill
+    readonly property Item _tick: tick
+
+    // stock (CheckboxButtonKt$$ExternalSyntheticLambda7.java:58-59): the outline (2 dp stroke) drawn at alpha
+    // 1 - progress and the filled box at alpha progress, both in the box colour, so they cross-fade on the tick's spring
     Item {
         anchors.centerIn: parent
         width: Theme.dp(32)
         height: Theme.dp(24)
         Rectangle {
-            id: box
+            id: boxOutline
             anchors.centerIn: parent
             width: Theme.dp(18)
             height: width
             radius: Theme.dp(2)
-            color: row.checked ? row.boxColor : "transparent"
+            color: "transparent"
             border.width: Theme.dp(2)
-            border.color: row.boxColor
+            border.color: row.shownBoxColor
+            opacity: 1 - row.progress
+            visible: opacity > 0
+        }
+        Rectangle {
+            id: boxFill
+            anchors.centerIn: parent
+            width: Theme.dp(18)
+            height: width
+            radius: Theme.dp(2)
+            color: row.shownBoxColor
+            opacity: row.progress
+            visible: opacity > 0
         }
         Shape {
+            id: tick
             anchors.centerIn: parent
             width: Theme.dp(24)
             height: width
@@ -172,7 +207,7 @@ Button {
             visible: row.progress > 0
             ShapePath {
                 strokeWidth: Theme.dp(2)
-                strokeColor: row.checkColor
+                strokeColor: row.shownCheckColor
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 PathMove { x: Theme.dp(7.4); y: Theme.dp(13) }

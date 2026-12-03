@@ -42,8 +42,10 @@ import org.asteroid.controls
         (#8A8164 on the #454648 segment); off, the thumb #999999 and the
         track onSurface at 38 % (#8B8C8D on #454648).
     \li Disabled: thumb and track onSurface at 12 %, no shadow.
-    \li One transition, the fast effects spring (stiffness 1400, about
-        177 ms), slides the thumb and mixes the colours.
+    \li The thumb slides and grows on the fast effects spring (stiffness
+        1400, about 177 ms); the thumb and track colours follow on stock's
+        colour spring, the slow effects spring (stiffness 260, about
+        412 ms), through Oklab (\l colorSpring).
     \endlist
 
     The track's 38 % lies over \l containerColor, the fill under the switch
@@ -83,9 +85,8 @@ Item {
     }
 
     function _a(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
-    function _mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t) }
-    // a colour at alpha a over the container (translucent without one)
-    function _over(c, a) { return containerColor.a > 0 ? Qt.tint(containerColor, _a(c, a)) : _a(c, a) }
+    // a translucent colour laid over the container (as it is, translucent, without one)
+    function _over(c) { return containerColor.a > 0 ? Qt.tint(containerColor, c) : c }
 
     readonly property bool _m2: Theme.materialVersion === 2
 
@@ -103,13 +104,50 @@ Item {
     readonly property color offThumbColor: _m2 ? "#999999" : "#8B8B8F"
 
     readonly property color _disabled: _a(Theme.color.onSurface, 0.12)
-    readonly property color _offTrack: enabled ? _over(Theme.color.onSurface, 0.38) : _disabled
-    readonly property color _onTrack: enabled ? _over(onColor, 0.38) : _disabled
-    readonly property color _offThumb: enabled ? offThumbColor : _disabled
-    readonly property color _onThumb: enabled ? onColor : _disabled
-    /*! The track and thumb colours now. */
-    readonly property color trackColor: _mix(_offTrack, _onTrack, progress)
-    readonly property color thumbColor: _mix(_offThumb, _onThumb, progress)
+    // R26-B (p-motion WO-M6, motion row G6): stock animates the switch's thumb and track colours as selection colours
+    // (SwitchButtonKt$$ExternalSyntheticLambda4.java:26,46: animateSelectionColor on COLOR_ANIMATION_SPEC, the slow
+    // effects spring 1.0/260, SwitchButtonKt.java:330-331), each through Oklab as animateColorAsState; only the thumb's
+    // slide and size run on the fast effects spring (progress, SwitchButtonKt.java:144). (Before: the colours mixed in
+    // sRGB with progress, done in 177 ms.) The spring moves the translucent track colour (38 %, 12 % disabled); it is
+    // laid over containerColor where it is drawn, so a change of the fill under the switch shows at once.
+    /*! The colours the switch goes to: [track (translucent), thumb]. */
+    readonly property var _colorTargets: [
+        enabled ? _a(checked ? onColor : Theme.color.onSurface, 0.38) : _disabled,
+        enabled ? (checked ? onColor : offThumbColor) : _disabled]
+    /*! The colours' spring (slow effects: stiffness 260, damping 1). */
+    readonly property alias colorSpring: _colorSpring
+    property var _colorFrom: null
+    property var _colorTo: null
+    property real _colorT: 1
+    WearSpring {
+        id: _colorSpring
+        target: control
+        property: "_colorT"
+        stiffness: Motion.standard.slowEffects.stiffness
+        dampingRatio: Motion.standard.slowEffects.dampingRatio
+        visibilityThreshold: 0.001
+    }
+    function _shownColor(i) {
+        return _colorTo ? Motion.mixColor(_colorFrom[i], _colorTo[i], _colorT) : _colorTargets[i]
+    }
+    on_ColorTargetsChanged: {
+        if (!_colorTo)
+            return
+        var shown = Motion.colorList([_shownColor(0), _shownColor(1)])
+        var v = Motion.colorRetargetVelocity(_colorFrom, _colorTo, shown, _colorTargets, _colorSpring.velocity)
+        _colorFrom = shown
+        _colorTo = Motion.colorList(_colorTargets)
+        _colorSpring.snapTo(0)
+        _colorSpring.animateTo(1, v)
+    }
+    Component.onCompleted: {
+        _colorFrom = Motion.colorList(_colorTargets)
+        _colorTo = _colorFrom
+    }
+    /*! The track and thumb colours now (the track over \l containerColor
+        while enabled; a disabled track stays translucent). */
+    readonly property color trackColor: enabled ? _over(_shownColor(0)) : _shownColor(0)
+    readonly property color thumbColor: _shownColor(1)
 
     implicitWidth: trackWidth
     implicitHeight: Theme.size.switchThumbOn
