@@ -305,6 +305,9 @@ TestCase {
         for (var i = 0; i < fr.length; i++)
             verify(fr[i].ms < 90 || fr[i].v > 0.3, "moving at 90 ms: " + fr[i].v + " at " + fr[i].ms + " ms")
         tryCompare(sw, "progress", 1, 1000, "at rest on the fast effects spring")
+        // R26-B: the colours on their own spring (slow effects, stock's selection colours) rest after the thumb
+        tryVerify(function () { return sw.colorSpring === undefined || !sw.colorSpring.running }, 5000,
+                  "the colours at rest")
         compare(sw.thumbSize, 28, "on thumb 14 dp")
         compare(sw.thumbCenter, 34, "on thumb centre 17 dp")
         sameColor(sw.trackColor, Qt.tint("#2F3036", rgba("#D4C7FF", 0.38)), "on track tertiary 38 %")

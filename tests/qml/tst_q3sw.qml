@@ -79,6 +79,14 @@ Item {
             return frames
         }
 
+        // R26-B: the thumb and track colours run on their own spring (slow effects, 1.0/260, stock's selection
+        // colours), at rest after the thumb's fast one: waited for (without a colour spring the colours rest
+        // with the thumb)
+        function colorsAtRest(sw) {
+            tryVerify(function () { return sw.colorSpring === undefined || !sw.colorSpring.running }, 5000,
+                      "the switch colours at rest")
+        }
+
         // a 344 x 104 chip at x 20 with the switch 28 px from its end, as stock
         function chipWithSwitch(fill, checked) {
             return make('Rectangle { x: 20; y: 124; width: 344; height: 104; radius: 52; color: "' + fill + '";'
@@ -132,11 +140,13 @@ Item {
             // R13: the colours of the switch at rest (a fixed 300 ms of the wall clock caught the spring short of
             // it under load: "on thumb tertiary")
             tryCompare(sw, "progress", 1, 5000, "on, at rest")
+            colorsAtRest(sw)
             sameColor(sw.thumbColor, "#D4C7FF", "on thumb tertiary")
             sameColor(sw.trackColor, Qt.tint("#2F3036", Qt.rgba(0xD4 / 255, 0xC7 / 255, 1, 0.38)), "on track tertiary 38 %")
             sw.containerColor = "transparent"
             sameColor(sw.trackColor, Qt.rgba(0xD4 / 255, 0xC7 / 255, 1, 0.38), "translucent without a container")
             sw.enabled = false
+            colorsAtRest(sw)
             sameColor(sw.thumbColor, Qt.rgba(0xE8 / 255, 0xE7 / 255, 0xEE / 255, 0.12), "disabled thumb onSurface 12 %")
             sameColor(sw.trackColor, Qt.rgba(0xE8 / 255, 0xE7 / 255, 0xEE / 255, 0.12), "disabled track onSurface 12 %")
         }
@@ -150,6 +160,7 @@ Item {
             near(Math.round(t.r * 255), 0x8B, 1, "off track R"); near(Math.round(t.g * 255), 0x8C, 1, "off track G"); near(Math.round(t.b * 255), 0x8D, 1, "off track B")
             sw.checked = true
             tryCompare(sw, "progress", 1, 5000, "on, at rest")   // R13: at rest, not a fixed 300 ms
+            colorsAtRest(sw)
             sameColor(sw.thumbColor, "#FDE293", "on thumb secondary")
             t = sw.trackColor
             near(Math.round(t.r * 255), 0x8A, 1, "on track R"); near(Math.round(t.g * 255), 0x81, 1, "on track G"); near(Math.round(t.b * 255), 0x64, 1, "on track B")
@@ -172,6 +183,7 @@ Item {
             verify(img.pixel(301, 190).r * 255 < 0x2F - 4, "the shadow under the thumb: " + img.pixel(301, 190))
             c.sw.checked = true
             tryCompare(c.sw, "progress", 1, 5000, "on, at rest")   // R13: at rest, not a fixed 300 ms
+            colorsAtRest(c.sw)
             waitForRendering(c)
             img = grabImage(top)
             img.save("shots/sw-m3-on.png")
@@ -190,6 +202,7 @@ Item {
             pixelNear(img, 298, 176, "#8A8164", 3, "M2 on track")
             c.sw.checked = false
             tryCompare(c.sw, "progress", 0, 5000, "off, at rest")   // R13: at rest, not a fixed 300 ms
+            colorsAtRest(c.sw)
             waitForRendering(c)
             img = grabImage(top)
             img.save("shots/sw-m2-off.png")
