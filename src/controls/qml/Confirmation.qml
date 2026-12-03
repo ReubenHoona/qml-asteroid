@@ -33,7 +33,8 @@ import org.asteroid.controls
         1500), the screen held on
         while it shows; the message curved along the bottom edge, centred
         at 6 o'clock, arcLarge 36 px weight 599, 4 px from the edge, fading
-        in after 100 ms (150 ms for open on phone);
+        in after 100 ms (150 ms for open on phone) on the fast effects
+        spring (\l textSpring);
     \li success: a full-round pill 53.7 % of the width (206 px) turned 45
         degrees in onPrimary #383F51; from 100 ms its long side grows 206 ->
         249 px (64.8 %) on a spring of damping 0.55, stiffness 800; a 104 px
@@ -59,7 +60,7 @@ import org.asteroid.controls
         500 ms; a 104 px phone in onPrimaryContainer drawn from 67 ms; at
         most 200 degrees of text, "Check your phone" by default; in the last
         500 ms the ring narrows and fades and the container and icon colours
-        swap; no haptic.
+        swap (through Oklab); no haptic.
     \endlist
 
     Stock stretches the duration for accessibility services
@@ -159,12 +160,14 @@ Dialog {
         _seq.stop()
         _lengthSpring.stop()
         _shakeSpring.stop()
+        _textSpring.stop()
         _endSpatial.stop()
         _endEffects.stop()
     }
     function _start() {
         _stopAll()
-        _stroke1 = 0; _stroke2 = 0; _textAlpha = 0; _corner = 0; _ring = 0
+        _stroke1 = 0; _stroke2 = 0; _corner = 0; _ring = 0
+        _textSpring.snapTo(0)
         _endSpatial.snapTo(1)
         _endEffects.snapTo(0)
         _lengthSpring.snapTo(successWidth)
@@ -201,6 +204,21 @@ Dialog {
         property: "_shakeX"
         stiffness: 350
         dampingRatio: 0.5
+        visibilityThreshold: 0.01
+    }
+
+    // R26-B (p-motion WO-M6, motion row H5): the text fades in on the fast effects spring, 1.0/1400, after 100 ms
+    // (success, failure: ConfirmationDialogKt.java:172-177 and $ConfirmationDialogContentWrapper$1$1.java:50, an
+    // Animatable(0f) to 1 on fastEffectsSpec after animatedDelay(100)) or 150 ms (open on phone:
+    // OpenOnPhoneDialogKt.java:277-292 and $OpenOnPhoneDialogContent$1$1.java:70, the same after animatedDelay(150));
+    // Animatable's default visibility threshold 0.01. With Reduce animations the delay is skipped
+    // (AnimationSpecUtilsKt.animatedDelay) and the spring lands at once. (Before: a 267 ms (0.2, 0, 0, 1) tween.)
+    WearSpring {
+        id: _textSpring
+        target: confirmation
+        property: "_textAlpha"
+        stiffness: Motion.standard.fastEffects.stiffness
+        dampingRatio: Motion.standard.fastEffects.dampingRatio
         visibilityThreshold: 0.01
     }
 
@@ -247,13 +265,10 @@ Dialog {
                 easing.type: Easing.BezierSpline; easing.bezierCurve: confirmation.drawEasing
             }
         }
-        // the text
+        // the text: on the fast effects spring after the delay
         SequentialAnimation {
             PauseAnimation { duration: Motion.duration(confirmation.type === "openOnPhone" ? 150 : 100) }
-            NumberAnimation {
-                target: confirmation; property: "_textAlpha"; from: 0; to: 1; duration: Motion.duration(267)
-                easing.type: Easing.BezierSpline; easing.bezierCurve: confirmation.drawEasing
-            }
+            ScriptAction { script: _textSpring.animateTo(1) }
         }
         // failure: the morph and the shake
         NumberAnimation {
@@ -288,11 +303,6 @@ Dialog {
 
     /* ---- the drawing ---- */
 
-    function _mix(a, b, t) {
-        var A = Qt.color(a), B = Qt.color(b)
-        return Qt.rgba(A.r + (B.r - A.r) * t, A.g + (B.g - A.g) * t, A.b + (B.b - A.b) * t, A.a + (B.a - A.a) * t)
-    }
-
     /*! The icon container (for tests): the pill, square or circle. */
     readonly property alias container: _container
     readonly property alias glyph: _glyph
@@ -303,6 +313,8 @@ Dialog {
     readonly property alias endEffectsSpring: _endEffects
     /*! The failure shake's spring back (for tests): damping 0.5, stiffness 350. */
     readonly property alias shakeSpring: _shakeSpring
+    /*! The text's fade-in spring (for tests): fast effects, damping 1, stiffness 1400. */
+    readonly property alias textSpring: _textSpring
 
     Item {
         id: _group
@@ -337,9 +349,11 @@ Dialog {
                     return full + (Theme.dp(26) - full) * confirmation._corner
                 return full
             }
+            // open on phone: the colours swap on defaultEffectsSpec through Oklab (animateColorAsState,
+            // OpenOnPhoneDialogKt.java:308-309)
             color: confirmation.type === "success" ? Theme.color.onPrimary
                  : confirmation.type === "failure" ? confirmation.failureContainerColor
-                 : confirmation._mix(Theme.color.primaryContainer, Theme.color.onPrimaryContainer, confirmation._end)
+                 : Motion.mixColor(Theme.color.primaryContainer, Theme.color.onPrimaryContainer, confirmation._end)
         }
 
         // open on phone: the progress ring on the outer edge of the 249 px
@@ -396,7 +410,7 @@ Dialog {
             strokeUnits: confirmation.iconStroke * 24 / Math.max(1, size)
             color: confirmation.type === "success" ? Theme.color.primary
                  : confirmation.type === "failure" ? confirmation.failureGlyphColor
-                 : confirmation._mix(Theme.color.onPrimaryContainer, Theme.color.primaryContainer, confirmation._end)
+                 : Motion.mixColor(Theme.color.onPrimaryContainer, Theme.color.primaryContainer, confirmation._end)
             progress: confirmation._stroke1
             progress2: confirmation.type === "success" ? 1 : confirmation._stroke2
         }
